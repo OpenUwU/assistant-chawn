@@ -42,13 +42,19 @@ jobs:
           npm install
           npm run build
 
+      - name: Zip dist
+        if: steps.version.outputs.should_release == 'true'
+        run: |
+          cd dist
+          zip -r ../release.zip .
+
       - name: Create GitHub Release
         if: steps.version.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ steps.version.outputs.new }}"
-          gh release create "$TAG" \
+          gh release create "$TAG" release.zip \
             --title "$TAG" \
             --generate-notes \
             --target "${{ github.sha }}"
