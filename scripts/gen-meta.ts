@@ -109,7 +109,7 @@ function buildCommandCatalog(): CommandCatalogEntry[] {
 				}
 				for (const sub of subs) {
 					catalog.push({
-						category: root,
+						category: dirName,
 						root,
 						fullName: `${baseFullName} ${sub.name}`,
 						description: sub.description,
@@ -117,7 +117,7 @@ function buildCommandCatalog(): CommandCatalogEntry[] {
 				}
 			} else {
 				catalog.push({
-					category: root,
+					category: dirName,
 					root,
 					fullName: baseFullName,
 					description: baseDesc,
