@@ -153,5 +153,11 @@
 		"notFound": "No cover art found for `{query}`.",
 		"openLink": "Open on Apple Music",
 		"failed": "Failed to search cover art right now."
+	},
+	"changelog": {
+		"title": "Changelog · v{version}",
+		"footer": "Version {page} of {total}",
+		"selectPlaceholder": "Jump to a version...",
+		"empty": "No changelog entries found."
 	}
 }

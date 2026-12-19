@@ -153,5 +153,11 @@
 		"notFound": "Kein Cover-Art für `{query}` gefunden.",
 		"openLink": "Auf Apple Music öffnen",
 		"failed": "Cover-Art konnte gerade nicht gesucht werden."
+	},
+	"changelog": {
+		"title": "Änderungsprotokoll · v{version}",
+		"footer": "Version {page} von {total}",
+		"selectPlaceholder": "Zu einer Version springen...",
+		"empty": "Keine Changelog-Einträge gefunden."
 	}
 }

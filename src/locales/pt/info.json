@@ -153,5 +153,11 @@
 		"notFound": "Nenhuma capa encontrada para `{query}`.",
 		"openLink": "Abrir no Apple Music",
 		"failed": "Falha ao buscar capas agora."
+	},
+	"changelog": {
+		"title": "Changelog · v{version}",
+		"footer": "Versão {page} de {total}",
+		"selectPlaceholder": "Ir para uma versão...",
+		"empty": "Nenhuma entrada de changelog encontrada."
 	}
 }

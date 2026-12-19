@@ -790,6 +790,10 @@
 		"config.color": {
 			"name": "couleur",
 			"description": "Personnalisez les couleurs d'accentuation du bot et d'erreur."
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "Afficher les mises à jour récentes et l'historique des versions."
 		}
 	}
 }

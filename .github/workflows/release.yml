@@ -56,7 +56,35 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ steps.version.outputs.new }}"
-          gh release create "$TAG" release.zip \
-            --title "$TAG" \
-            --generate-notes \
-            --target "${{ github.sha }}"
+          VER="${{ steps.version.outputs.new }}"
+          HAS_NOTES=$(node -e '
+            const fs = require("fs");
+            try {
+              const list = JSON.parse(fs.readFileSync("changelog.json", "utf8"));
+              const entry = list.find((e) => e.version === process.argv[1]);
+              if (entry && Array.isArray(entry.changes) && entry.changes.length > 0) {
+                const lines = [];
+                if (entry.title) lines.push(`## ${entry.title}`);
+                if (entry.date) lines.push(`*Released: ${entry.date}*`);
+                lines.push("");
+                for (const c of entry.changes) lines.push(`- ${c}`);
+                fs.writeFileSync("release_notes.md", lines.join("\n") + "\n");
+                process.stdout.write("true");
+              } else {
+                process.stdout.write("false");
+              }
+            } catch {
+              process.stdout.write("false");
+            }
+          ' "$VER")
+          if [ "$HAS_NOTES" = "true" ]; then
+            gh release create "$TAG" release.zip \
+              --title "$TAG" \
+              --notes-file release_notes.md \
+              --target "${{ github.sha }}"
+          else
+            gh release create "$TAG" release.zip \
+              --title "$TAG" \
+              --generate-notes \
+              --target "${{ github.sha }}"
+          fi

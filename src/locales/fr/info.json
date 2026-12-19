@@ -153,5 +153,11 @@
 		"notFound": "Aucune pochette trouvée pour `{query}`.",
 		"openLink": "Ouvrir sur Apple Music",
 		"failed": "Impossible de rechercher une pochette pour le moment."
+	},
+	"changelog": {
+		"title": "Nouveautés · v{version}",
+		"footer": "Version {page} sur {total}",
+		"selectPlaceholder": "Aller à une version...",
+		"empty": "Aucune note de version trouvée."
 	}
 }

@@ -153,5 +153,11 @@
 		"notFound": "`{query}` のジャケット画像が見つかりませんでした。",
 		"openLink": "Apple Musicで開く",
 		"failed": "現在、ジャケット画像の検索に失敗しました。"
+	},
+	"changelog": {
+		"title": "更新履歴 · v{version}",
+		"footer": "バージョン {page} / {total}",
+		"selectPlaceholder": "バージョンを選択...",
+		"empty": "更新履歴が見つかりませんでした。"
 	}
 }

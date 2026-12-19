@@ -790,6 +790,10 @@
 		"config.color": {
 			"name": "farbe",
 			"description": "Passe die Akzentfarben für Bot und Fehler an."
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "Zeigt aktuelle Updates und die Versionshistorie an."
 		}
 	}
 }

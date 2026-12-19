@@ -153,5 +153,11 @@
 		"notFound": "No se encontró portada para `{query}`.",
 		"openLink": "Abrir en Apple Music",
 		"failed": "No se pudo buscar la portada en este momento."
+	},
+	"changelog": {
+		"title": "Registro de cambios · v{version}",
+		"footer": "Versión {page} de {total}",
+		"selectPlaceholder": "Ir a una versión...",
+		"empty": "No se encontraron entradas en el registro."
 	}
 }

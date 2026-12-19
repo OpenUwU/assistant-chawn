@@ -790,6 +790,10 @@
 		"config.color": {
 			"name": "color",
 			"description": "अपने बॉट और त्रुटि के रंग कस्टमाइज़ करें।"
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "हाल के अपडेट और संस्करण इतिहास देखें।"
 		}
 	}
 }

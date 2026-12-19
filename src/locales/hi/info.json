@@ -153,5 +153,11 @@
 		"notFound": "`{query}` के लिए कोई कवर आर्ट नहीं मिला।",
 		"openLink": "Apple Music पर खोलें",
 		"failed": "अभी कवर आर्ट खोजने में विफल।"
+	},
+	"changelog": {
+		"title": "चेंजलॉग · v{version}",
+		"footer": "संस्करण {page} / {total}",
+		"selectPlaceholder": "किसी संस्करण पर जाएँ...",
+		"empty": "कोई चेंजलॉग प्रविष्टि नहीं मिली।"
 	}
 }

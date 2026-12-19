@@ -1,0 +1,37 @@
+[
+	{
+		"version": "2.1.0",
+		"date": "2026-12-19",
+		"title": "New Components, Custom Colors & Command List",
+		"changes": [
+			"Added `/config color` and Color Picker modal in `/config setup` for per-user Bot Color and Error Color",
+			"Revamped `/info commands` with Collapsible categories, Overflow Menu quick-jump, and Random Command spotlight",
+			"Added `/utility convert` for unit conversions (`temp`, `length`, `weight`, `data`) and `id2user` lookup",
+			"Added `/info changelog` to browse version release notes",
+			"Added support for Collapsible, Overflow Menu, Menu Action Item, Color Picker, and Thumbnail Size components",
+			"Upgraded `/info help`, `/info bot`, `/utility server`, `/utility lyrics`, `/utility emoji`, and profile thumbnails",
+			"Switched locale loading to dynamic directory loading"
+		]
+	},
+	{
+		"version": "2.0.5",
+		"date": "2026-12-19",
+		"title": "Command Fixes & Locale Expansion",
+		"changes": [
+			"Expanded bot and website locales to 7 languages (`en`, `es`, `fr`, `pt`, `de`, `ja`, `hi`)",
+			"Added `/utility rate`, `/utility asciify`, `/utility define`, `/utility timezone`, `/utility banner`, `/info cover`, `/utility button`, and `/utility say`",
+			"Updated help and botinfo branding to Ui and enabled user-install commands in guilds"
+		]
+	},
+	{
+		"version": "2.0.4",
+		"date": "2026-12-19",
+		"title": "Reminders, Setup & Rate Limit Protection",
+		"changes": [
+			"Added `/utility reminder` (`set`, `list`, `delete`, `clear`) with cron scheduling and DM verification",
+			"Added `/config setup` with language selector and DM verification",
+			"Added `/utility tag` (`set`, `get`, `edit`, `rename`, `list`, `delete`, `clear`) with 25-tag limit",
+			"Added REST rate-limit pacing and global `allowed_mentions` no-ping protection"
+		]
+	}
+]

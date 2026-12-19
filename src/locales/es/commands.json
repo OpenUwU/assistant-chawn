@@ -790,6 +790,10 @@
 		"config.color": {
 			"name": "color",
 			"description": "Personaliza los colores de acento del bot y de error."
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "Muestra las novedades y el historial de versiones."
 		}
 	}
 }

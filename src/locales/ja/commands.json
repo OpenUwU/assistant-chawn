@@ -790,6 +790,10 @@
 		"config.color": {
 			"name": "color",
 			"description": "ボットとエラーのアクセントカラーをカスタマイズします。"
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "最近のアップデートとバージョン履歴を表示します。"
 		}
 	}
 }
