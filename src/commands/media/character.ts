@@ -104,7 +104,10 @@ const command: Command = {
 				}),
 				signal: AbortSignal.timeout(10_000),
 			});
-			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			if (!res.ok) {
+				await res.body?.cancel().catch(() => {});
+				throw new Error(`HTTP ${res.status}`);
+			}
 			const json = (await res.json()) as AniListCharResponse;
 			const c = json.data?.Character;
 			if (!c) {

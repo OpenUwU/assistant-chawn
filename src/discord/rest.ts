@@ -73,64 +73,56 @@ export class DiscordREST {
 	}
 
 	private async acquireRateLimitSlot(routeKey: string): Promise<void> {
-		let release!: () => void;
-		const prev = this.slotLock;
-		this.slotLock = new Promise<void>((resolve) => {
-			release = resolve;
-		});
-		await prev;
+		while (true) {
+			let release!: () => void;
+			const prev = this.slotLock;
+			this.slotLock = new Promise<void>((resolve) => {
+				release = resolve;
+			});
+			await prev;
 
-		try {
-			while (true) {
+			let waitMs = 0;
+			try {
 				const now = Date.now();
 				if (this.globalBlockedUntil > now) {
-					await new Promise((r) =>
-						setTimeout(r, this.globalBlockedUntil - now),
-					);
-					continue;
-				}
+					waitMs = this.globalBlockedUntil - now;
+				} else {
+					const bucketId = this.routeToBucket.get(routeKey);
+					const state = bucketId ? this.buckets.get(bucketId) : undefined;
+					if (state && state.resetAt <= now) {
+						this.buckets.delete(bucketId!);
+					} else if (state && state.remaining <= 0) {
+						waitMs = state.resetAt - now;
+					} else {
+						const cutoff = now - GLOBAL_WINDOW_MS;
+						while (
+							this.globalTimestamps.length > 0 &&
+							this.globalTimestamps[0] <= cutoff
+						) {
+							this.globalTimestamps.shift();
+						}
 
-				const bucketId = this.routeToBucket.get(routeKey);
-				if (bucketId) {
-					const state = this.buckets.get(bucketId);
-					if (state) {
-						if (state.resetAt <= now) {
-							this.buckets.delete(bucketId);
-						} else if (state.remaining <= 0) {
-							await new Promise((r) => setTimeout(r, state.resetAt - now));
-							continue;
+						if (this.globalTimestamps.length >= GLOBAL_RATE_LIMIT) {
+							waitMs = Math.max(
+								1,
+								this.globalTimestamps[0] + GLOBAL_WINDOW_MS - now,
+							);
+						} else {
+							this.globalTimestamps.push(now);
+							if (state && state.remaining > 0) {
+								state.remaining -= 1;
+							}
+							return;
 						}
 					}
 				}
-
-				const cutoff = now - GLOBAL_WINDOW_MS;
-				while (
-					this.globalTimestamps.length > 0 &&
-					this.globalTimestamps[0] <= cutoff
-				) {
-					this.globalTimestamps.shift();
-				}
-
-				if (this.globalTimestamps.length >= GLOBAL_RATE_LIMIT) {
-					const waitMs = Math.max(
-						1,
-						this.globalTimestamps[0] + GLOBAL_WINDOW_MS - now,
-					);
-					await new Promise((r) => setTimeout(r, waitMs));
-					continue;
-				}
-
-				this.globalTimestamps.push(now);
-				if (bucketId) {
-					const state = this.buckets.get(bucketId);
-					if (state && state.remaining > 0) {
-						state.remaining -= 1;
-					}
-				}
-				return;
+			} finally {
+				release();
 			}
-		} finally {
-			release();
+
+			if (waitMs > 0) {
+				await new Promise((r) => setTimeout(r, waitMs));
+			}
 		}
 	}
 
@@ -404,11 +396,10 @@ export class DiscordREST {
 		data: { content?: string; components?: unknown[]; flags?: number },
 	): Promise<APIMessage> {
 		const dm = await this.createDM(recipientId);
-		return this.request<APIMessage>(
-			"POST",
-			`/channels/${dm.id}/messages`,
-			data,
-		);
+		return this.request<APIMessage>("POST", `/channels/${dm.id}/messages`, {
+			...data,
+			allowed_mentions: { parse: [] },
+		});
 	}
 
 	async getInvite(code: string): Promise<APIInvite> {

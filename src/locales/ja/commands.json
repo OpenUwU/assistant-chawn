@@ -492,14 +492,6 @@
 			"name": "発言",
 			"description": "メンションなしでテキストをそのまま送信します。"
 		},
-		"tag.export": {
-			"name": "export",
-			"description": "ワンタイムコードでタグをエクスポート"
-		},
-		"tag.import": {
-			"name": "import",
-			"description": "エクスポートコードからタグをインポート"
-		},
 		"utility.convert": {
 			"name": "変換",
 			"description": "単位の変換やDiscord IDからユーザー検索。"
@@ -511,6 +503,150 @@
 		"utility.convert.id2user": {
 			"name": "id2user",
 			"description": "Discord IDからユーザーを検索"
+		},
+		"config.color": {
+			"name": "color",
+			"description": "Botとエラーのアクセントカラーをカスタマイズします。"
+		},
+		"config.steamregion": {
+			"name": "steamregion",
+			"description": "デフォルトのSteamストア地域を設定します。"
+		},
+		"crypto.trending": {
+			"name": "trending",
+			"description": "CoinGeckoで話題の暗号資産を表示します。"
+		},
+		"dev.binary": {
+			"name": "binary",
+			"description": "テキスト・2進数・16進数・10進数を変換します。"
+		},
+		"dev.binary.decode": {
+			"name": "decode",
+			"description": "2進数をテキストにデコードします。"
+		},
+		"dev.binary.encode": {
+			"name": "encode",
+			"description": "テキストを2進数にエンコードします。"
+		},
+		"dev.binary.number": {
+			"name": "number",
+			"description": "数値を10進・2進・16進・8進間で変換します。"
+		},
+		"dev.case": {
+			"name": "case",
+			"description": "camelCaseやsnake_caseなどにテキストを変換します。"
+		},
+		"dev.chmod": {
+			"name": "chmod",
+			"description": "Unix権限（8進数・記号表記）を計算します。"
+		},
+		"dev.crates": {
+			"name": "crates",
+			"description": "crates.ioでRustクレートを検索します。"
+		},
+		"dev.cron": {
+			"name": "cron",
+			"description": "cron式を解説し次回5回の実行時刻を表示します。"
+		},
+		"dev.diff": {
+			"name": "diff",
+			"description": "2つのテキストを行ごとに比較します。"
+		},
+		"dev.docker": {
+			"name": "docker",
+			"description": "Docker Hubでイメージを検索します。"
+		},
+		"dev.githubrepo": {
+			"name": "githubrepo",
+			"description": "GitHubリポジトリの統計情報を表示します。"
+		},
+		"dev.http": {
+			"name": "http",
+			"description": "HTTPステータスコードと主な原因を解説します。"
+		},
+		"dev.json": {
+			"name": "json",
+			"description": "JSONを整形・圧縮・検証します。"
+		},
+		"dev.jwt": {
+			"name": "jwt",
+			"description": "JWTのヘッダーとペイロードをオフラインでデコードします。"
+		},
+		"dev.mcserver": {
+			"name": "mcserver",
+			"description": "Minecraftサーバーの状態を確認します。"
+		},
+		"dev.pypi": {
+			"name": "pypi",
+			"description": "PyPIでPythonパッケージを検索します。"
+		},
+		"dev.regex": {
+			"name": "regex",
+			"description": "正規表現をテキストに対してテストします。"
+		},
+		"dev.url": {
+			"name": "url",
+			"description": "URLを解析しトラッキングパラメータを削除します。"
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "Botの更新履歴とリリースノートを閲覧します。"
+		},
+		"media.anime": {
+			"name": "anime",
+			"description": "AniListでアニメ・マンガを検索します。"
+		},
+		"media.apod": {
+			"name": "apod",
+			"description": "NASAの今日の天体写真を表示します。"
+		},
+		"media.book": {
+			"name": "book",
+			"description": "Open Libraryで書籍を検索します。"
+		},
+		"media.character": {
+			"name": "character",
+			"description": "AniListでキャラクターを検索します。"
+		},
+		"media.iss": {
+			"name": "iss",
+			"description": "ISSの現在位置と宇宙飛行士の情報を表示します。"
+		},
+		"media.itunes": {
+			"name": "itunes",
+			"description": "Apple iTunesで曲やアルバムを検索します。"
+		},
+		"media.pokedex": {
+			"name": "pokedex",
+			"description": "ポケモンを名前や図鑑番号で検索します。"
+		},
+		"media.steam.charts": {
+			"name": "charts",
+			"description": "Steamの同接数と人気ゲームランキングを表示します。"
+		},
+		"media.steam.game": {
+			"name": "game",
+			"description": "Steamゲームを名前やApp IDで検索します。"
+		},
+		"media.steam.news": {
+			"name": "news",
+			"description": "Steamゲームの最新ニュースを読みます。"
+		},
+		"media.steam.prices": {
+			"name": "prices",
+			"description": "Steamゲームの地域別価格を比較します。"
+		},
+		"media.steam.user": {
+			"name": "user",
+			"description": "Steamユーザープロフィールを表示します。"
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Lorem Ipsumのダミーテキストを生成します。"
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "テキストをきれいなURLスラッグに変換します。"
 		}
 	},
 	"options": {
@@ -593,10 +729,6 @@
 		"package": {
 			"name": "パッケージ",
 			"description": "パッケージ名"
-		},
-		"game": {
-			"name": "ゲーム",
-			"description": "ゲームタイトル"
 		},
 		"location": {
 			"name": "場所",
@@ -749,6 +881,70 @@
 		"value": {
 			"name": "value",
 			"description": "変換する数値"
+		},
+		"binary": {
+			"name": "binary",
+			"description": "変換する2進数または数値"
+		},
+		"crate": {
+			"name": "crate",
+			"description": "Rustクレート名"
+		},
+		"edition": {
+			"name": "edition",
+			"description": "サーバーエディション（Java/Bedrock）"
+		},
+		"flags": {
+			"name": "flags",
+			"description": "正規表現フラグ（例: gi）"
+		},
+		"input": {
+			"name": "input",
+			"description": "入力テキストまたは値"
+		},
+		"mode": {
+			"name": "mode",
+			"description": "実行モード"
+		},
+		"original": {
+			"name": "original",
+			"description": "比較元のテキスト"
+		},
+		"pattern": {
+			"name": "pattern",
+			"description": "正規表現パターン"
+		},
+		"pokemon": {
+			"name": "pokemon",
+			"description": "ポケモン名または図鑑番号"
+		},
+		"profile": {
+			"name": "profile",
+			"description": "Steam ID、URL、またはカスタム名"
+		},
+		"region": {
+			"name": "region",
+			"description": "Steamストアの地域"
+		},
+		"repo": {
+			"name": "repo",
+			"description": "owner/repo 形式のリポジトリ名"
+		},
+		"separator": {
+			"name": "separator",
+			"description": "スラッグの区切り文字"
+		},
+		"token": {
+			"name": "token",
+			"description": "デコードするJWTトークン"
+		},
+		"unit": {
+			"name": "unit",
+			"description": "生成する単位"
+		},
+		"updated": {
+			"name": "updated",
+			"description": "比較先のテキスト"
 		}
 	},
 	"choices": {
@@ -792,7 +988,45 @@
 		"iq": "IQ",
 		"luck": "運勢",
 		"rizz": "魅力",
-		"vibe": "雰囲気"
+		"vibe": "雰囲気",
+		"-": "-",
+		"_": "_",
+		"A": "A",
+		"AAAA": "AAAA",
+		"CNAME": "CNAME",
+		"MX": "MX",
+		"NS": "NS",
+		"TXT": "TXT",
+		"md5": "MD5",
+		"sha1": "SHA-1",
+		"sha256": "SHA-256",
+		"sha512": "SHA-512",
+		"java": "Java Edition",
+		"bedrock": "Bedrock Edition",
+		"au": "Australia (AUD)",
+		"br": "Brazil (BRL)",
+		"ca": "Canada (CAD)",
+		"gb": "UK (GBP)",
+		"id": "Indonesia (IDR)",
+		"in": "India (INR)",
+		"jp": "Japan (JPY)",
+		"kr": "South Korea (KRW)",
+		"kz": "Kazakhstan (KZT)",
+		"ph": "Philippines (PHP)",
+		"ua": "Ukraine (UAH)",
+		"us": "United States (USD)",
+		"vn": "Vietnam (VND)",
+		"ANIME": "アニメ",
+		"MANGA": "マンガ",
+		"album": "アルバム",
+		"song": "曲",
+		"default": "デフォルト (自動)",
+		"format": "整形",
+		"minify": "圧縮",
+		"validate": "検証",
+		"paragraphs": "段落",
+		"sentences": "文",
+		"words": "単語"
 	},
 	"subcommands": {
 		"config.color": {

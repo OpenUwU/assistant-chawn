@@ -50,7 +50,10 @@ async function fetchNasaIotdFallback(): Promise<ApodResponse | null> {
 	const res = await fetch("https://www.nasa.gov/feeds/iotd-feed/", {
 		signal: AbortSignal.timeout(10_000),
 	});
-	if (!res.ok) return null;
+	if (!res.ok) {
+		await res.body?.cancel().catch(() => {});
+		return null;
+	}
 	const xml = await res.text();
 	const itemMatch = xml.match(/<item>([\s\S]*?)<\/item>/);
 	if (!itemMatch) return null;
@@ -69,13 +72,14 @@ async function fetchNasaIotdFallback(): Promise<ApodResponse | null> {
 			? parsedDate.toISOString().slice(0, 10)
 			: undefined;
 
+	const decodedImgUrl = decodeXml(imgUrl);
 	return {
 		title: decodeXml(title),
 		date: dateStr,
 		explanation: desc ? decodeXml(desc) : undefined,
 		media_type: "image",
-		url: imgUrl,
-		hdurl: pageUrl ? decodeXml(pageUrl) : imgUrl,
+		url: decodedImgUrl,
+		hdurl: pageUrl ? decodeXml(pageUrl) : decodedImgUrl,
 	};
 }
 
@@ -124,7 +128,12 @@ const command: Command = {
 			];
 
 			const mediaUrl = data.hdurl || data.url;
-			if (data.media_type === "image" && data.url) {
+			if (
+				data.media_type === "image" &&
+				data.url &&
+				/^https?:\/\//i.test(data.url) &&
+				data.url.length <= 2048
+			) {
 				children.push(mediaGallery([{ media: { url: data.url } }]));
 			}
 

@@ -492,14 +492,6 @@
 			"name": "dizer",
 			"description": "Repete um texto sem fazer menções."
 		},
-		"tag.export": {
-			"name": "exportar",
-			"description": "Exporta suas tags com um código de uso único"
-		},
-		"tag.import": {
-			"name": "importar",
-			"description": "Importa tags de um código de exportação"
-		},
 		"utility.convert": {
 			"name": "converter",
 			"description": "Converte unidades ou busca um usuário por ID."
@@ -511,6 +503,150 @@
 		"utility.convert.id2user": {
 			"name": "id2usuario",
 			"description": "Busca um usuário do Discord pelo ID"
+		},
+		"config.color": {
+			"name": "cor",
+			"description": "Personalize as cores do bot e de erro."
+		},
+		"config.steamregion": {
+			"name": "steamregion",
+			"description": "Defina sua região padrão da loja Steam."
+		},
+		"crypto.trending": {
+			"name": "alta",
+			"description": "Veja as criptomoedas em alta agora no CoinGecko."
+		},
+		"dev.binary": {
+			"name": "binario",
+			"description": "Codifique, decodifique ou converta texto, binário, hex e decimal."
+		},
+		"dev.binary.decode": {
+			"name": "decodificar",
+			"description": "Decodifica texto binário para texto normal."
+		},
+		"dev.binary.encode": {
+			"name": "codificar",
+			"description": "Codifica texto normal para binário."
+		},
+		"dev.binary.number": {
+			"name": "numero",
+			"description": "Converte um número entre decimal, binário, hex e octal."
+		},
+		"dev.case": {
+			"name": "caso",
+			"description": "Converte texto entre camelCase, snake_case, kebab-case e mais."
+		},
+		"dev.chmod": {
+			"name": "chmod",
+			"description": "Calculadora de permissões Unix (octal e simbólico)."
+		},
+		"dev.crates": {
+			"name": "crates",
+			"description": "Pesquise um pacote Rust no crates.io."
+		},
+		"dev.cron": {
+			"name": "cron",
+			"description": "Explica uma expressão cron e mostra os próximos 5 horários."
+		},
+		"dev.diff": {
+			"name": "diff",
+			"description": "Compara dois blocos de texto linha por linha."
+		},
+		"dev.docker": {
+			"name": "docker",
+			"description": "Pesquise uma imagem no Docker Hub."
+		},
+		"dev.githubrepo": {
+			"name": "githubrepo",
+			"description": "Veja estatísticas de um repositório do GitHub."
+		},
+		"dev.http": {
+			"name": "http",
+			"description": "Explica qualquer código de status HTTP e causas comuns."
+		},
+		"dev.json": {
+			"name": "json",
+			"description": "Formata, minifica ou valida JSON."
+		},
+		"dev.jwt": {
+			"name": "jwt",
+			"description": "Decodifica cabeçalho e payload de um JWT offline."
+		},
+		"dev.mcserver": {
+			"name": "mcserver",
+			"description": "Verifica o status de um servidor Minecraft Java ou Bedrock."
+		},
+		"dev.pypi": {
+			"name": "pypi",
+			"description": "Pesquise um pacote Python no PyPI."
+		},
+		"dev.regex": {
+			"name": "regex",
+			"description": "Testa uma expressão regular em um texto."
+		},
+		"dev.url": {
+			"name": "url",
+			"description": "Analisa uma URL e remove parâmetros de rastreamento."
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "Navegue pelo histórico de versões e novidades do bot."
+		},
+		"media.anime": {
+			"name": "anime",
+			"description": "Pesquise animes ou mangás no AniList."
+		},
+		"media.apod": {
+			"name": "apod",
+			"description": "Veja a Imagem Astronômica do Dia da NASA."
+		},
+		"media.book": {
+			"name": "livro",
+			"description": "Pesquise livros no Open Library."
+		},
+		"media.character": {
+			"name": "personagem",
+			"description": "Pesquise personagens de anime/mangá no AniList."
+		},
+		"media.iss": {
+			"name": "iss",
+			"description": "Localização ao vivo da ISS e astronautas no espaço."
+		},
+		"media.itunes": {
+			"name": "itunes",
+			"description": "Pesquise músicas e álbuns no Apple iTunes."
+		},
+		"media.pokedex": {
+			"name": "pokedex",
+			"description": "Consulte qualquer Pokémon por nome ou número."
+		},
+		"media.steam.charts": {
+			"name": "graficos",
+			"description": "Veja jogadores ao vivo e os mais jogados no Steam."
+		},
+		"media.steam.game": {
+			"name": "jogo",
+			"description": "Pesquise detalhes de um jogo no Steam."
+		},
+		"media.steam.news": {
+			"name": "noticias",
+			"description": "Leia as últimas notícias de um jogo no Steam."
+		},
+		"media.steam.prices": {
+			"name": "precos",
+			"description": "Compare preços regionais de um jogo no Steam."
+		},
+		"media.steam.user": {
+			"name": "usuario",
+			"description": "Consulte um perfil de usuário do Steam."
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Gera texto de preenchimento Lorem Ipsum."
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "Converte qualquer texto em um slug de URL limpo."
 		}
 	},
 	"options": {
@@ -593,10 +729,6 @@
 		"package": {
 			"name": "pacote",
 			"description": "Nome do pacote"
-		},
-		"game": {
-			"name": "jogo",
-			"description": "Título do jogo"
 		},
 		"location": {
 			"name": "local",
@@ -749,6 +881,70 @@
 		"value": {
 			"name": "valor",
 			"description": "Valor numérico para converter"
+		},
+		"binary": {
+			"name": "binario",
+			"description": "Valor binário ou numérico para converter"
+		},
+		"crate": {
+			"name": "crate",
+			"description": "Nome do crate Rust"
+		},
+		"edition": {
+			"name": "edicao",
+			"description": "Edição do servidor (Java ou Bedrock)"
+		},
+		"flags": {
+			"name": "bandeiras",
+			"description": "Flags de regex (ex. gi)"
+		},
+		"input": {
+			"name": "entrada",
+			"description": "Texto ou valor de entrada"
+		},
+		"mode": {
+			"name": "modo",
+			"description": "Modo de operação"
+		},
+		"original": {
+			"name": "original",
+			"description": "Texto original para comparar"
+		},
+		"pattern": {
+			"name": "padrao",
+			"description": "Padrão de expressão regular"
+		},
+		"pokemon": {
+			"name": "pokemon",
+			"description": "Nome ou número da Pokédex"
+		},
+		"profile": {
+			"name": "perfil",
+			"description": "Steam ID, URL ou nome personalizado"
+		},
+		"region": {
+			"name": "regiao",
+			"description": "Região da loja Steam"
+		},
+		"repo": {
+			"name": "repo",
+			"description": "Repositório no formato owner/repo"
+		},
+		"separator": {
+			"name": "separador",
+			"description": "Separador para o slug"
+		},
+		"token": {
+			"name": "token",
+			"description": "Token JWT para decodificar"
+		},
+		"unit": {
+			"name": "unidade",
+			"description": "Unidade para gerar"
+		},
+		"updated": {
+			"name": "atualizado",
+			"description": "Texto atualizado para comparar"
 		}
 	},
 	"choices": {
@@ -792,7 +988,45 @@
 		"iq": "QI",
 		"luck": "Sorte",
 		"rizz": "Charme",
-		"vibe": "Vibe"
+		"vibe": "Vibe",
+		"-": "-",
+		"_": "_",
+		"A": "A",
+		"AAAA": "AAAA",
+		"CNAME": "CNAME",
+		"MX": "MX",
+		"NS": "NS",
+		"TXT": "TXT",
+		"md5": "MD5",
+		"sha1": "SHA-1",
+		"sha256": "SHA-256",
+		"sha512": "SHA-512",
+		"java": "Java Edition",
+		"bedrock": "Bedrock Edition",
+		"au": "Australia (AUD)",
+		"br": "Brazil (BRL)",
+		"ca": "Canada (CAD)",
+		"gb": "UK (GBP)",
+		"id": "Indonesia (IDR)",
+		"in": "India (INR)",
+		"jp": "Japan (JPY)",
+		"kr": "South Korea (KRW)",
+		"kz": "Kazakhstan (KZT)",
+		"ph": "Philippines (PHP)",
+		"ua": "Ukraine (UAH)",
+		"us": "United States (USD)",
+		"vn": "Vietnam (VND)",
+		"ANIME": "Anime",
+		"MANGA": "Mangá",
+		"album": "Álbum",
+		"song": "Música",
+		"default": "Padrão (Auto)",
+		"format": "Formatar",
+		"minify": "Minificar",
+		"validate": "Validar",
+		"paragraphs": "Parágrafos",
+		"sentences": "Frases",
+		"words": "Palavras"
 	},
 	"subcommands": {
 		"config.color": {

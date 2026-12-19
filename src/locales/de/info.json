@@ -124,7 +124,6 @@
 		"notFound": "npm-Paket `{pkg}` nicht gefunden."
 	},
 	"steam": {
-		"missingGame": "Bitte gib einen Spieltitel oder eine AppID an.",
 		"notFound": "Steam-Spiel `{game}` nicht gefunden.",
 		"na": "k. A.",
 		"free": "Kostenlos",

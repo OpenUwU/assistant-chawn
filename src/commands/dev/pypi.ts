@@ -61,17 +61,20 @@ const command: Command = {
 			}
 
 			const na = t(locale, "info.pypi.na");
+			const author = (info.author || na).slice(0, 120);
+			const license = (info.license || na).slice(0, 120);
 			const lines = [
 				`>>> ${(info.summary || t(locale, "info.pypi.noDesc")).slice(0, 500)}`,
-				`**${t(locale, "info.pypi.version")}:** \`${info.version ?? na}\``,
-				`**${t(locale, "info.pypi.author")}:** ${info.author || na}`,
-				`**${t(locale, "info.pypi.license")}:** ${info.license || na}`,
+				`**${t(locale, "info.pypi.version")}:** \`${(info.version ?? na).slice(0, 64)}\``,
+				`**${t(locale, "info.pypi.author")}:** ${author}`,
+				`**${t(locale, "info.pypi.license")}:** ${license}`,
 				info.requires_python
-					? `**${t(locale, "info.pypi.python")}:** \`${info.requires_python}\``
+					? `**${t(locale, "info.pypi.python")}:** \`${info.requires_python.slice(0, 120)}\``
 					: null,
 			]
 				.filter(Boolean)
-				.join("\n");
+				.join("\n")
+				.slice(0, 4000);
 
 			const url =
 				info.package_url ||

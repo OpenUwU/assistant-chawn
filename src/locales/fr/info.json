@@ -124,7 +124,6 @@
 		"notFound": "Paquet npm `{pkg}` introuvable."
 	},
 	"steam": {
-		"missingGame": "Veuillez indiquer un titre de jeu ou AppID.",
 		"notFound": "Jeu Steam `{game}` introuvable.",
 		"na": "N/D",
 		"free": "Gratuit",

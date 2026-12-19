@@ -67,6 +67,14 @@ export class JsonDb<T> {
 			}
 		} catch (err) {
 			console.error(`Failed to load ${this.filePath}:`, err);
+			try {
+				writeFileSync(
+					`${this.filePath}.corrupt.${Date.now()}`,
+					readFileSync(this.filePath),
+				);
+			} catch {
+				// Best-effort backup
+			}
 		}
 	}
 

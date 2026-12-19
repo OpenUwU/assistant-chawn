@@ -86,23 +86,19 @@ function capComponentsTree(
 		budget.remaining -= 1;
 
 		let nextComp = comp;
-		if (comp.accessory && budget.remaining > 0) {
+		if (comp.accessory) {
+			if (budget.remaining <= 0) continue;
 			const [cappedAccessory] = capComponentsTree([comp.accessory], budget);
-			if (cappedAccessory) {
-				nextComp = { ...nextComp, accessory: cappedAccessory };
-			} else {
-				const { accessory: _, ...rest } = nextComp;
-				nextComp = rest;
-			}
-		} else if (comp.accessory) {
-			const { accessory: _, ...rest } = nextComp;
-			nextComp = rest;
+			if (!cappedAccessory) continue;
+			nextComp = { ...nextComp, accessory: cappedAccessory };
 		}
 
 		if (comp.components) {
+			const cappedChildren = capComponentsTree(comp.components, budget);
+			if (cappedChildren.length === 0) continue;
 			nextComp = {
 				...nextComp,
-				components: capComponentsTree(comp.components, budget),
+				components: cappedChildren,
 			};
 		}
 
@@ -117,6 +113,7 @@ function capComponentsTree(
 					cappedItems.push({ ...item, components: children });
 				}
 			}
+			if (cappedItems.length === 0) continue;
 			nextComp = { ...nextComp, items: cappedItems };
 		}
 
@@ -134,6 +131,7 @@ function capComponentsTree(
 					cappedGroups.push({ ...group, components: children });
 				}
 			}
+			if (cappedGroups.length === 0) continue;
 			nextComp = { ...nextComp, groups: cappedGroups };
 		}
 
@@ -513,6 +511,22 @@ export async function respondAutocomplete(
 	);
 }
 
+export async function followUp(
+	interaction: APIInteraction,
+	client: BotClient,
+	data: Parameters<BotClient["rest"]["createFollowupMessage"]>[2],
+): Promise<unknown> {
+	const userId = getInteractionUser(interaction)?.id;
+	return client.rest.createFollowupMessage(
+		client.applicationId,
+		interaction.token,
+		sanitizeMessageData(
+			data as Parameters<typeof sanitizeMessageData>[0],
+			userId,
+		) as Parameters<BotClient["rest"]["createFollowupMessage"]>[2],
+	);
+}
+
 function disableComponent(comp: APIMessageComponent): APIMessageComponent {
 	const isButton =
 		comp.type === ComponentType.Button && comp.style !== ButtonStyle.Link;
@@ -522,14 +536,36 @@ function disableComponent(comp: APIMessageComponent): APIMessageComponent {
 		comp.type === ComponentType.RoleSelect ||
 		comp.type === ComponentType.MentionableSelect ||
 		comp.type === ComponentType.ChannelSelect;
+	const isMenuAction =
+		comp.type === ComponentType.MenuActionItem && comp.style !== 2;
 
 	return {
 		...comp,
-		...(isButton || isSelect ? { disabled: true } : {}),
+		...(isButton || isSelect || isMenuAction ? { disabled: true } : {}),
 		...(comp.components
 			? { components: disableMessageComponents(comp.components) }
 			: {}),
 		...(comp.accessory ? { accessory: disableComponent(comp.accessory) } : {}),
+		...(comp.type === ComponentType.Collapsible && Array.isArray(comp.items)
+			? {
+					items: (comp.items as APICollapsibleItem[]).map((item) => ({
+						...item,
+						components: Array.isArray(item.components)
+							? disableMessageComponents(item.components)
+							: [],
+					})),
+				}
+			: {}),
+		...(comp.type === ComponentType.OverflowMenu && Array.isArray(comp.groups)
+			? {
+					groups: (comp.groups as APIOverflowMenuGroup[]).map((group) => ({
+						...group,
+						components: Array.isArray(group.components)
+							? disableMessageComponents(group.components)
+							: [],
+					})),
+				}
+			: {}),
 	};
 }
 
@@ -558,29 +594,21 @@ export async function replyExpiredInteraction(
 			components: disableMessageComponents(existing),
 			...(isV2 ? { flags: MessageFlags.IsComponentsV2 } : {}),
 		};
-		if (deferred) {
-			try {
+		try {
+			if (deferred) {
 				await editReply(interaction, client, updateData);
-			} catch {
-				// Ignore if the original message was deleted or can no longer be edited
+			} else {
+				await updateInteraction(interaction, client, updateData);
 			}
-		} else {
-			await updateInteraction(interaction, client, updateData);
+		} catch {
+			// Ignore if the original message was deleted or can no longer be edited
 		}
-		await client.rest.createFollowupMessage(
-			client.applicationId,
-			interaction.token,
-			errorPayload,
-		);
+		await followUp(interaction, client, errorPayload);
 		return;
 	}
 
 	if (deferred) {
-		await client.rest.createFollowupMessage(
-			client.applicationId,
-			interaction.token,
-			errorPayload,
-		);
+		await followUp(interaction, client, errorPayload);
 	} else {
 		await replyInteraction(interaction, client, errorPayload);
 	}

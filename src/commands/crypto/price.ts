@@ -5,7 +5,7 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
 	booleanOption,
@@ -46,9 +46,15 @@ interface IndexedCoinEntry extends CoinEntry {
 	nameLower: string;
 }
 
-const rawCoins: CoinEntry[] = JSON.parse(
-	readFileSync(join(process.cwd(), "data", "coins.json"), "utf8"),
-) as CoinEntry[];
+let rawCoins: CoinEntry[] = [];
+try {
+	const coinsPath = join(process.cwd(), "data", "coins.json");
+	if (existsSync(coinsPath)) {
+		rawCoins = JSON.parse(readFileSync(coinsPath, "utf8")) as CoinEntry[];
+	}
+} catch {
+	rawCoins = [];
+}
 
 const coins: IndexedCoinEntry[] = rawCoins.map((c) => ({
 	...c,

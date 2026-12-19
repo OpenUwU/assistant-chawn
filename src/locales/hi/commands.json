@@ -492,14 +492,6 @@
 			"name": "bolo",
 			"description": "बिना किसी पिंग के टेक्स्ट दोहराएं।"
 		},
-		"tag.export": {
-			"name": "export",
-			"description": "वन-टाइम कोड के साथ अपने टैग एक्सपोर्ट करें"
-		},
-		"tag.import": {
-			"name": "import",
-			"description": "एक्सपोर्ट कोड से टैग इम्पोर्ट करें"
-		},
 		"utility.convert": {
 			"name": "convert",
 			"description": "यूनिट बदलें या Discord ID से यूज़र खोजें।"
@@ -511,6 +503,150 @@
 		"utility.convert.id2user": {
 			"name": "id2user",
 			"description": "ID से Discord यूज़र खोजें"
+		},
+		"config.color": {
+			"name": "color",
+			"description": "बॉट और त्रुटि के रंग अनुकूलित करें।"
+		},
+		"config.steamregion": {
+			"name": "steamregion",
+			"description": "अपना डिफ़ॉल्ट Steam स्टोर क्षेत्र सेट करें।"
+		},
+		"crypto.trending": {
+			"name": "trending",
+			"description": "CoinGecko पर अभी ट्रेंडिंग कॉइन्स देखें।"
+		},
+		"dev.binary": {
+			"name": "binary",
+			"description": "टेक्स्ट, बाइनरी, हेक्स और डेसीमल के बीच बदलें।"
+		},
+		"dev.binary.decode": {
+			"name": "decode",
+			"description": "बाइनरी को सादे टेक्स्ट में डिकोड करें।"
+		},
+		"dev.binary.encode": {
+			"name": "encode",
+			"description": "सादे टेक्स्ट को बाइनरी में एन्कोड करें।"
+		},
+		"dev.binary.number": {
+			"name": "number",
+			"description": "संख्या को डेसीमल, बाइनरी, हेक्स और ऑक्टल में बदलें।"
+		},
+		"dev.case": {
+			"name": "case",
+			"description": "camelCase, snake_case, kebab-case आदि में बदलें।"
+		},
+		"dev.chmod": {
+			"name": "chmod",
+			"description": "Unix अनुमति कैलकुलेटर (ऑक्टल और प्रतीकात्मक)।"
+		},
+		"dev.crates": {
+			"name": "crates",
+			"description": "crates.io पर Rust क्रेट खोजें।"
+		},
+		"dev.cron": {
+			"name": "cron",
+			"description": "cron एक्सप्रेशन समझाएं और अगले 5 रन समय देखें।"
+		},
+		"dev.diff": {
+			"name": "diff",
+			"description": "दो टेक्स्ट ब्लॉक की पंक्ति-दर-पंक्ति तुलना करें।"
+		},
+		"dev.docker": {
+			"name": "docker",
+			"description": "Docker Hub पर इमेज खोजें।"
+		},
+		"dev.githubrepo": {
+			"name": "githubrepo",
+			"description": "GitHub रिपॉज़िटरी के आँकड़े देखें।"
+		},
+		"dev.http": {
+			"name": "http",
+			"description": "किसी भी HTTP स्टेटस कोड और उसके कारणों को समझाएं।"
+		},
+		"dev.json": {
+			"name": "json",
+			"description": "JSON को फॉर्मेट, मिनिफ़ाई या सत्यापित करें।"
+		},
+		"dev.jwt": {
+			"name": "jwt",
+			"description": "JWT हेडर और पेलोड को ऑफ़लाइन डिकोड करें।"
+		},
+		"dev.mcserver": {
+			"name": "mcserver",
+			"description": "Minecraft Java या Bedrock सर्वर की स्थिति जांचें।"
+		},
+		"dev.pypi": {
+			"name": "pypi",
+			"description": "PyPI पर Python पैकेज खोजें।"
+		},
+		"dev.regex": {
+			"name": "regex",
+			"description": "किसी टेक्स्ट पर रेगुलर एक्सप्रेशन का परीक्षण करें।"
+		},
+		"dev.url": {
+			"name": "url",
+			"description": "URL के भागों का विश्लेषण करें और ट्रैकिंग पैरामीटर हटाएं।"
+		},
+		"info.changelog": {
+			"name": "changelog",
+			"description": "बॉट का वर्ज़न इतिहास और बदलाव देखें।"
+		},
+		"media.anime": {
+			"name": "anime",
+			"description": "AniList पर एनीमे या मंगा खोजें।"
+		},
+		"media.apod": {
+			"name": "apod",
+			"description": "NASA की आज की खगोल तस्वीर देखें।"
+		},
+		"media.book": {
+			"name": "book",
+			"description": "Open Library पर किताबें खोजें।"
+		},
+		"media.character": {
+			"name": "character",
+			"description": "AniList पर एनीमे/मंगा पात्र खोजें।"
+		},
+		"media.iss": {
+			"name": "iss",
+			"description": "ISS की लाइव स्थिति और अंतरिक्ष यात्री देखें।"
+		},
+		"media.itunes": {
+			"name": "itunes",
+			"description": "Apple iTunes पर गाने और एल्बम खोजें।"
+		},
+		"media.pokedex": {
+			"name": "pokedex",
+			"description": "नाम या नंबर से कोई भी पोकेमॉन खोजें।"
+		},
+		"media.steam.charts": {
+			"name": "charts",
+			"description": "Steam के लाइव खिलाड़ी और टॉप गेम देखें।"
+		},
+		"media.steam.game": {
+			"name": "game",
+			"description": "नाम या App ID से Steam गेम खोजें।"
+		},
+		"media.steam.news": {
+			"name": "news",
+			"description": "किसी Steam गेम की ताज़ा खबरें पढ़ें।"
+		},
+		"media.steam.prices": {
+			"name": "prices",
+			"description": "Steam पर क्षेत्रीय कीमतों की तुलना करें।"
+		},
+		"media.steam.user": {
+			"name": "user",
+			"description": "Steam उपयोगकर्ता प्रोफ़ाइल देखें।"
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Lorem Ipsum प्लेसहोल्डर टेक्स्ट बनाएं।"
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "किसी भी टेक्स्ट को साफ URL स्लग में बदलें।"
 		}
 	},
 	"options": {
@@ -593,10 +729,6 @@
 		"package": {
 			"name": "package",
 			"description": "पैकेज का नाम"
-		},
-		"game": {
-			"name": "game",
-			"description": "गेम का शीर्षक"
 		},
 		"location": {
 			"name": "sthan",
@@ -749,6 +881,70 @@
 		"value": {
 			"name": "value",
 			"description": "बदलने के लिए संख्या"
+		},
+		"binary": {
+			"name": "binary",
+			"description": "बदलने के लिए बाइनरी या संख्या मान"
+		},
+		"crate": {
+			"name": "crate",
+			"description": "Rust क्रेट का नाम"
+		},
+		"edition": {
+			"name": "edition",
+			"description": "सर्वर संस्करण (Java या Bedrock)"
+		},
+		"flags": {
+			"name": "flags",
+			"description": "रेगेक्स फ़्लैग (जैसे gi)"
+		},
+		"input": {
+			"name": "input",
+			"description": "इनपुट टेक्स्ट या मान"
+		},
+		"mode": {
+			"name": "mode",
+			"description": "ऑपरेशन मोड"
+		},
+		"original": {
+			"name": "original",
+			"description": "तुलना के लिए मूल टेक्स्ट"
+		},
+		"pattern": {
+			"name": "pattern",
+			"description": "रेगुलर एक्सप्रेशन पैटर्न"
+		},
+		"pokemon": {
+			"name": "pokemon",
+			"description": "पोकेमॉन नाम या पोकेडेक्स नंबर"
+		},
+		"profile": {
+			"name": "profile",
+			"description": "Steam ID, URL या कस्टम नाम"
+		},
+		"region": {
+			"name": "region",
+			"description": "Steam स्टोर क्षेत्र"
+		},
+		"repo": {
+			"name": "repo",
+			"description": "owner/repo प्रारूप में रिपॉज़िटरी"
+		},
+		"separator": {
+			"name": "separator",
+			"description": "स्लग के लिए विभाजक"
+		},
+		"token": {
+			"name": "token",
+			"description": "डिकोड करने के लिए JWT टोकन"
+		},
+		"unit": {
+			"name": "unit",
+			"description": "जनरेट करने की इकाई"
+		},
+		"updated": {
+			"name": "updated",
+			"description": "तुलना के लिए नया टेक्स्ट"
 		}
 	},
 	"choices": {
@@ -792,7 +988,45 @@
 		"iq": "IQ",
 		"luck": "किस्मत",
 		"rizz": "रिज़",
-		"vibe": "वाइब"
+		"vibe": "वाइब",
+		"-": "-",
+		"_": "_",
+		"A": "A",
+		"AAAA": "AAAA",
+		"CNAME": "CNAME",
+		"MX": "MX",
+		"NS": "NS",
+		"TXT": "TXT",
+		"md5": "MD5",
+		"sha1": "SHA-1",
+		"sha256": "SHA-256",
+		"sha512": "SHA-512",
+		"java": "Java Edition",
+		"bedrock": "Bedrock Edition",
+		"au": "Australia (AUD)",
+		"br": "Brazil (BRL)",
+		"ca": "Canada (CAD)",
+		"gb": "UK (GBP)",
+		"id": "Indonesia (IDR)",
+		"in": "India (INR)",
+		"jp": "Japan (JPY)",
+		"kr": "South Korea (KRW)",
+		"kz": "Kazakhstan (KZT)",
+		"ph": "Philippines (PHP)",
+		"ua": "Ukraine (UAH)",
+		"us": "United States (USD)",
+		"vn": "Vietnam (VND)",
+		"ANIME": "एनीमे",
+		"MANGA": "मंगा",
+		"album": "एल्बम",
+		"song": "गाना",
+		"default": "डिफ़ॉल्ट (ऑटो)",
+		"format": "फ़ॉर्मेट",
+		"minify": "मिनिफ़ाई",
+		"validate": "सत्यापित करें",
+		"paragraphs": "पैराग्राफ",
+		"sentences": "वाक्य",
+		"words": "शब्द"
 	},
 	"subcommands": {
 		"config.color": {

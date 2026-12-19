@@ -24,41 +24,48 @@ async function runReminderTick(client: BotClient): Promise<void> {
 
 	try {
 		const due = getDueReminders(Date.now());
-		for (const reminder of due) {
-			const locale = getUserLanguage(reminder.userId) ?? "en";
-			const createdSec = Math.floor(reminder.createdAt / 1000);
+		await Promise.allSettled(
+			due.map(async (reminder) => {
+				const locale = getUserLanguage(reminder.userId) ?? "en";
+				const createdSec = Math.floor(reminder.createdAt / 1000);
 
-			try {
-				await client.rest.sendDM(reminder.userId, {
-					components: [
-						baseContainer([
-							TextDisplay(`### ${t(locale, "utility.reminder.dmTitle")}`),
-							Separator(),
-							TextDisplay(reminder.text),
-							Separator(),
-							TextDisplay(
-								`-# ${t(locale, "utility.reminder.dmSetAt", { time: `<t:${createdSec}:R>` })}`,
-							),
-						]),
-					],
-					flags: MessageFlags.IsComponentsV2,
-				});
-				deleteReminder(reminder.userId, reminder.id);
-			} catch (err) {
-				const msg = err instanceof Error ? err.message : String(err);
-				if (msg.includes("50007") || msg.includes("403")) {
-					setUserDmEnabled(reminder.userId, false);
+				try {
+					await client.rest.sendDM(reminder.userId, {
+						components: [
+							baseContainer([
+								TextDisplay(`### ${t(locale, "utility.reminder.dmTitle")}`),
+								Separator(),
+								TextDisplay(reminder.text),
+								Separator(),
+								TextDisplay(
+									`-# ${t(locale, "utility.reminder.dmSetAt", { time: `<t:${createdSec}:R>` })}`,
+								),
+							]),
+						],
+						flags: MessageFlags.IsComponentsV2,
+					});
 					deleteReminder(reminder.userId, reminder.id);
-					logger.warn(
-						`Disabled DM flag and dropped reminder ${reminder.id} for ${reminder.userId}: ${msg}`,
-					);
-				} else {
-					logger.error(
-						`Failed to deliver reminder ${reminder.id} to ${reminder.userId}: ${msg}`,
-					);
+				} catch (err) {
+					const msg = err instanceof Error ? err.message : String(err);
+					if (msg.includes("50007") || msg.includes("403")) {
+						setUserDmEnabled(reminder.userId, false);
+						deleteReminder(reminder.userId, reminder.id);
+						logger.warn(
+							`Disabled DM flag and dropped reminder ${reminder.id} for ${reminder.userId}: ${msg}`,
+						);
+					} else if (msg.includes("10013") || msg.includes("404")) {
+						deleteReminder(reminder.userId, reminder.id);
+						logger.warn(
+							`Dropped reminder ${reminder.id} for unknown user ${reminder.userId}: ${msg}`,
+						);
+					} else {
+						logger.error(
+							`Failed to deliver reminder ${reminder.id} to ${reminder.userId}: ${msg}`,
+						);
+					}
 				}
-			}
-		}
+			}),
+		);
 	} finally {
 		isTicking = false;
 	}

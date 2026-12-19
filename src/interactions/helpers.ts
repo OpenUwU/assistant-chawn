@@ -9,6 +9,7 @@ import type { SupportedLocale } from "../db/users.js";
 import type { BotClient } from "../discord/client.js";
 import { type APIInteraction, MessageFlags } from "../discord/types.js";
 import { t } from "../lib/i18n.js";
+import { followUp } from "../lib/interactions.js";
 import { errorContainer } from "../utils/components.js";
 
 export function getExpiredMsg(locale: SupportedLocale): string {
@@ -21,14 +22,10 @@ export async function replyEphemeralError(
 	message: string,
 	locale?: SupportedLocale,
 ): Promise<void> {
-	await client.rest.createFollowupMessage(
-		client.applicationId,
-		interaction.token,
-		{
-			components: [errorContainer(message, locale)],
-			flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-		},
-	);
+	await followUp(interaction, client, {
+		components: [errorContainer(message, locale)],
+		flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+	});
 }
 
 export function parseSessionAndIndex(data: string): {

@@ -126,6 +126,10 @@ const command: Command = {
 		const subcommandName = getSubcommand(interaction);
 		const text = getStringOption(interaction, "text");
 		if (!subcommandName || text === null) {
+			await editReply(interaction, client, {
+				components: [errorContainer(t(locale, "common.missingOption"), locale)],
+				flags: MessageFlags.IsComponentsV2,
+			});
 			return;
 		}
 

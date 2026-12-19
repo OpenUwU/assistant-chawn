@@ -63,7 +63,11 @@ const command: Command = {
 		const raw = getStringOption(interaction, "time") ?? "now";
 		const unix = parseTimeInput(raw);
 
-		if (unix === null || !Number.isFinite(unix)) {
+		if (
+			unix === null ||
+			!Number.isSafeInteger(unix) ||
+			Math.abs(unix) > 8_640_000_000_000
+		) {
 			await editReply(interaction, client, {
 				components: [
 					errorContainer(t(locale, "utility.timestamp.parseError"), locale),

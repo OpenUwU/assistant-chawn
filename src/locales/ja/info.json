@@ -124,7 +124,6 @@
 		"notFound": "npmパッケージ `{pkg}` が見つかりませんでした。"
 	},
 	"steam": {
-		"missingGame": "ゲーム名または AppID を入力してください。",
 		"notFound": "Steam ゲーム `{game}` が見つかりませんでした。",
 		"na": "不明",
 		"free": "無料",

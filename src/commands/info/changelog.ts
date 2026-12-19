@@ -76,6 +76,9 @@ export function buildChangelogView(
 	locale: SupportedLocale = "en",
 ): APIMessageComponent[] {
 	const total = entries.length;
+	if (total === 0) {
+		return [errorContainer(t(locale, "info.changelog.empty"), locale)];
+	}
 	const safePage = Math.max(0, Math.min(total - 1, Math.trunc(requestedPage)));
 	const entry = entries[safePage];
 

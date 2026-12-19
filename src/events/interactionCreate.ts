@@ -16,6 +16,7 @@ import {
 	deferReply,
 	deferUpdate,
 	editReply,
+	followUp,
 	getInteractionUser,
 	replyInteraction,
 } from "../lib/interactions.js";
@@ -115,11 +116,7 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 
 				try {
 					if (!skipAutoDefer) {
-						await client.rest.createFollowupMessage(
-							client.applicationId,
-							interaction.token,
-							payload,
-						);
+						await followUp(interaction, client, payload);
 					} else {
 						await replyInteraction(interaction, client, payload);
 					}

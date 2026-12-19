@@ -88,6 +88,16 @@ const command: Command = {
 				.filter(Boolean)
 				.join("\n");
 
+			if (!lines) {
+				await editReply(interaction, client, {
+					components: [
+						errorContainer(t(locale, "crypto.trending.empty"), locale),
+					],
+					flags: MessageFlags.IsComponentsV2,
+				});
+				return;
+			}
+
 			await editReply(interaction, client, {
 				components: [
 					baseContainer([

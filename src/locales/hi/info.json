@@ -124,7 +124,6 @@
 		"notFound": "npm पैकेज `{pkg}` नहीं मिला।"
 	},
 	"steam": {
-		"missingGame": "कृपया गेम का नाम या AppID दें।",
 		"notFound": "Steam गेम `{game}` नहीं मिला।",
 		"na": "उपलब्ध नहीं",
 		"free": "मुफ़्त",

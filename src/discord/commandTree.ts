@@ -73,13 +73,28 @@ export function buildDeployPayload(
 					const existingGroup = subcommandGroups.get(path[1]);
 					if (existingGroup) {
 						existingGroup.description = cmd.data.description;
-						existingGroup.options!.push(...(childOptions ?? []));
+						const merged = [
+							...(existingGroup.options ?? []),
+							...(childOptions ?? []),
+						];
+						if (merged.length > 25) {
+							logger.error(
+								`Subcommand group "/${root} ${path[1]}" has ${merged.length} options (Discord limit is 25).`,
+							);
+						}
+						existingGroup.options = merged.slice(0, 25);
 					} else {
+						const opts = childOptions ? [...childOptions] : [];
+						if (opts.length > 25) {
+							logger.error(
+								`Subcommand group "/${root} ${path[1]}" has ${opts.length} options (Discord limit is 25).`,
+							);
+						}
 						const groupOption: ApplicationCommandOption = {
 							type: ApplicationCommandOptionType.SubCommandGroup,
 							name: path[1],
 							description: cmd.data.description,
-							options: childOptions ? [...childOptions] : [],
+							options: opts.slice(0, 25),
 						};
 						subcommandGroups.set(path[1], groupOption);
 						options.push(groupOption);

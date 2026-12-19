@@ -6,7 +6,7 @@
 		<title data-i18n="home.pageTitle">Ui - Discord App</title>
 		<meta
 			name="description"
-			content="Ui is a user-install Discord bot for Bot DMs and private channels with 108 utility, crypto, info, fun, config, and roleplay commands."
+			content="Ui is a user-install Discord bot for Bot DMs and private channels with 144 dev, media, utility, crypto, info, fun, config, and roleplay commands."
 		/>
 		<link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -110,7 +110,7 @@
 					<div>
 						<h1 data-i18n="home.title">Your personal Discord app for DMs and private chats</h1>
 						<p class="hero-sub" data-i18n="home.sub">
-							108 slash commands for crypto, lyrics, utilities, reminders, tags, anime quotes, and roleplay across 7 languages.
+							144 slash commands for crypto, dev, media, utilities, reminders, tags, anime quotes, and roleplay across 7 languages.
 						</p>
 						<div class="hero-actions">
 							<a
@@ -142,7 +142,7 @@
 								class="cmd-search hero-search-input"
 								type="search"
 								name="q"
-								placeholder="Search 108 commands (e.g. crypto, lyrics, qr)"
+								placeholder="Search 144 commands (e.g. crypto, steam, qr)"
 								data-i18n-placeholder="home.searchPlaceholder"
 								aria-label="Search commands"
 							/>
@@ -216,7 +216,7 @@
 							<p data-i18n="home.s3Desc">
 								Generate or scan QR codes, evaluate math expressions, fetch song lyrics, and inspect Discord users or invites.
 							</p>
-							<span class="card-cmd mono">/utility qr &middot; /utility calc &middot; /utility lyrics</span>
+							<span class="card-cmd mono">/utility qr &middot; /utility calc &middot; /media lyrics</span>
 						</a>
 						<a class="card card-link" href="commands.html?q=language">
 							<div class="card-head">
@@ -245,38 +245,52 @@
 					<div class="section-head">
 						<div>
 							<h2 data-i18n="home.catTitle">Explore by category</h2>
-							<p data-i18n="home.catSub">Jump straight into any of the 108 commands</p>
+							<p data-i18n="home.catSub">Jump straight into any of the 144 commands</p>
 						</div>
-						<a class="btn btn-secondary btn-sm" href="commands.html" data-i18n="home.simAll">All 108 commands</a>
+						<a class="btn btn-secondary btn-sm" href="commands.html" data-i18n="home.simAll">All 144 commands</a>
 					</div>
 					<div class="cat-grid">
 						<a class="cat-card" href="commands.html?cat=crypto">
 							<div class="cat-card-top">
 								<h3 data-i18n="commands.cats.crypto">Crypto</h3>
-								<span class="cat-count">2</span>
+								<span class="cat-count">3</span>
 							</div>
 							<p data-i18n="home.catCrypto">Live prices and wallet balances</p>
+						</a>
+						<a class="cat-card" href="commands.html?cat=dev">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.dev">Dev</h3>
+								<span class="cat-count">24</span>
+							</div>
+							<p data-i18n="home.catDev">GitHub, npm, PyPI, Docker, JSON, regex</p>
+						</a>
+						<a class="cat-card" href="commands.html?cat=media">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.media">Media</h3>
+								<span class="cat-count">14</span>
+							</div>
+							<p data-i18n="home.catMedia">Steam, anime, lyrics, IMDb, Pokédex</p>
 						</a>
 						<a class="cat-card" href="commands.html?cat=utility">
 							<div class="cat-card-top">
 								<h3 data-i18n="commands.cats.utility">Utility</h3>
-								<span class="cat-count">26</span>
+								<span class="cat-count">28</span>
 							</div>
-							<p data-i18n="home.catUtility">QR, calc, lyrics, currency, lookups</p>
+							<p data-i18n="home.catUtility">QR, calc, currency, timezone, lookups</p>
 						</a>
 						<a class="cat-card" href="commands.html?cat=fun">
 							<div class="cat-card-top">
 								<h3 data-i18n="commands.cats.fun">Fun</h3>
-								<span class="cat-count">16</span>
+								<span class="cat-count">18</span>
 							</div>
 							<p data-i18n="home.catFun">Anime quotes, trivia, games, memes</p>
 						</a>
 						<a class="cat-card" href="commands.html?cat=info">
 							<div class="cat-card-top">
 								<h3 data-i18n="commands.cats.info">Info</h3>
-								<span class="cat-count">16</span>
+								<span class="cat-count">15</span>
 							</div>
-							<p data-i18n="home.catInfo">Weather, Wikipedia, Steam, IMDb</p>
+							<p data-i18n="home.catInfo">Weather, Wikipedia, server, user info</p>
 						</a>
 						<a class="cat-card" href="commands.html?cat=roleplay">
 							<div class="cat-card-top">

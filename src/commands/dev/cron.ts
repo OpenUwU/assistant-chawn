@@ -38,8 +38,11 @@ const MONTH_NAMES = [
 function parseField(raw: string, min: number, max: number): Set<number> | null {
 	const out = new Set<number>();
 	for (const part of raw.split(",")) {
+		if (!part) return null;
 		const [rangeRaw, stepRaw] = part.split("/");
+		if (!rangeRaw) return null;
 		const step = stepRaw === undefined ? 1 : Number(stepRaw);
+		if (!stepRaw?.length && stepRaw !== undefined) return null;
 		if (!Number.isInteger(step) || step < 1) return null;
 
 		let start: number;
@@ -48,11 +51,14 @@ function parseField(raw: string, min: number, max: number): Set<number> | null {
 			start = min;
 			end = max;
 		} else if (rangeRaw.includes("-")) {
-			const [a, b] = rangeRaw.split("-").map(Number);
+			const parts = rangeRaw.split("-");
+			if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+			const [a, b] = parts.map(Number);
 			if (!Number.isInteger(a) || !Number.isInteger(b) || a > b) return null;
 			start = a;
 			end = b;
 		} else {
+			if (!/^\d+$/.test(rangeRaw)) return null;
 			const val = Number(rangeRaw);
 			if (!Number.isInteger(val)) return null;
 			start = val;
