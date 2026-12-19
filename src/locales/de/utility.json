@@ -341,5 +341,30 @@
 		"yes": "Ja",
 		"no": "Nein",
 		"createdLabel": "Erstellt"
+	},
+	"jwt": {
+		"title": "JWT dekodiert",
+		"invalid": "Ungültiges JWT-Token. Erwartet `header.payload.signature`.",
+		"algorithm": "Algorithmus",
+		"issued": "Ausgestellt",
+		"notBefore": "Nicht vor",
+		"expires": "Läuft ab",
+		"expired": "Abgelaufen",
+		"valid": "Aktiv",
+		"payloadLabel": "Payload",
+		"headerLabel": "Header"
+	},
+	"json": {
+		"invalid": "Ungültiges JSON: `{error}`",
+		"validTitle": "Gültiges JSON",
+		"validBody": "Typ: **{kind}** · Größe: **{bytes}** Bytes",
+		"formattedTitle": "Formatiertes JSON",
+		"minifiedTitle": "Minimiertes JSON"
+	},
+	"regex": {
+		"title": "Regex-Test",
+		"invalid": "Ungültiger regulärer Ausdruck: `{error}`",
+		"matchCount": "{count} Treffer",
+		"noMatches": "Keine Treffer gefunden."
 	}
 }

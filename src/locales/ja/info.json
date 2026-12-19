@@ -159,5 +159,40 @@
 		"footer": "バージョン {page} / {total}",
 		"selectPlaceholder": "バージョンを選択...",
 		"empty": "更新履歴が見つかりませんでした。"
+	},
+	"anime": {
+		"missingQuery": "アニメまたはマンガのタイトルを入力してください。",
+		"notFound": "`{query}` の AniList 情報が見つかりませんでした。",
+		"na": "不明",
+		"format": "形式",
+		"status": "ステータス",
+		"score": "スコア",
+		"episodes": "話数",
+		"chapters": "話数",
+		"genres": "ジャンル",
+		"synopsis": "あらすじ",
+		"openBtn": "AniList で開く"
+	},
+	"mcserver": {
+		"invalidAddress": "有効なサーバーアドレスを入力してください。",
+		"fetchError": "`{address}` の取得に失敗しました。",
+		"na": "不明",
+		"status": "ステータス",
+		"online": "オンライン",
+		"offline": "オフライン",
+		"players": "プレイヤー",
+		"version": "バージョン",
+		"software": "ソフトウェア"
+	},
+	"pypi": {
+		"missingPkg": "PyPI パッケージ名を入力してください。",
+		"notFound": "PyPI パッケージ `{pkg}` が見つかりませんでした。",
+		"noDesc": "説明はありません。",
+		"na": "不明",
+		"version": "バージョン",
+		"author": "作者",
+		"license": "ライセンス",
+		"python": "Python",
+		"openBtn": "PyPI で開く"
 	}
 }

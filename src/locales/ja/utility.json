@@ -341,5 +341,30 @@
 		"yes": "はい",
 		"no": "いいえ",
 		"createdLabel": "作成日"
+	},
+	"jwt": {
+		"title": "JWT デコード結果",
+		"invalid": "無効な JWT です。`header.payload.signature` 形式で入力してください。",
+		"algorithm": "アルゴリズム",
+		"issued": "発行日時",
+		"notBefore": "有効開始",
+		"expires": "有効期限",
+		"expired": "期限切れ",
+		"valid": "有効",
+		"payloadLabel": "ペイロード",
+		"headerLabel": "ヘッダー"
+	},
+	"json": {
+		"invalid": "無効な JSON: `{error}`",
+		"validTitle": "有効な JSON",
+		"validBody": "型: **{kind}** · サイズ: **{bytes}** バイト",
+		"formattedTitle": "整形済み JSON",
+		"minifiedTitle": "圧縮済み JSON"
+	},
+	"regex": {
+		"title": "正規表現テスト",
+		"invalid": "無効な正規表現: `{error}`",
+		"matchCount": "{count} 件一致",
+		"noMatches": "一致しませんでした。"
 	}
 }

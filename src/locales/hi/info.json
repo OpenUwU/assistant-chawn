@@ -159,5 +159,40 @@
 		"footer": "संस्करण {page} / {total}",
 		"selectPlaceholder": "किसी संस्करण पर जाएँ...",
 		"empty": "कोई चेंजलॉग प्रविष्टि नहीं मिली।"
+	},
+	"anime": {
+		"missingQuery": "कृपया एनीमे या मंगा का शीर्षक दें।",
+		"notFound": "`{query}` के लिए AniList पर कोई परिणाम नहीं मिला।",
+		"na": "उपलब्ध नहीं",
+		"format": "फ़ॉर्मेट",
+		"status": "स्थिति",
+		"score": "स्कोर",
+		"episodes": "एपिसोड",
+		"chapters": "अध्याय",
+		"genres": "शैलियाँ",
+		"synopsis": "सारांश",
+		"openBtn": "AniList पर खोलें"
+	},
+	"mcserver": {
+		"invalidAddress": "कृपया मान्य Minecraft सर्वर पता दें।",
+		"fetchError": "`{address}` से जानकारी नहीं मिल सकी।",
+		"na": "उपलब्ध नहीं",
+		"status": "स्थिति",
+		"online": "ऑनलाइन",
+		"offline": "ऑफ़लाइन",
+		"players": "खिलाड़ी",
+		"version": "संस्करण",
+		"software": "सॉफ़्टवेयर"
+	},
+	"pypi": {
+		"missingPkg": "कृपया PyPI पैकेज का नाम दें।",
+		"notFound": "PyPI पैकेज `{pkg}` नहीं मिला।",
+		"noDesc": "कोई विवरण नहीं।",
+		"na": "उपलब्ध नहीं",
+		"version": "संस्करण",
+		"author": "लेखक",
+		"license": "लाइसेंस",
+		"python": "Python",
+		"openBtn": "PyPI पर खोलें"
 	}
 }

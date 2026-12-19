@@ -159,5 +159,40 @@
 		"footer": "Version {page} von {total}",
 		"selectPlaceholder": "Zu einer Version springen...",
 		"empty": "Keine Changelog-Einträge gefunden."
+	},
+	"anime": {
+		"missingQuery": "Bitte gib einen Anime- oder Manga-Titel an.",
+		"notFound": "Kein AniList-Eintrag für `{query}` gefunden.",
+		"na": "k. A.",
+		"format": "Format",
+		"status": "Status",
+		"score": "Bewertung",
+		"episodes": "Episoden",
+		"chapters": "Kapitel",
+		"genres": "Genres",
+		"synopsis": "Zusammenfassung",
+		"openBtn": "Auf AniList öffnen"
+	},
+	"mcserver": {
+		"invalidAddress": "Bitte gib eine gültige Serveradresse an.",
+		"fetchError": "Abfrage von `{address}` fehlgeschlagen.",
+		"na": "k. A.",
+		"status": "Status",
+		"online": "Online",
+		"offline": "Offline",
+		"players": "Spieler",
+		"version": "Version",
+		"software": "Software"
+	},
+	"pypi": {
+		"missingPkg": "Bitte gib einen PyPI-Paketnamen an.",
+		"notFound": "PyPI-Paket `{pkg}` nicht gefunden.",
+		"noDesc": "Keine Beschreibung vorhanden.",
+		"na": "k. A.",
+		"version": "Version",
+		"author": "Autor",
+		"license": "Lizenz",
+		"python": "Python",
+		"openBtn": "Auf PyPI öffnen"
 	}
 }

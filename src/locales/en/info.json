@@ -159,5 +159,40 @@
 		"footer": "Version {page} of {total}",
 		"selectPlaceholder": "Jump to a version...",
 		"empty": "No changelog entries found."
+	},
+	"anime": {
+		"missingQuery": "Please provide an anime or manga title.",
+		"notFound": "No AniList entry found for `{query}`.",
+		"na": "N/A",
+		"format": "Format",
+		"status": "Status",
+		"score": "Score",
+		"episodes": "Episodes",
+		"chapters": "Chapters",
+		"genres": "Genres",
+		"synopsis": "Synopsis",
+		"openBtn": "Open on AniList"
+	},
+	"mcserver": {
+		"invalidAddress": "Please provide a valid Minecraft server address.",
+		"fetchError": "Failed to query `{address}`.",
+		"na": "N/A",
+		"status": "Status",
+		"online": "Online",
+		"offline": "Offline",
+		"players": "Players",
+		"version": "Version",
+		"software": "Software"
+	},
+	"pypi": {
+		"missingPkg": "Please provide a PyPI package name.",
+		"notFound": "PyPI package `{pkg}` not found.",
+		"noDesc": "No description provided.",
+		"na": "N/A",
+		"version": "Version",
+		"author": "Author",
+		"license": "License",
+		"python": "Python",
+		"openBtn": "Open on PyPI"
 	}
 }

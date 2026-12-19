@@ -341,5 +341,30 @@
 		"yes": "हाँ",
 		"no": "नहीं",
 		"createdLabel": "बनाया गया"
+	},
+	"jwt": {
+		"title": "डिकोड किया गया JWT",
+		"invalid": "अमान्य JWT टोकन। `header.payload.signature` अपेक्षित है।",
+		"algorithm": "एल्गोरिदम",
+		"issued": "जारी",
+		"notBefore": "इससे पहले नहीं",
+		"expires": "समाप्ति",
+		"expired": "समाप्त",
+		"valid": "सक्रिय",
+		"payloadLabel": "पेलोड",
+		"headerLabel": "हेडर"
+	},
+	"json": {
+		"invalid": "अमान्य JSON: `{error}`",
+		"validTitle": "मान्य JSON",
+		"validBody": "प्रकार: **{kind}** · आकार: **{bytes}** बाइट्स",
+		"formattedTitle": "फ़ॉर्मेट किया गया JSON",
+		"minifiedTitle": "मिनिफ़ाइड JSON"
+	},
+	"regex": {
+		"title": "Regex परीक्षण",
+		"invalid": "अमान्य रेगुलर एक्सप्रेशन: `{error}`",
+		"matchCount": "{count} मिलान",
+		"noMatches": "कोई मिलान नहीं मिला।"
 	}
 }

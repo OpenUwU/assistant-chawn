@@ -794,6 +794,30 @@
 		"info.changelog": {
 			"name": "changelog",
 			"description": "हाल के अपडेट और संस्करण इतिहास देखें।"
+		},
+		"utility.jwt": {
+			"name": "jwt",
+			"description": "JWT हेडर और पेलोड को ऑफ़लाइन डिकोड करें।"
+		},
+		"utility.json": {
+			"name": "json",
+			"description": "JSON को फ़ॉर्मेट, मिनिफ़ाई या सत्यापित करें।"
+		},
+		"utility.regex": {
+			"name": "regex",
+			"description": "टेक्स्ट पर रेगुलर एक्सप्रेशन का परीक्षण करें।"
+		},
+		"info.anime": {
+			"name": "anime",
+			"description": "AniList पर एनीमे या मंगा खोजें।"
+		},
+		"info.mcserver": {
+			"name": "mcserver",
+			"description": "Minecraft सर्वर की स्थिति जांचें।"
+		},
+		"info.pypi": {
+			"name": "pypi",
+			"description": "PyPI पर Python पैकेज खोजें।"
 		}
 	}
 }

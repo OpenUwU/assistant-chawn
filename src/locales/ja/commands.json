@@ -794,6 +794,30 @@
 		"info.changelog": {
 			"name": "changelog",
 			"description": "最近のアップデートとバージョン履歴を表示します。"
+		},
+		"utility.jwt": {
+			"name": "jwt",
+			"description": "JWT のヘッダーとペイロードをオフラインでデコードします。"
+		},
+		"utility.json": {
+			"name": "json",
+			"description": "JSON の整形・圧縮・検証を行います。"
+		},
+		"utility.regex": {
+			"name": "regex",
+			"description": "テキストに対して正規表現をテストします。"
+		},
+		"info.anime": {
+			"name": "anime",
+			"description": "AniList でアニメやマンガを検索します。"
+		},
+		"info.mcserver": {
+			"name": "mcserver",
+			"description": "Minecraft サーバーのステータスを確認します。"
+		},
+		"info.pypi": {
+			"name": "pypi",
+			"description": "PyPI の Python パッケージを検索します。"
 		}
 	}
 }

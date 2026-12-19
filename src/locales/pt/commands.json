@@ -794,6 +794,30 @@
 		"info.changelog": {
 			"name": "changelog",
 			"description": "Veja as atualizações recentes e o histórico de versões."
+		},
+		"utility.jwt": {
+			"name": "jwt",
+			"description": "Decodifica o header e o payload de um JWT offline."
+		},
+		"utility.json": {
+			"name": "json",
+			"description": "Formata, minifica ou valida JSON."
+		},
+		"utility.regex": {
+			"name": "regex",
+			"description": "Testa uma expressão regular em um texto."
+		},
+		"info.anime": {
+			"name": "anime",
+			"description": "Busca um anime ou mangá no AniList."
+		},
+		"info.mcserver": {
+			"name": "mcserver",
+			"description": "Verifica o status de um servidor de Minecraft."
+		},
+		"info.pypi": {
+			"name": "pypi",
+			"description": "Busca um pacote Python no PyPI."
 		}
 	}
 }
