@@ -366,5 +366,27 @@
 		"invalid": "Ungültiger regulärer Ausdruck: `{error}`",
 		"matchCount": "{count} Treffer",
 		"noMatches": "Keine Treffer gefunden."
+	},
+	"cron": {
+		"title": "Cron-Zeitplan",
+		"invalid": "Ungültiger 5-Felder-Cron-Ausdruck. Beispiel: `*/15 * * * *`.",
+		"nextRuns": "Nächste 5 Läufe",
+		"noRuns": "Kein passender Lauf im nächsten Jahr."
+	},
+	"diff": {
+		"title": "Textvergleich",
+		"identical": "Keine Unterschiede — beide Texte sind identisch."
+	},
+	"url": {
+		"title": "URL-Inspektor",
+		"invalid": "Ungültige HTTP/HTTPS-URL.",
+		"host": "Host",
+		"path": "Pfad",
+		"hash": "Hash",
+		"stripped": "Tracking-Parameter entfernt",
+		"cleanUrl": "Bereinigte URL",
+		"tracking": "Tracking",
+		"paramsLabel": "Parameter ({count})",
+		"openBtn": "Bereinigte URL öffnen"
 	}
 }

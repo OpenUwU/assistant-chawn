@@ -194,5 +194,32 @@
 		"license": "लाइसेंस",
 		"python": "Python",
 		"openBtn": "PyPI पर खोलें"
+	},
+	"githubrepo": {
+		"invalidRepo": "`owner/repo` फ़ॉर्मेट का उपयोग करें (जैसे `OpenUwU/assistant-chawn`)।",
+		"notFound": "रिपॉजिटरी `{repo}` नहीं मिली।",
+		"noDesc": "कोई विवरण नहीं।",
+		"na": "उपलब्ध नहीं",
+		"stars": "स्टार्स",
+		"forks": "फोर्क्स",
+		"issues": "इश्यूज़",
+		"language": "भाषा",
+		"license": "लाइसेंस",
+		"release": "नवीनतम",
+		"updated": "अंतिम पुश",
+		"openBtn": "रिपो खोलें",
+		"issuesBtn": "Issues",
+		"releasesBtn": "Releases"
+	},
+	"book": {
+		"missingQuery": "कृपया किताब का शीर्षक या लेखक दें।",
+		"notFound": "`{query}` के लिए कोई किताब नहीं मिली।",
+		"na": "उपलब्ध नहीं",
+		"author": "लेखक",
+		"published": "प्रकाशन",
+		"pages": "पृष्ठ",
+		"subjects": "विषय",
+		"details": "सारांश और विषय",
+		"openBtn": "Open Library पर खोलें"
 	}
 }

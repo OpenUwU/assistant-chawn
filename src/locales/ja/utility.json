@@ -366,5 +366,27 @@
 		"invalid": "無効な正規表現: `{error}`",
 		"matchCount": "{count} 件一致",
 		"noMatches": "一致しませんでした。"
+	},
+	"cron": {
+		"title": "Cron スケジュール",
+		"invalid": "無効な5フィールドの cron 式です。例: `*/15 * * * *`",
+		"nextRuns": "次回5回の実行予定",
+		"noRuns": "1年以内に一致する実行はありません。"
+	},
+	"diff": {
+		"title": "テキスト差分",
+		"identical": "差分はありません — 両方とも同じです。"
+	},
+	"url": {
+		"title": "URL インスペクター",
+		"invalid": "無効な HTTP/HTTPS URL です。",
+		"host": "ホスト",
+		"path": "パス",
+		"hash": "ハッシュ",
+		"stripped": "削除したトラッキングパラメータ",
+		"cleanUrl": "クリーン URL",
+		"tracking": "トラッキング",
+		"paramsLabel": "クエリパラメータ ({count})",
+		"openBtn": "クリーン URL を開く"
 	}
 }

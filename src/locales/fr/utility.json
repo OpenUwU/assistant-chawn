@@ -366,5 +366,27 @@
 		"invalid": "Expression régulière invalide : `{error}`",
 		"matchCount": "{count} correspondance(s)",
 		"noMatches": "Aucune correspondance trouvée."
+	},
+	"cron": {
+		"title": "Planification Cron",
+		"invalid": "Expression cron invalide (5 champs). Exemple : `*/15 * * * *`.",
+		"nextRuns": "5 prochaines exécutions",
+		"noRuns": "Aucune exécution trouvée dans l'année."
+	},
+	"diff": {
+		"title": "Comparaison de texte",
+		"identical": "Aucune différence — les deux textes sont identiques."
+	},
+	"url": {
+		"title": "Inspecteur d'URL",
+		"invalid": "URL HTTP/HTTPS invalide.",
+		"host": "Hôte",
+		"path": "Chemin",
+		"hash": "Ancre",
+		"stripped": "Paramètres de suivi supprimés",
+		"cleanUrl": "URL nettoyée",
+		"tracking": "suivi",
+		"paramsLabel": "Paramètres ({count})",
+		"openBtn": "Ouvrir l'URL nettoyée"
 	}
 }

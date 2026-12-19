@@ -818,6 +818,26 @@
 		"info.pypi": {
 			"name": "pypi",
 			"description": "Sucht ein Python-Paket auf PyPI."
+		},
+		"utility.cron": {
+			"name": "cron",
+			"description": "Erklärt einen Cron-Ausdruck und zeigt die nächsten 5 Läufe."
+		},
+		"utility.diff": {
+			"name": "diff",
+			"description": "Vergleicht zwei Textblöcke zeilenweise."
+		},
+		"utility.url": {
+			"name": "url",
+			"description": "Analysiert eine URL und entfernt Tracking-Parameter."
+		},
+		"info.githubrepo": {
+			"name": "githubrepo",
+			"description": "Sucht ein GitHub-Repository (owner/repo)."
+		},
+		"info.book": {
+			"name": "book",
+			"description": "Sucht ein Buch auf Open Library."
 		}
 	}
 }

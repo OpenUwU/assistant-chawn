@@ -818,6 +818,26 @@
 		"info.pypi": {
 			"name": "pypi",
 			"description": "PyPI पर Python पैकेज खोजें।"
+		},
+		"utility.cron": {
+			"name": "cron",
+			"description": "cron एक्सप्रेशन समझाएं और अगले 5 रन समय देखें।"
+		},
+		"utility.diff": {
+			"name": "diff",
+			"description": "दो टेक्स्ट ब्लॉक की लाइन-दर-लाइन तुलना करें।"
+		},
+		"utility.url": {
+			"name": "url",
+			"description": "URL का विश्लेषण करें और ट्रैकिंग पैरामीटर हटाएं।"
+		},
+		"info.githubrepo": {
+			"name": "githubrepo",
+			"description": "GitHub रिपॉजिटरी (owner/repo) खोजें।"
+		},
+		"info.book": {
+			"name": "book",
+			"description": "Open Library पर किताब खोजें।"
 		}
 	}
 }

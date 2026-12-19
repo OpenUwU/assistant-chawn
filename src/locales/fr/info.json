@@ -194,5 +194,32 @@
 		"license": "Licence",
 		"python": "Python",
 		"openBtn": "Ouvrir sur PyPI"
+	},
+	"githubrepo": {
+		"invalidRepo": "Utilisez le format `owner/repo` (ex. `OpenUwU/assistant-chawn`).",
+		"notFound": "Dépôt `{repo}` introuvable.",
+		"noDesc": "Aucune description.",
+		"na": "N/D",
+		"stars": "Étoiles",
+		"forks": "Forks",
+		"issues": "Issues",
+		"language": "Langage",
+		"license": "Licence",
+		"release": "Dernière",
+		"updated": "Dernier push",
+		"openBtn": "Ouvrir le dépôt",
+		"issuesBtn": "Issues",
+		"releasesBtn": "Releases"
+	},
+	"book": {
+		"missingQuery": "Veuillez indiquer un titre ou un auteur.",
+		"notFound": "Aucun livre trouvé pour `{query}`.",
+		"na": "N/D",
+		"author": "Auteur",
+		"published": "Publié",
+		"pages": "Pages",
+		"subjects": "Sujets",
+		"details": "Résumé et sujets",
+		"openBtn": "Ouvrir sur Open Library"
 	}
 }

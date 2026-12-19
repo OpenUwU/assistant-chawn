@@ -366,5 +366,27 @@
 		"invalid": "अमान्य रेगुलर एक्सप्रेशन: `{error}`",
 		"matchCount": "{count} मिलान",
 		"noMatches": "कोई मिलान नहीं मिला।"
+	},
+	"cron": {
+		"title": "Cron शेड्यूल",
+		"invalid": "अमान्य 5-फ़ील्ड cron एक्सप्रेशन। उदाहरण: `*/15 * * * *`।",
+		"nextRuns": "अगले 5 रन",
+		"noRuns": "अगले एक वर्ष में कोई रन नहीं मिला।"
+	},
+	"diff": {
+		"title": "टेक्स्ट अंतर",
+		"identical": "कोई अंतर नहीं — दोनों टेक्स्ट समान हैं।"
+	},
+	"url": {
+		"title": "URL इंस्पेक्टर",
+		"invalid": "अमान्य HTTP/HTTPS URL।",
+		"host": "होस्ट",
+		"path": "पथ",
+		"hash": "हैश",
+		"stripped": "हटाए गए ट्रैकिंग पैरामीटर",
+		"cleanUrl": "साफ़ URL",
+		"tracking": "ट्रैकिंग",
+		"paramsLabel": "पैरामीटर ({count})",
+		"openBtn": "साफ़ URL खोलें"
 	}
 }

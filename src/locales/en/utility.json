@@ -366,5 +366,27 @@
 		"invalid": "Invalid regular expression: `{error}`",
 		"matchCount": "{count} match(es)",
 		"noMatches": "No matches found."
+	},
+	"cron": {
+		"title": "Cron Schedule",
+		"invalid": "Invalid 5-field cron expression. Example: `*/15 * * * *` (min hour dom month dow).",
+		"nextRuns": "Next 5 runs",
+		"noRuns": "No matching run found within the next year."
+	},
+	"diff": {
+		"title": "Text Diff",
+		"identical": "No differences — both texts are identical."
+	},
+	"url": {
+		"title": "URL Inspector",
+		"invalid": "Invalid HTTP/HTTPS URL.",
+		"host": "Host",
+		"path": "Path",
+		"hash": "Hash",
+		"stripped": "Tracking params stripped",
+		"cleanUrl": "Clean URL",
+		"tracking": "tracking",
+		"paramsLabel": "Query Parameters ({count})",
+		"openBtn": "Open Clean URL"
 	}
 }

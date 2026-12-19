@@ -194,5 +194,32 @@
 		"license": "ライセンス",
 		"python": "Python",
 		"openBtn": "PyPI で開く"
+	},
+	"githubrepo": {
+		"invalidRepo": "`owner/repo` 形式で入力してください（例: `OpenUwU/assistant-chawn`）。",
+		"notFound": "リポジトリ `{repo}` が見つかりませんでした。",
+		"noDesc": "説明はありません。",
+		"na": "不明",
+		"stars": "スター",
+		"forks": "フォーク",
+		"issues": "Issue",
+		"language": "言語",
+		"license": "ライセンス",
+		"release": "最新",
+		"updated": "最終プッシュ",
+		"openBtn": "リポジトリを開く",
+		"issuesBtn": "Issues",
+		"releasesBtn": "Releases"
+	},
+	"book": {
+		"missingQuery": "書籍タイトルまたは著者名を入力してください。",
+		"notFound": "`{query}` の書籍が見つかりませんでした。",
+		"na": "不明",
+		"author": "著者",
+		"published": "初版年",
+		"pages": "ページ数",
+		"subjects": "テーマ",
+		"details": "概要とテーマ",
+		"openBtn": "Open Library で開く"
 	}
 }
