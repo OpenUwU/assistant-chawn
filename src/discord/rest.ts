@@ -253,7 +253,7 @@ export class DiscordREST {
 
 	async createDM(recipientId: string): Promise<{ id: string }> {
 		return this.request<{ id: string }>("POST", "/users/@me/channels", {
-			body: { recipient_id: recipientId },
+			recipient_id: recipientId,
 		});
 	}
 
@@ -262,9 +262,11 @@ export class DiscordREST {
 		data: { content?: string; components?: unknown[]; flags?: number },
 	): Promise<APIMessage> {
 		const dm = await this.createDM(recipientId);
-		return this.request<APIMessage>("POST", `/channels/${dm.id}/messages`, {
-			body: data,
-		});
+		return this.request<APIMessage>(
+			"POST",
+			`/channels/${dm.id}/messages`,
+			data,
+		);
 	}
 
 	async getInvite(code: string): Promise<APIInvite> {
