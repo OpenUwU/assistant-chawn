@@ -11,7 +11,6 @@
 		"error": "Beim Verarbeiten dieses Textes ist ein Fehler aufgetreten. Versuche es gleich erneut."
 	},
 	"calc": {
-		"title": "Taschenrechner",
 		"empty": "Bitte gib einen mathematischen Ausdruck ein.",
 		"evalError": "Dieser Ausdruck konnte nicht ausgewertet werden.",
 		"errors": {
@@ -64,8 +63,7 @@
 		"view": "Ansehen({size})"
 	},
 	"hash": {
-		"emptyText": "Bitte gib Text zum Hashen ein.",
-		"title": "Hash-Ergebnis"
+		"emptyText": "Bitte gib Text zum Hashen ein."
 	},
 	"lookup": {
 		"invalidDomain": "Das sieht nicht nach einer gültigen Domain aus.",
@@ -207,7 +205,6 @@
 	"shorten": {
 		"invalidUrl": "Ungültige URL — muss mit `http://` oder `https://` beginnen.",
 		"couldNotShorten": "URL konnte nicht gekürzt werden.",
-		"title": "Gekürzte URL",
 		"openLink": "Link öffnen",
 		"failed": "Diese URL konnte nicht gekürzt werden."
 	},

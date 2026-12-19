@@ -3,7 +3,6 @@
 	"commandError": "Algo deu errado ao executar esse comando.",
 	"interactionError": "Algo deu errado ao processar essa interação.",
 	"cooldown": "Devagar — tente novamente em {seconds}s.",
-	"unsupportedContext": "Este bot só funciona em DMs do Bot e Canais Privados.",
 	"expired": "Esta interação expirou. Execute o comando novamente.",
 	"notYourCommand": "Você não pode interagir com o comando de outra pessoa.",
 	"lyricsFetchError": "Algo deu errado ao buscar a letra. Tente novamente em breve.",

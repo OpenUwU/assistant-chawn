@@ -3,7 +3,6 @@
 	"commandError": "Beim Ausführen dieses Befehls ist ein Fehler aufgetreten.",
 	"interactionError": "Beim Verarbeiten dieser Interaktion ist ein Fehler aufgetreten.",
 	"cooldown": "Nicht so schnell — versuche es in {seconds}s erneut.",
-	"unsupportedContext": "Dieser Bot funktioniert nur in Bot-DMs und privaten Kanälen.",
 	"expired": "Diese Interaktion ist abgelaufen. Bitte führe den Befehl erneut aus.",
 	"notYourCommand": "Du kannst nicht mit dem Befehl einer anderen Person interagieren.",
 	"lyricsFetchError": "Beim Abrufen der Songtexte ist ein Fehler aufgetreten. Versuche es gleich erneut.",

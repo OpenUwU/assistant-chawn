@@ -11,7 +11,6 @@
 		"error": "Algo deu errado ao processar esse texto. Tente novamente em breve."
 	},
 	"calc": {
-		"title": "Calculadora",
 		"empty": "Por favor, informe uma expressão matemática.",
 		"evalError": "Não foi possível calcular essa expressão.",
 		"errors": {
@@ -64,8 +63,7 @@
 		"view": "Ver({size})"
 	},
 	"hash": {
-		"emptyText": "Por favor, informe um texto para gerar o hash.",
-		"title": "Resultado do Hash"
+		"emptyText": "Por favor, informe um texto para gerar o hash."
 	},
 	"lookup": {
 		"invalidDomain": "Isso não parece ser um domínio válido.",
@@ -207,7 +205,6 @@
 	"shorten": {
 		"invalidUrl": "URL inválida — deve começar com `http://` ou `https://`.",
 		"couldNotShorten": "Não foi possível encurtar a URL.",
-		"title": "URL Encurtada",
 		"openLink": "Abrir Link",
 		"failed": "Falha ao encurtar essa URL."
 	},

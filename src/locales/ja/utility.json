@@ -11,7 +11,6 @@
 		"error": "テキストの処理中にエラーが発生しました。しばらくしてから再度お試しください。"
 	},
 	"calc": {
-		"title": "計算機",
 		"empty": "数式を入力してください。",
 		"evalError": "その数式を評価できませんでした。",
 		"errors": {
@@ -64,8 +63,7 @@
 		"view": "表示({size})"
 	},
 	"hash": {
-		"emptyText": "ハッシュ化するテキストを入力してください。",
-		"title": "ハッシュ結果"
+		"emptyText": "ハッシュ化するテキストを入力してください。"
 	},
 	"lookup": {
 		"invalidDomain": "有効なドメインではないようです。",
@@ -207,7 +205,6 @@
 	"shorten": {
 		"invalidUrl": "無効なURLです — `http://` または `https://` で始める必要があります。",
 		"couldNotShorten": "URLを短縮できませんでした。",
-		"title": "短縮URL",
 		"openLink": "リンクを開く",
 		"failed": "そのURLの短縮に失敗しました。"
 	},

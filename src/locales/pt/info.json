@@ -29,17 +29,9 @@
 		"commands": "Comandos",
 		"uptime": "Tempo Online",
 		"unknown": "desconhecido",
-		"memory": "Memória",
-		"memoryValue": "{rss} MB RSS ({heap} MB heap)",
-		"loc": "Linhas de Código",
-		"deps": "Dependências",
-		"websocket": "Websocket",
-		"runtime": "Runtime",
-		"measuring": "Medindo...",
 		"footer": "Ui (Assistant Chawn) — por The OpenUwU Project"
 	},
 	"github": {
-		"btn": "Repositório GitHub",
 		"orgBtn": "OpenUwU",
 		"repoBtn": "Assistant Chawn"
 	},

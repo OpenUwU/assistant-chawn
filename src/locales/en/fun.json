@@ -5,7 +5,6 @@
 		"empty": "Please provide a question."
 	},
 	"roll": {
-		"title": "Dice Roll",
 		"coin": "**Coin Flip:** {side}",
 		"heads": "Heads",
 		"tails": "Tails",

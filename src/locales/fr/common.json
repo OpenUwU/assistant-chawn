@@ -3,7 +3,6 @@
 	"commandError": "Une erreur est survenue lors de l'exécution de cette commande.",
 	"interactionError": "Une erreur est survenue lors du traitement de cette interaction.",
 	"cooldown": "Doucement — réessayez dans {seconds} s.",
-	"unsupportedContext": "Ce bot fonctionne uniquement dans les MP du bot et les salons privés.",
 	"expired": "Cette interaction a expiré. Veuillez relancer la commande.",
 	"notYourCommand": "Vous ne pouvez pas interagir avec la commande de quelqu'un d'autre.",
 	"lyricsFetchError": "Une erreur est survenue lors de la récupération des paroles. Réessayez bientôt.",

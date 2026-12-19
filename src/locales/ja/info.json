@@ -29,17 +29,9 @@
 		"commands": "コマンド数",
 		"uptime": "稼働時間",
 		"unknown": "不明",
-		"memory": "メモリ",
-		"memoryValue": "{rss} MB RSS ({heap} MB heap)",
-		"loc": "コード行数",
-		"deps": "依存関係",
-		"websocket": "Websocket",
-		"runtime": "ランタイム",
-		"measuring": "計測中...",
 		"footer": "Ui (Assistant Chawn) — by The OpenUwU Project"
 	},
 	"github": {
-		"btn": "GitHubリポジトリ",
 		"orgBtn": "OpenUwU",
 		"repoBtn": "Assistant Chawn"
 	},

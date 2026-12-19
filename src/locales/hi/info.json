@@ -29,17 +29,9 @@
 		"commands": "कमांड",
 		"uptime": "अपटाइम",
 		"unknown": "अज्ञात",
-		"memory": "मेमोरी",
-		"memoryValue": "{rss} MB RSS ({heap} MB हीप)",
-		"loc": "कोड की पंक्तियाँ",
-		"deps": "डिपेंडेंसी",
-		"websocket": "वेबसॉकेट",
-		"runtime": "रनटाइम",
-		"measuring": "मापा जा रहा है...",
 		"footer": "Ui (Assistant Chawn) — The OpenUwU Project द्वारा"
 	},
 	"github": {
-		"btn": "GitHub रिपॉजिटरी",
 		"orgBtn": "OpenUwU",
 		"repoBtn": "Assistant Chawn"
 	},

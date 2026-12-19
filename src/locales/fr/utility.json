@@ -11,7 +11,6 @@
 		"error": "Une erreur est survenue lors du traitement de ce texte. Réessayez bientôt."
 	},
 	"calc": {
-		"title": "Calculatrice",
 		"empty": "Veuillez fournir une expression mathématique.",
 		"evalError": "Impossible d'évaluer cette expression.",
 		"errors": {
@@ -64,8 +63,7 @@
 		"view": "Voir ({size})"
 	},
 	"hash": {
-		"emptyText": "Veuillez fournir un texte à hacher.",
-		"title": "Résultat du hachage"
+		"emptyText": "Veuillez fournir un texte à hacher."
 	},
 	"lookup": {
 		"invalidDomain": "Cela ne semble pas être un nom de domaine valide.",
@@ -207,7 +205,6 @@
 	"shorten": {
 		"invalidUrl": "URL invalide — doit commencer par `http://` ou `https://`.",
 		"couldNotShorten": "Impossible de raccourcir l'URL.",
-		"title": "URL raccourcie",
 		"openLink": "Ouvrir le lien",
 		"failed": "Impossible de raccourcir cette URL."
 	},
