@@ -46,7 +46,7 @@ export class BotClient {
 
 		this.rest = new DiscordREST(token);
 
-		// UserInstall BotDM + PrivateChannel only — no guild intents needed
+		// UserInstall Guild + BotDM + PrivateChannel — no guild intents needed
 		this.gateway = new DiscordGateway(token, 0, this.rest);
 
 		this.commands = new Map();

@@ -53,6 +53,7 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 	execute: async (interaction: APIInteraction, client: BotClient) => {
 		if (
 			interaction.context !== undefined &&
+			interaction.context !== InteractionContextType.Guild &&
 			interaction.context !== InteractionContextType.BotDM &&
 			interaction.context !== InteractionContextType.PrivateChannel
 		) {
