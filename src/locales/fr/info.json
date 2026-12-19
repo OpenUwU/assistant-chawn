@@ -1,0 +1,148 @@
+{
+	"help": {
+		"title": "Assistant Chawn — Aide",
+		"whatTitle": "Qu'est-ce que c'est ?",
+		"whatBody": "Assistant Chawn est un bot Discord léger, installable par l'utilisateur, conçu pour les **MP du bot** et les **salons privés** (MP et groupes).",
+		"startTitle": "Pour commencer",
+		"startLine1": "Cliquez sur **Installer** ci-dessous pour autoriser l'application sur votre compte Discord.",
+		"startLine2": "Utilisez les commandes slash directement dans vos MP avec le bot ou dans n'importe quel MP privé/groupe.",
+		"startLine3": "Exécutez {commands} pour parcourir toutes les commandes disponibles par catégorie.",
+		"installBtn": "Installer",
+		"supportBtn": "Serveur de support"
+	},
+	"commands": {
+		"title": "Navigateur de commandes",
+		"subtitle": "Sélectionnez une catégorie pour afficher les commandes.",
+		"placeholder": "Sélectionner une catégorie",
+		"allLabel": "Toutes les commandes",
+		"empty": "Aucune commande trouvée dans cette catégorie.",
+		"footer": "Page {page} sur {total} • {count} commandes",
+		"first": "début",
+		"prev": "préc.",
+		"next": "suiv.",
+		"last": "fin"
+	},
+	"botinfo": {
+		"title": "Infos du bot",
+		"what": "Qu'est-ce que c'est ?",
+		"desc": "Assistant Chawn est une application Discord installable par l'utilisateur avec des commandes utilitaires et des fonctionnalités de niche.",
+		"commands": "Commandes",
+		"uptime": "Disponibilité",
+		"unknown": "inconnu",
+		"memory": "Mémoire",
+		"memoryValue": "{rss} Mo RSS ({heap} Mo heap)",
+		"loc": "Lignes de code",
+		"deps": "Dépendances",
+		"websocket": "Websocket",
+		"runtime": "Environnement",
+		"measuring": "Mesure...",
+		"footer": "Assistant Chawn — par The OpenUwU Project"
+	},
+	"github": {
+		"btn": "Dépôt GitHub",
+		"orgBtn": "OpenUwU",
+		"repoBtn": "Assistant Chawn"
+	},
+	"install": {
+		"installBtn": "Installer"
+	},
+	"support": {
+		"serverBtn": "Serveur de support"
+	},
+	"color": {
+		"invalidHex": "Couleur hexadécimale invalide. Utilisez 6 chiffres hex comme `ffcc99`.",
+		"defaultName": "Couleur",
+		"hex": "Hex",
+		"rgb": "RVB",
+		"hsl": "TSL",
+		"brightened": "Éclaircie",
+		"na": "N/A",
+		"fetchError": "Impossible de récupérer les infos de la couleur."
+	},
+	"country": {
+		"missingName": "Veuillez fournir un nom de pays.",
+		"unknown": "Inconnu",
+		"capital": "Capitale",
+		"region": "Région",
+		"population": "Population",
+		"area": "Superficie",
+		"currency": "Devise",
+		"callingCode": "Indicatif",
+		"tld": "Domaine (TLD)",
+		"notFound": "Pays `{name}` introuvable."
+	},
+	"element": {
+		"missingQuery": "Veuillez fournir un élément.",
+		"atomicNumber": "Numéro atomique",
+		"atomicMass": "Masse atomique",
+		"period": "Période",
+		"phase": "État",
+		"discoveredBy": "Découvert par",
+		"notFound": "Élément `{query}` introuvable."
+	},
+	"githubuser": {
+		"missingUsername": "Veuillez fournir un nom d'utilisateur GitHub.",
+		"defaultType": "Utilisateur",
+		"type": "Type",
+		"repos": "Dépôts",
+		"gists": "Gists",
+		"followers": "Abonnés",
+		"following": "Abonnements",
+		"company": "Entreprise",
+		"location": "Localisation",
+		"openProfile": "Ouvrir le profil",
+		"notFound": "Utilisateur GitHub `{username}` introuvable."
+	},
+	"imdb": {
+		"missingTitle": "Veuillez fournir le titre d'un film ou d'une série.",
+		"na": "N/A",
+		"rated": "Classification",
+		"runtime": "Durée",
+		"genres": "Genres",
+		"director": "Réalisateur",
+		"ratings": "Notes",
+		"imdbBtn": "IMDb",
+		"notFound": "Aucun résultat IMDb pour `{title}`."
+	},
+	"npm": {
+		"missingPackage": "Veuillez fournir un nom de paquet.",
+		"unknown": "inconnu",
+		"version": "Version",
+		"author": "Auteur",
+		"downloads1y": "Téléchargements (1 an)",
+		"keywords": "Mots-clés",
+		"npmBtn": "npm",
+		"notFound": "Paquet npm `{pkg}` introuvable."
+	},
+	"steam": {
+		"missingGame": "Veuillez fournir le titre d'un jeu.",
+		"price": "Prix",
+		"freeOrUnknown": "Gratuit / Inconnu",
+		"developers": "Développeurs",
+		"publishers": "Éditeurs",
+		"websiteBtn": "Site web",
+		"notFound": "Jeu Steam `{game}` introuvable."
+	},
+	"weather": {
+		"missingLocation": "Veuillez fournir un lieu.",
+		"title": "Météo — {location}",
+		"unknown": "Inconnu",
+		"condition": "Conditions",
+		"temperature": "Température",
+		"feelsLike": "(Ressenti {feels}°{deg})",
+		"humidity": "Humidité",
+		"wind": "Vent",
+		"notFound": "Impossible de trouver la météo pour `{location}`."
+	},
+	"wikipedia": {
+		"missingTopic": "Veuillez fournir un sujet.",
+		"readBtn": "Lire sur Wikipédia",
+		"notFound": "Aucun article Wikipédia trouvé pour `{topic}`."
+	},
+	"cover": {
+		"emptyQuery": "Veuillez fournir le nom d'une chanson ou d'un album.",
+		"notFound": "Aucune pochette trouvée pour `{query}`.",
+		"openLink": "Ouvrir sur Apple Music",
+		"failed": "Impossible de rechercher une pochette pour le moment."
+	}
+}

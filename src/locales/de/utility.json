@@ -1,0 +1,336 @@
+{
+	"avatar": {
+		"resolveError": "Dieser Benutzer konnte nicht aufgelöst werden.",
+		"title": "Avatar von {username}:",
+		"fetchError": "Beim Abrufen dieses Avatars ist ein Fehler aufgetreten. Versuche es gleich erneut."
+	},
+	"base64": {
+		"prev": "zurück",
+		"next": "weiter",
+		"invalid": "Das sieht nicht nach gültigem Base64 aus.",
+		"error": "Beim Verarbeiten dieses Textes ist ein Fehler aufgetreten. Versuche es gleich erneut."
+	},
+	"calc": {
+		"title": "Taschenrechner",
+		"empty": "Bitte gib einen mathematischen Ausdruck ein.",
+		"evalError": "Dieser Ausdruck konnte nicht ausgewertet werden.",
+		"errors": {
+			"invalidNumber": "Ungültige Zahl '{raw}'.",
+			"unexpectedChar": "Unerwartetes Zeichen '{ch}' an Position {pos}.",
+			"unknownFunction": "Unbekannte Funktion '{name}'.",
+			"tooDeep": "Ausdruck ist zu tief verschachtelt.",
+			"emptyExpression": "Ausdruck darf nicht leer sein.",
+			"unexpectedToken": "Unerwartetes Token im Ausdruck.",
+			"notFinite": "Ergebnis ist keine endliche Zahl.",
+			"divisionByZero": "Division durch null.",
+			"moduloByZero": "Modulo durch null.",
+			"unexpectedEnd": "Unerwartetes Ende des Ausdrucks.",
+			"minOneArg": "Funktion '{name}' erfordert mindestens 1 Argument.",
+			"expectedParen": "')' nach Argumenten für '{name}' erwartet.",
+			"argCount": "Funktion '{name}' erwartet {expected} Argument(e), erhalten: {got}.",
+			"nonFiniteFunc": "Funktion '{name}' hat ein nicht-endliches Ergebnis geliefert.",
+			"missingParens": "Funktion '{name}' muss mit Klammern aufgerufen werden, z. B. {name}(...).",
+			"unknownIdent": "Unbekannter Bezeichner '{name}'.",
+			"emptyParens": "Leere Klammern '()' sind nicht zulässig.",
+			"missingClosingParen": "Schließende Klammer ')' fehlt.",
+			"invalidSyntax": "Ungültige Syntax im Ausdruck."
+		}
+	},
+	"currency": {
+		"title": "Währungsrechner",
+		"invalidAmount": "Bitte gib einen gültigen, nicht-negativen Betrag an.",
+		"unknownFrom": "Unbekannte Ausgangswährung \"{currency}\".",
+		"unknownTo": "Unbekannte Zielwährung \"{currency}\".",
+		"fetchError": "Wechselkurse für **{code}** konnten nicht abgerufen werden. Bitte prüfe den Währungscode und versuche es erneut.",
+		"unsupportedTarget": "Zielwährung **{code}** wird nicht unterstützt oder ist nicht verfügbar."
+	},
+	"dictionary": {
+		"unknownAuthor": "Unbekannt",
+		"prev": "zurück",
+		"next": "weiter",
+		"link": "Link",
+		"noDefinition": "Keine Definition.",
+		"exampleLabel": "Beispiel:",
+		"noExample": "Kein Beispiel.",
+		"footer": "-# Definition {current} von {total}",
+		"emptyTerm": "Bitte gib ein Wort oder eine Phrase zum Definieren ein.",
+		"noResults": "Keine Urban-Dictionary-Ergebnisse für **{term}**.",
+		"fetchError": "Beim Abrufen dieser Definition ist ein Fehler aufgetreten. Versuche es gleich erneut."
+	},
+	"emoji": {
+		"invalid": "Das sieht nicht nach einem benutzerdefinierten Emoji aus.",
+		"animated": "Name: {name}, ist animiert",
+		"notAnimated": "Name: {name}, ist nicht animiert",
+		"view": "Ansehen({size})"
+	},
+	"hash": {
+		"emptyText": "Bitte gib Text zum Hashen ein.",
+		"title": "Hash-Ergebnis"
+	},
+	"lookup": {
+		"invalidDomain": "Das sieht nicht nach einer gültigen Domain aus.",
+		"noRecords": "Keine {type}-Einträge für `{domain}` gefunden.",
+		"dnsTitle": "DNS-Abfrage: {domain}",
+		"recordsHeader": "{type}-Einträge",
+		"dnsError": "DNS-Einträge konnten nicht aufgelöst werden.",
+		"invalidIp": "Das sieht nicht nach einer gültigen IPv4-Adresse aus.",
+		"ipResolveError": "Diese IP konnte nicht aufgelöst werden.",
+		"ipTitle": "IP-Abfrage: {ip}",
+		"ipInfo": "IP-Informationen",
+		"unknown": "Unbekannt",
+		"country": "Land",
+		"region": "Region",
+		"city": "Stadt",
+		"timezone": "Zeitzone",
+		"isp": "ISP",
+		"asn": "ASN",
+		"ipError": "Diese IP-Adresse konnte nicht abgefragt werden."
+	},
+	"lyrics": {
+		"noText": "*Kein Songtext zurückgegeben.*",
+		"source": "-# Quelle: {source}",
+		"prev": "zurück",
+		"next": "weiter",
+		"tryNextSource": "Nächste Quelle versuchen",
+		"pickerIntroWithDuration": "Kein sicherer Dauertreffer für \"{song}\" (Ziel `{duration}`). Wähle einen:",
+		"pickerIntro": "Mehrere Ergebnisse für \"{song}\". Wähle einen:",
+		"searchOtherSources": "Andere Quellen durchsuchen",
+		"noLyricsRemaining": "Keine Songtexte bei verbleibenden Quellen gefunden ({sources}).",
+		"noLyricsAny": "Bei keiner Quelle Songtexte gefunden.",
+		"unknownArtist": "Unbekannt",
+		"emptySong": "Bitte gib einen Songnamen an.",
+		"invalidDuration": "Ungültiges Dauerformat — verwende `mm:ss`, z. B. `3:42`.",
+		"fetchError": "Beim Abrufen der Songtexte ist ein Fehler aufgetreten. Versuche es gleich erneut."
+	},
+	"password": {
+		"title": "Generierte Zugangsdaten",
+		"passwordLabel": "Passwort ({length})",
+		"uuidLabel": "UUID"
+	},
+	"paste": {
+		"unknownLanguage": "Sprache \"{language}\" konnte nicht gefunden werden",
+		"createError": "Paste konnte nicht erstellt werden.",
+		"emptyText": "Bitte gib Text zum Einfügen an.",
+		"tooLong": "Text ist zu lang (max. 25.000 Zeichen).",
+		"unknownSubcommand": "Unbekannter Unterbefehl."
+	},
+	"ping": {
+		"title": "Pong!",
+		"roundtrip": "Roundtrip",
+		"websocket": "Websocket",
+		"uptime": "Laufzeit",
+		"measuring": "Wird gemessen...",
+		"readySince": "Bereit seit <t:{timestamp}:F>"
+	},
+	"qr": {
+		"invalidImage": "Du musst einen gültigen Bildanhang angeben.",
+		"downloadError": "Bild konnte nicht heruntergeladen werden.",
+		"notFound": "Kein QR-Code im Bild gefunden.",
+		"scanTitle": "QR-Scan-Ergebnis",
+		"invalidUrl": "Ungültige URL — muss mit `http://` oder `https://` beginnen.",
+		"generateError": "QR-Code konnte nicht erstellt werden."
+	},
+	"server": {
+		"none": "Keine",
+		"unknown": "Unbekannt",
+		"online": "online",
+		"iconAlt": "Server-Icon",
+		"bannerAlt": "Server-Banner",
+		"viewFeatures": "Funktionen ansehen",
+		"featuresTitle": "{name} — Funktionen",
+		"backToInfo": "Zurück zu Info",
+		"invalidInvite": "Das sieht nicht nach einem gültigen Einladungslink oder -code aus.",
+		"fetchError": "Diese Einladung konnte nicht abgerufen werden. Sie ist möglicherweise ungültig oder abgelaufen.",
+		"notAServer": "Diese Einladung verweist nicht auf einen Server.",
+		"fields": {
+			"id": "Server-ID",
+			"members": "Mitglieder",
+			"boosts": "Boosts",
+			"verification": "Verifizierung",
+			"vanityUrl": "Vanity-URL",
+			"features": "Funktionen",
+			"inviteChannel": "Einladungskanal",
+			"inviteExpires": "Einladung läuft ab"
+		},
+		"verificationLevels": {
+			"0": "Keine",
+			"1": "Niedrig",
+			"2": "Mittel",
+			"3": "Hoch",
+			"4": "Sehr hoch"
+		},
+		"categories": {
+			"Verification": "Verifizierung",
+			"Discovery": "Entdeckung",
+			"Monetization": "Monetarisierung",
+			"Cosmetics": "Kosmetik",
+			"Audio": "Audio",
+			"Moderation": "Moderation",
+			"Other": "Sonstiges",
+			"Misc": "Verschiedenes"
+		},
+		"features": {
+			"ANIMATED_BANNER": "Animiertes Banner",
+			"ANIMATED_ICON": "Animiertes Icon",
+			"APPLICATION_COMMAND_PERMISSIONS_V2": "Veraltete Befehlsberechtigungen",
+			"AUTO_MODERATION": "Auto-Moderation",
+			"BANNER": "Server-Banner",
+			"COMMUNITY": "Community-Server",
+			"CREATOR_MONETIZABLE_PROVISIONAL": "Monetarisierung aktiviert",
+			"CREATOR_STORE_PAGE": "Rollen-Abo-Werbeseite",
+			"DEVELOPER_SUPPORT_SERVER": "App-Verzeichnis-Support-Server",
+			"DISCOVERABLE": "Server-Entdeckung",
+			"FEATURABLE": "Im Verzeichnis hervorhebbar",
+			"INVITES_DISABLED": "Einladungen pausiert",
+			"INVITE_SPLASH": "Einladungs-Splash",
+			"MEMBER_VERIFICATION_GATE_ENABLED": "Mitgliederprüfung",
+			"MORE_SOUNDBOARD": "Zusätzliche Soundboard-Plätze",
+			"MORE_STICKERS": "Zusätzliche Sticker-Plätze",
+			"NEWS": "Ankündigungskanäle",
+			"PARTNERED": "Verpartnert",
+			"PREVIEW_ENABLED": "Server-Vorschau",
+			"RAID_ALERTS_DISABLED": "Raid-Warnungen deaktiviert",
+			"ROLE_ICONS": "Rollen-Icons",
+			"ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE": "Rollen-Abos verfügbar",
+			"ROLE_SUBSCRIPTIONS_ENABLED": "Rollen-Abos",
+			"SOUNDBOARD": "Benutzerdefiniertes Soundboard",
+			"TICKETED_EVENTS_ENABLED": "Ticket-Events",
+			"VANITY_URL": "Vanity-URL",
+			"VERIFIED": "Verifiziert",
+			"VIP_REGIONS": "384kbps-Audio",
+			"WELCOME_SCREEN_ENABLED": "Willkommensbildschirm",
+			"GUESTS_ENABLED": "Gasteinladungen",
+			"GUILD_TAGS": "Server-Tags",
+			"ENHANCED_ROLE_COLORS": "Verlaufs-Rollenfarben"
+		}
+	},
+	"shorten": {
+		"invalidUrl": "Ungültige URL — muss mit `http://` oder `https://` beginnen.",
+		"couldNotShorten": "URL konnte nicht gekürzt werden.",
+		"title": "Gekürzte URL",
+		"openLink": "Link öffnen",
+		"failed": "Diese URL konnte nicht gekürzt werden."
+	},
+	"timestamp": {
+		"parseError": "Diese Zeit konnte nicht geparst werden. Versuche `now`, `+2h`, `30m`, `1735689600` oder `2026-12-25 18:00`.",
+		"title": "Discord-Zeitstempel (`{unix}`)",
+		"formats": {
+			"R": "Relativ",
+			"t": "Kurze Zeit",
+			"T": "Lange Zeit",
+			"d": "Kurzes Datum",
+			"D": "Langes Datum",
+			"f": "Kurzes Datum/Zeit",
+			"F": "Langes Datum/Zeit"
+		}
+	},
+	"user": {
+		"invalidId": "Ungültige Discord-Benutzer-ID.",
+		"fetchError": "Dieser Benutzer konnte nicht abgerufen werden.",
+		"none": "Keine",
+		"yes": "Ja",
+		"no": "Nein",
+		"avatarAlt": "Benutzer-Avatar",
+		"bannerAlt": "Benutzer-Banner",
+		"fields": {
+			"username": "Benutzername",
+			"id": "ID",
+			"tag": "Tag",
+			"bot": "Bot",
+			"system": "System",
+			"created": "Erstellt",
+			"serverTag": "Server-Tag",
+			"badges": "Abzeichen"
+		},
+		"badges": {
+			"staff": "Discord-Mitarbeiter",
+			"partner": "Partner-Serverbesitzer",
+			"hypesquad": "HypeSquad Events",
+			"bugHunter": "Bug Hunter",
+			"bravery": "Haus Bravery",
+			"brilliance": "Haus Brilliance",
+			"balance": "Haus Balance",
+			"earlySupporter": "Früher Unterstützer",
+			"teamUser": "Team-Benutzer",
+			"bugHunterGold": "Bug Hunter (Gold)",
+			"verifiedBot": "Verifizierter Bot",
+			"earlyVerifiedBotDev": "Früher verifizierter Bot-Entwickler",
+			"modAlumni": "Moderator Programs Alumni",
+			"httpBot": "HTTP-Interaktionen-Bot",
+			"activeDev": "Aktiver Entwickler"
+		}
+	},
+	"reverse": {
+		"emptyText": "Bitte gib nicht-leeren Text zum Umkehren ein."
+	},
+	"choose": {
+		"needTwo": "Bitte gib mindestens zwei Optionen getrennt durch `,` oder `|` an.",
+		"result": "Ich wähle: **{choice}**"
+	},
+	"advice": {
+		"failed": "Konnte gerade keinen Ratschlag abrufen."
+	},
+	"tag": {
+		"invalidName": "Tag-Name muss 1-{max} Zeichen lang sein und darf keine Zeilenumbrüche enthalten.",
+		"invalidContent": "Tag-Inhalt muss 1-{max} Zeichen lang sein.",
+		"alreadyExists": "Tag `{name}` existiert bereits. Verwende `/tag edit` oder `/tag set`.",
+		"notFound": "Tag `{name}` wurde nicht gefunden.",
+		"limitReached": "Du hast das Limit von {max} Tags erreicht. Lösche zuerst einen.",
+		"created": "Tag `{name}` gespeichert ({count}/{max}).",
+		"updated": "Tag `{name}` aktualisiert ({count}/{max}).",
+		"renamed": "Tag `{oldName}` in `{newName}` umbenannt.",
+		"deleted": "Tag `{name}` gelöscht ({count}/{max}).",
+		"cleared": "{count} Tag(s) gelöscht.",
+		"empty": "Du hast noch keine gespeicherten Tags. Verwende `/tag set`, um einen zu erstellen.",
+		"listTitle": "Deine Tags ({count}/{max})",
+		"usesCount": "{count} Nutzungen",
+		"usesLabel": "Nutzungen",
+		"lengthLabel": "Länge",
+		"createdLabel": "Erstellt",
+		"updatedLabel": "Aktualisiert"
+	},
+	"reminder": {
+		"dmRequired": "Direktnachrichten müssen vor dem Erstellen von Erinnerungen verifiziert werden. Führe zuerst `/config setup` aus, öffne das Bot-Profil, sende eine Nachricht und klicke auf **DM verifizieren**.",
+		"invalidDuration": "Ungültige Dauer. Beispiele: `5m`, `1h30m`, `2d`, `1w`.",
+		"tooShort": "Erinnerungen müssen mindestens **3 Minuten** in der Zukunft liegen.",
+		"tooLong": "Erinnerungen dürfen höchstens **365 Tage** in der Zukunft liegen.",
+		"invalidText": "Erinnerungstext muss 1-{max} Zeichen lang sein.",
+		"limitReached": "Du hast das Limit von {max} aktiven Erinnerungen erreicht. Lösche zuerst eine.",
+		"setTitle": "Erinnerung geplant",
+		"setBody": "- ID: `{id}`\n- Fällig: {time}\n- Nachricht: {message}",
+		"empty": "Du hast keine aktiven Erinnerungen.",
+		"listTitle": "Deine Erinnerungen ({count}/{max})",
+		"notFound": "Erinnerung `{id}` wurde nicht gefunden.",
+		"deleted": "Erinnerung `{id}` abgebrochen ({count}/{max}).",
+		"cleared": "{count} Erinnerung(en) abgebrochen.",
+		"dmTitle": "Erinnerung",
+		"dmSetAt": "Erstellt {time}"
+	},
+	"define": {
+		"emptyWord": "Bitte gib ein gültiges englisches Wort an (max. 80 Zeichen).",
+		"notFound": "Keine englische Definition für `{word}` gefunden."
+	},
+	"timezone": {
+		"cleared": "Deine gespeicherte Zeitzone wurde gelöscht.",
+		"invalid": "`{zone}` ist keine gültige IANA-Zeitzone (z. B. `Europe/Berlin`, `UTC`, `America/New_York`).",
+		"saved": "Deine Zeitzone wurde als **{zone}** gespeichert.",
+		"timeLabel": "Uhrzeit",
+		"dateLabel": "Datum",
+		"notSetSelf": "Du hast noch keine Zeitzone festgelegt. Verwende `/utility timezone set`.",
+		"notSetOther": "**{user}** hat noch keine Zeitzone festgelegt."
+	},
+	"banner": {
+		"title": "Banner von {user}",
+		"openLink": "Banner öffnen",
+		"noBanner": "**{user}** hat kein Profil-Banner.",
+		"noBannerWithAccent": "**{user}** hat kein Profil-Banner (Akzentfarbe: `{color}`).",
+		"failed": "Banner dieses Benutzers konnte nicht abgerufen werden."
+	},
+	"button": {
+		"invalidLabel": "Button-Beschriftung muss 1-80 Zeichen lang sein.",
+		"invalidUrl": "Bitte gib eine gültige `http://`- oder `https://`-URL an (max. 512 Zeichen)."
+	},
+	"say": {
+		"emptyText": "Bitte gib nicht-leeren Text zum Senden ein."
+	}
+}

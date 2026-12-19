@@ -1,0 +1,148 @@
+{
+	"help": {
+		"title": "Assistant Chawn — ヘルプ",
+		"whatTitle": "これは何？",
+		"whatBody": "Assistant Chawn は、**BotのDM** や **プライベートチャンネル**（DMやグループDM）向けに作られた軽量なユーザーインストール型Discord Botです。",
+		"startTitle": "はじめに",
+		"startLine1": "下の **インストール** をクリックして、あなたのDiscordアカウントにアプリを連携します。",
+		"startLine2": "BotとのDMやプライベート／グループDMでスラッシュコマンドを直接使えます。",
+		"startLine3": "{commands} を実行すると、利用可能なすべてのコマンドをカテゴリ別に確認できます。",
+		"installBtn": "インストール",
+		"supportBtn": "サポートサーバー"
+	},
+	"commands": {
+		"title": "コマンド一覧",
+		"subtitle": "カテゴリを選択してコマンドを表示します。",
+		"placeholder": "カテゴリを選択",
+		"allLabel": "すべてのコマンド",
+		"empty": "このカテゴリにコマンドが見つかりません。",
+		"footer": "ページ {page} / {total} • {count} コマンド",
+		"first": "最初",
+		"prev": "前へ",
+		"next": "次へ",
+		"last": "最後"
+	},
+	"botinfo": {
+		"title": "Bot情報",
+		"what": "これは何？",
+		"desc": "Assistant Chawn は、ニッチな便利コマンドや機能を備えたDiscordのユーザーインストール型アプリです。",
+		"commands": "コマンド数",
+		"uptime": "稼働時間",
+		"unknown": "不明",
+		"memory": "メモリ",
+		"memoryValue": "{rss} MB RSS ({heap} MB heap)",
+		"loc": "コード行数",
+		"deps": "依存関係",
+		"websocket": "Websocket",
+		"runtime": "ランタイム",
+		"measuring": "計測中...",
+		"footer": "Assistant Chawn — by The OpenUwU Project"
+	},
+	"github": {
+		"btn": "GitHubリポジトリ",
+		"orgBtn": "OpenUwU",
+		"repoBtn": "Assistant Chawn"
+	},
+	"install": {
+		"installBtn": "インストール"
+	},
+	"support": {
+		"serverBtn": "サポートサーバー"
+	},
+	"color": {
+		"invalidHex": "無効な16進カラーコードです。`ffcc99` のように6桁の16進数を指定してください。",
+		"defaultName": "カラー",
+		"hex": "Hex",
+		"rgb": "RGB",
+		"hsl": "HSL",
+		"brightened": "明色化",
+		"na": "N/A",
+		"fetchError": "カラー情報の取得に失敗しました。"
+	},
+	"country": {
+		"missingName": "国名を指定してください。",
+		"unknown": "不明",
+		"capital": "首都",
+		"region": "地域",
+		"population": "人口",
+		"area": "面積",
+		"currency": "通貨",
+		"callingCode": "国番号",
+		"tld": "TLD",
+		"notFound": "国 `{name}` が見つかりませんでした。"
+	},
+	"element": {
+		"missingQuery": "元素を指定してください。",
+		"atomicNumber": "原子番号",
+		"atomicMass": "原子量",
+		"period": "周期",
+		"phase": "状態",
+		"discoveredBy": "発見者",
+		"notFound": "元素 `{query}` が見つかりませんでした。"
+	},
+	"githubuser": {
+		"missingUsername": "GitHubのユーザー名を指定してください。",
+		"defaultType": "ユーザー",
+		"type": "種類",
+		"repos": "リポジトリ",
+		"gists": "Gist",
+		"followers": "フォロワー",
+		"following": "フォロー中",
+		"company": "会社",
+		"location": "場所",
+		"openProfile": "プロフィールを開く",
+		"notFound": "GitHubユーザー `{username}` が見つかりませんでした。"
+	},
+	"imdb": {
+		"missingTitle": "映画または番組のタイトルを指定してください。",
+		"na": "N/A",
+		"rated": "レーティング",
+		"runtime": "上映時間",
+		"genres": "ジャンル",
+		"director": "監督",
+		"ratings": "評価",
+		"imdbBtn": "IMDb",
+		"notFound": "`{title}` のIMDb結果が見つかりませんでした。"
+	},
+	"npm": {
+		"missingPackage": "パッケージ名を指定してください。",
+		"unknown": "不明",
+		"version": "バージョン",
+		"author": "作者",
+		"downloads1y": "ダウンロード数 (1年)",
+		"keywords": "キーワード",
+		"npmBtn": "npm",
+		"notFound": "npmパッケージ `{pkg}` が見つかりませんでした。"
+	},
+	"steam": {
+		"missingGame": "ゲームのタイトルを指定してください。",
+		"price": "価格",
+		"freeOrUnknown": "無料 / 不明",
+		"developers": "開発元",
+		"publishers": "発売元",
+		"websiteBtn": "ウェブサイト",
+		"notFound": "Steamゲーム `{game}` が見つかりませんでした。"
+	},
+	"weather": {
+		"missingLocation": "場所を指定してください。",
+		"title": "天気 — {location}",
+		"unknown": "不明",
+		"condition": "天気",
+		"temperature": "気温",
+		"feelsLike": "(体感 {feels}°{deg})",
+		"humidity": "湿度",
+		"wind": "風速",
+		"notFound": "`{location}` の天気が見つかりませんでした。"
+	},
+	"wikipedia": {
+		"missingTopic": "トピックを指定してください。",
+		"readBtn": "Wikipediaで読む",
+		"notFound": "`{topic}` のWikipedia記事が見つかりませんでした。"
+	},
+	"cover": {
+		"emptyQuery": "曲名またはアルバム名を指定してください。",
+		"notFound": "`{query}` のジャケット画像が見つかりませんでした。",
+		"openLink": "Apple Musicで開く",
+		"failed": "現在、ジャケット画像の検索に失敗しました。"
+	}
+}

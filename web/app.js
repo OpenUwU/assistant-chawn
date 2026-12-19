@@ -85,7 +85,18 @@
 		});
 	}
 
-	let currentLang = readStorage("chawn_lang") === "es" ? "es" : "en";
+	const SUPPORTED_LANGS = ["en", "es", "fr", "pt", "de", "ja", "hi"];
+	const LANG_LABELS = {
+		en: "EN",
+		es: "ES",
+		fr: "FR",
+		pt: "PT",
+		de: "DE",
+		ja: "JA",
+		hi: "HI",
+	};
+	const storedLang = readStorage("chawn_lang");
+	let currentLang = SUPPORTED_LANGS.includes(storedLang) ? storedLang : "en";
 	const i18nBundle = window.CHAWN_I18N || {};
 
 	function lookupI18n(lang, path) {
@@ -121,10 +132,14 @@
 
 		const globalLangBtn = document.getElementById("lang-toggle");
 		if (globalLangBtn) {
-			globalLangBtn.textContent = lang === "en" ? "EN" : "ES";
+			globalLangBtn.textContent = LANG_LABELS[lang] || "EN";
+			const nextLang =
+				SUPPORTED_LANGS[
+					(SUPPORTED_LANGS.indexOf(lang) + 1) % SUPPORTED_LANGS.length
+				];
 			globalLangBtn.setAttribute(
 				"aria-label",
-				lang === "en" ? "Switch to Spanish" : "Cambiar a inglés",
+				`Switch language (${LANG_LABELS[nextLang]})`,
 			);
 		}
 
@@ -145,7 +160,9 @@
 	const globalLangBtn = document.getElementById("lang-toggle");
 	if (globalLangBtn) {
 		globalLangBtn.addEventListener("click", () => {
-			applyGlobalLang(currentLang === "en" ? "es" : "en");
+			const idx = SUPPORTED_LANGS.indexOf(currentLang);
+			const next = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
+			applyGlobalLang(next);
 		});
 	}
 
@@ -196,7 +213,8 @@
 			const filtered = commands.filter((c) => {
 				if (activeCat !== "all" && c.category !== activeCat) return false;
 				if (!q) return true;
-				const desc = (lang === "es" ? c.esDescription : c.description) || "";
+				const descKey = lang === "en" ? "description" : `${lang}Description`;
+				const desc = c[descKey] || c.description || "";
 				const catLabel = (catLabels[c.category] || "").toLowerCase();
 				return (
 					c.fullName.toLowerCase().includes(q) ||
@@ -221,7 +239,10 @@
 
 			cmdListEl.innerHTML = filtered
 				.map((c) => {
-					const desc = escapeHtml((lang === "es" ? c.esDescription : c.description) || "");
+					const descKey = lang === "en" ? "description" : `${lang}Description`;
+					const optNameKey = lang === "en" ? "name" : `${lang}Name`;
+					const optDescKey = lang === "en" ? "description" : `${lang}Description`;
+					const desc = escapeHtml(c[descKey] || c.description || "");
 					const fullName = escapeHtml(c.fullName);
 					const catLabel = escapeHtml(catLabels[c.category] || c.category);
 					const opts = Array.isArray(c.options) ? c.options : [];
@@ -229,8 +250,8 @@
 						opts.length > 0
 							? `<div class="cmd-params">${opts
 									.map((o) => {
-										const oName = escapeHtml((lang === "es" ? o.esName : o.name) || "");
-										const oDesc = escapeHtml((lang === "es" ? o.esDescription : o.description) || "");
+										const oName = escapeHtml(o[optNameKey] || o.name || "");
+										const oDesc = escapeHtml(o[optDescKey] || o.description || "");
 										const oType = escapeHtml(o.type || "");
 										const label = o.required ? `&lt;${oName}&gt;` : `[${oName}]`;
 										return `<div class="cmd-param-row"><span class="cmd-param-pill${o.required ? " required" : ""}" title="${oDesc}">${label}</span><span class="cmd-param-type mono">${oType}</span><span class="cmd-param-desc">${oDesc}</span></div>`;

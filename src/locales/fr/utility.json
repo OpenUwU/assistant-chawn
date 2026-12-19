@@ -1,0 +1,336 @@
+{
+	"avatar": {
+		"resolveError": "Impossible de trouver cet utilisateur.",
+		"title": "Avatar de {username} :",
+		"fetchError": "Une erreur est survenue lors de la récupération de cet avatar. Réessayez bientôt."
+	},
+	"base64": {
+		"prev": "préc.",
+		"next": "suiv.",
+		"invalid": "Cela ne semble pas être du base64 valide.",
+		"error": "Une erreur est survenue lors du traitement de ce texte. Réessayez bientôt."
+	},
+	"calc": {
+		"title": "Calculatrice",
+		"empty": "Veuillez fournir une expression mathématique.",
+		"evalError": "Impossible d'évaluer cette expression.",
+		"errors": {
+			"invalidNumber": "Nombre invalide '{raw}'.",
+			"unexpectedChar": "Caractère inattendu '{ch}' à la position {pos}.",
+			"unknownFunction": "Fonction inconnue '{name}'.",
+			"tooDeep": "L'expression est trop profondément imbriquée.",
+			"emptyExpression": "L'expression ne peut pas être vide.",
+			"unexpectedToken": "Jeton inattendu dans l'expression.",
+			"notFinite": "Le résultat n'est pas un nombre fini.",
+			"divisionByZero": "Division par zéro.",
+			"moduloByZero": "Modulo par zéro.",
+			"unexpectedEnd": "Fin d'expression inattendue.",
+			"minOneArg": "La fonction '{name}' nécessite au moins 1 argument.",
+			"expectedParen": "')' attendu après les arguments de '{name}'.",
+			"argCount": "La fonction '{name}' attend {expected} argument(s), {got} reçu(s).",
+			"nonFiniteFunc": "La fonction '{name}' a produit un résultat non fini.",
+			"missingParens": "La fonction '{name}' doit être appelée avec des parenthèses, ex. {name}(...).",
+			"unknownIdent": "Identifiant inconnu '{name}'.",
+			"emptyParens": "Les parenthèses vides '()' ne sont pas valides.",
+			"missingClosingParen": "Parenthèse fermante ')' manquante.",
+			"invalidSyntax": "Syntaxe invalide dans l'expression."
+		}
+	},
+	"currency": {
+		"title": "Convertisseur de devises",
+		"invalidAmount": "Veuillez fournir un montant valide non négatif.",
+		"unknownFrom": "Devise source inconnue « {currency} ».",
+		"unknownTo": "Devise cible inconnue « {currency} ».",
+		"fetchError": "Impossible de récupérer les taux de change pour **{code}**. Vérifiez le code de devise et réessayez.",
+		"unsupportedTarget": "La devise cible **{code}** n'est pas prise en charge ou est indisponible."
+	},
+	"dictionary": {
+		"unknownAuthor": "Inconnu",
+		"prev": "préc.",
+		"next": "suiv.",
+		"link": "lien",
+		"noDefinition": "Aucune définition.",
+		"exampleLabel": "Exemple :",
+		"noExample": "Aucun exemple.",
+		"footer": "-# définition {current} sur {total}",
+		"emptyTerm": "Veuillez fournir un mot ou une expression à définir.",
+		"noResults": "Aucun résultat Urban Dictionary pour **{term}**.",
+		"fetchError": "Une erreur est survenue lors de la récupération de cette définition. Réessayez bientôt."
+	},
+	"emoji": {
+		"invalid": "Cela ne semble pas être un emoji personnalisé.",
+		"animated": "Nom : {name}, est animé",
+		"notAnimated": "Nom : {name}, n'est pas animé",
+		"view": "Voir ({size})"
+	},
+	"hash": {
+		"emptyText": "Veuillez fournir un texte à hacher.",
+		"title": "Résultat du hachage"
+	},
+	"lookup": {
+		"invalidDomain": "Cela ne semble pas être un nom de domaine valide.",
+		"noRecords": "Aucun enregistrement {type} trouvé pour `{domain}`.",
+		"dnsTitle": "Recherche DNS : {domain}",
+		"recordsHeader": "Enregistrements {type}",
+		"dnsError": "Impossible de résoudre les enregistrements DNS.",
+		"invalidIp": "Cela ne semble pas être une adresse IPv4 valide.",
+		"ipResolveError": "Impossible de résoudre cette adresse IP.",
+		"ipTitle": "Recherche IP : {ip}",
+		"ipInfo": "Informations IP",
+		"unknown": "Inconnu",
+		"country": "Pays",
+		"region": "Région",
+		"city": "Ville",
+		"timezone": "Fuseau horaire",
+		"isp": "FAI",
+		"asn": "ASN",
+		"ipError": "Impossible de rechercher cette adresse IP."
+	},
+	"lyrics": {
+		"noText": "*Aucun texte de paroles renvoyé.*",
+		"source": "-# Source : {source}",
+		"prev": "préc.",
+		"next": "suiv.",
+		"tryNextSource": "Essayer la source suivante",
+		"pickerIntroWithDuration": "Aucune correspondance exacte de durée pour « {song} » (cible `{duration}`). Choisissez-en une :",
+		"pickerIntro": "Plusieurs résultats pour « {song} ». Choisissez-en un :",
+		"searchOtherSources": "Chercher d'autres sources",
+		"noLyricsRemaining": "Aucune parole trouvée depuis les sources restantes ({sources}).",
+		"noLyricsAny": "Aucune parole trouvée depuis aucune source.",
+		"unknownArtist": "Inconnu",
+		"emptySong": "Veuillez fournir le nom d'une chanson.",
+		"invalidDuration": "Format de durée invalide — utilisez `mm:ss`, ex. `3:42`.",
+		"fetchError": "Une erreur est survenue lors de la récupération des paroles. Réessayez bientôt."
+	},
+	"password": {
+		"title": "Identifiants générés",
+		"passwordLabel": "Mot de passe ({length})",
+		"uuidLabel": "UUID"
+	},
+	"paste": {
+		"unknownLanguage": "Impossible de trouver le langage « {language} »",
+		"createError": "Impossible de créer le paste.",
+		"emptyText": "Veuillez fournir un texte à coller.",
+		"tooLong": "Le texte est trop long (max 25 000 caractères).",
+		"unknownSubcommand": "Sous-commande inconnue."
+	},
+	"ping": {
+		"title": "Pong !",
+		"roundtrip": "Aller-retour",
+		"websocket": "Websocket",
+		"uptime": "Disponibilité",
+		"measuring": "Mesure...",
+		"readySince": "Prêt depuis <t:{timestamp}:F>"
+	},
+	"qr": {
+		"invalidImage": "Vous devez fournir une image valide en pièce jointe.",
+		"downloadError": "Impossible de télécharger l'image.",
+		"notFound": "Aucun code QR trouvé dans l'image.",
+		"scanTitle": "Résultat du scan QR",
+		"invalidUrl": "URL invalide — doit commencer par `http://` ou `https://`.",
+		"generateError": "Impossible de générer le code QR."
+	},
+	"server": {
+		"none": "Aucun",
+		"unknown": "Inconnu",
+		"online": "en ligne",
+		"iconAlt": "icône du serveur",
+		"bannerAlt": "bannière du serveur",
+		"viewFeatures": "Voir les fonctionnalités",
+		"featuresTitle": "{name} — Fonctionnalités",
+		"backToInfo": "Retour aux infos",
+		"invalidInvite": "Cela ne semble pas être un lien ou un code d'invitation valide.",
+		"fetchError": "Impossible de récupérer cette invitation. Elle est peut-être invalide ou expirée.",
+		"notAServer": "Cette invitation ne pointe pas vers un serveur.",
+		"fields": {
+			"id": "ID du serveur",
+			"members": "Membres",
+			"boosts": "Boosts",
+			"verification": "Vérification",
+			"vanityUrl": "URL personnalisée",
+			"features": "Fonctionnalités",
+			"inviteChannel": "Salon d'invitation",
+			"inviteExpires": "Expiration de l'invitation"
+		},
+		"verificationLevels": {
+			"0": "Aucune",
+			"1": "Faible",
+			"2": "Moyenne",
+			"3": "Élevée",
+			"4": "Très élevée"
+		},
+		"categories": {
+			"Verification": "Vérification",
+			"Discovery": "Découverte",
+			"Monetization": "Monétisation",
+			"Cosmetics": "Cosmétiques",
+			"Audio": "Audio",
+			"Moderation": "Modération",
+			"Other": "Autre",
+			"Misc": "Divers"
+		},
+		"features": {
+			"ANIMATED_BANNER": "Bannière animée",
+			"ANIMATED_ICON": "Icône animée",
+			"APPLICATION_COMMAND_PERMISSIONS_V2": "Permissions de commandes héritées",
+			"AUTO_MODERATION": "Modération automatique",
+			"BANNER": "Bannière de serveur",
+			"COMMUNITY": "Serveur communautaire",
+			"CREATOR_MONETIZABLE_PROVISIONAL": "Monétisation activée",
+			"CREATOR_STORE_PAGE": "Page promo d'abonnements de rôle",
+			"DEVELOPER_SUPPORT_SERVER": "Serveur de support App Directory",
+			"DISCOVERABLE": "Découvrable",
+			"FEATURABLE": "Éligible à la mise en avant",
+			"INVITES_DISABLED": "Invitations en pause",
+			"INVITE_SPLASH": "Image d'arrière-plan d'invitation",
+			"MEMBER_VERIFICATION_GATE_ENABLED": "Filtrage des membres",
+			"MORE_SOUNDBOARD": "Emplacements Soundboard supplémentaires",
+			"MORE_STICKERS": "Emplacements d'autocollants supplémentaires",
+			"NEWS": "Salons d'annonces",
+			"PARTNERED": "Partenaire",
+			"PREVIEW_ENABLED": "Aperçu du serveur",
+			"RAID_ALERTS_DISABLED": "Alertes de raid désactivées",
+			"ROLE_ICONS": "Icônes de rôle",
+			"ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE": "Abonnements de rôle disponibles",
+			"ROLE_SUBSCRIPTIONS_ENABLED": "Abonnements de rôle",
+			"SOUNDBOARD": "Soundboard personnalisé",
+			"TICKETED_EVENTS_ENABLED": "Événements payants",
+			"VANITY_URL": "URL personnalisée",
+			"VERIFIED": "Vérifié",
+			"VIP_REGIONS": "Audio 384 kbps",
+			"WELCOME_SCREEN_ENABLED": "Écran d'accueil",
+			"GUESTS_ENABLED": "Invitations d'invités",
+			"GUILD_TAGS": "Tags de serveur",
+			"ENHANCED_ROLE_COLORS": "Couleurs de rôle dégradées"
+		}
+	},
+	"shorten": {
+		"invalidUrl": "URL invalide — doit commencer par `http://` ou `https://`.",
+		"couldNotShorten": "Impossible de raccourcir l'URL.",
+		"title": "URL raccourcie",
+		"openLink": "Ouvrir le lien",
+		"failed": "Impossible de raccourcir cette URL."
+	},
+	"timestamp": {
+		"parseError": "Impossible d'analyser cette date. Essayez `now`, `+2h`, `30m`, `1735689600` ou `2026-12-25 18:00`.",
+		"title": "Horodatages Discord (`{unix}`)",
+		"formats": {
+			"R": "Relatif",
+			"t": "Heure courte",
+			"T": "Heure longue",
+			"d": "Date courte",
+			"D": "Date longue",
+			"f": "Date/heure courte",
+			"F": "Date/heure longue"
+		}
+	},
+	"user": {
+		"invalidId": "ID utilisateur Discord invalide.",
+		"fetchError": "Impossible de récupérer cet utilisateur.",
+		"none": "Aucun",
+		"yes": "Oui",
+		"no": "Non",
+		"avatarAlt": "avatar de l'utilisateur",
+		"bannerAlt": "bannière de l'utilisateur",
+		"fields": {
+			"username": "Nom d'utilisateur",
+			"id": "ID",
+			"tag": "Tag",
+			"bot": "Bot",
+			"system": "Système",
+			"created": "Créé le",
+			"serverTag": "Tag de serveur",
+			"badges": "Badges"
+		},
+		"badges": {
+			"staff": "Équipe Discord",
+			"partner": "Propriétaire de serveur partenaire",
+			"hypesquad": "Événements HypeSquad",
+			"bugHunter": "Chasseur de bugs",
+			"bravery": "Maison Bravery",
+			"brilliance": "Maison Brilliance",
+			"balance": "Maison Balance",
+			"earlySupporter": "Soutien de la première heure",
+			"teamUser": "Utilisateur d'équipe",
+			"bugHunterGold": "Chasseur de bugs (Or)",
+			"verifiedBot": "Bot vérifié",
+			"earlyVerifiedBotDev": "Développeur de bot vérifié de la première heure",
+			"modAlumni": "Ancien des programmes de modération",
+			"httpBot": "Bot d'interactions HTTP",
+			"activeDev": "Développeur actif"
+		}
+	},
+	"reverse": {
+		"emptyText": "Veuillez fournir un texte non vide à inverser."
+	},
+	"choose": {
+		"needTwo": "Veuillez fournir au moins deux options séparées par `,` ou `|`.",
+		"result": "Je choisis : **{choice}**"
+	},
+	"advice": {
+		"failed": "Impossible de récupérer un conseil pour le moment."
+	},
+	"tag": {
+		"invalidName": "Le nom du tag doit contenir entre 1 et {max} caractères sans saut de ligne.",
+		"invalidContent": "Le contenu du tag doit contenir entre 1 et {max} caractères.",
+		"alreadyExists": "Le tag `{name}` existe déjà. Utilisez `/tag edit` ou `/tag set`.",
+		"notFound": "Le tag `{name}` est introuvable.",
+		"limitReached": "Vous avez atteint la limite de {max} tags. Supprimez-en un d'abord.",
+		"created": "Tag `{name}` enregistré ({count}/{max}).",
+		"updated": "Tag `{name}` mis à jour ({count}/{max}).",
+		"renamed": "Tag `{oldName}` renommé en `{newName}`.",
+		"deleted": "Tag `{name}` supprimé ({count}/{max}).",
+		"cleared": "{count} tag(s) supprimé(s).",
+		"empty": "Vous n'avez pas encore de tags enregistrés. Utilisez `/tag set` pour en créer un.",
+		"listTitle": "Vos tags ({count}/{max})",
+		"usesCount": "{count} utilisations",
+		"usesLabel": "Utilisations",
+		"lengthLabel": "Longueur",
+		"createdLabel": "Créé le",
+		"updatedLabel": "Mis à jour le"
+	},
+	"reminder": {
+		"dmRequired": "Les messages privés doivent être vérifiés avant de définir des rappels. Exécutez d'abord `/config setup`, ouvrez le profil du bot, envoyez-lui un message et cliquez sur **Vérifier les MP**.",
+		"invalidDuration": "Durée invalide. Exemples : `5m`, `1h30m`, `2d`, `1w`.",
+		"tooShort": "Les rappels doivent être fixés à au moins **3 minutes** à partir de maintenant.",
+		"tooLong": "Les rappels ne peuvent pas dépasser **365 jours** dans le futur.",
+		"invalidText": "Le message du rappel doit contenir entre 1 et {max} caractères.",
+		"limitReached": "Vous avez atteint la limite de {max} rappels actifs. Supprimez-en un d'abord.",
+		"setTitle": "Rappel programmé",
+		"setBody": "- ID : `{id}`\n- Échéance : {time}\n- Message : {message}",
+		"empty": "Vous n'avez aucun rappel actif.",
+		"listTitle": "Vos rappels ({count}/{max})",
+		"notFound": "Le rappel `{id}` est introuvable.",
+		"deleted": "Rappel `{id}` annulé ({count}/{max}).",
+		"cleared": "{count} rappel(s) annulé(s).",
+		"dmTitle": "Rappel",
+		"dmSetAt": "Défini {time}"
+	},
+	"define": {
+		"emptyWord": "Veuillez fournir un mot anglais valide (max 80 caractères).",
+		"notFound": "Aucune définition anglaise trouvée pour `{word}`."
+	},
+	"timezone": {
+		"cleared": "Votre fuseau horaire enregistré a été effacé.",
+		"invalid": "`{zone}` n'est pas un fuseau horaire IANA valide (ex. `Europe/Paris`, `UTC`, `America/New_York`).",
+		"saved": "Votre fuseau horaire a été enregistré sur **{zone}**.",
+		"timeLabel": "Heure",
+		"dateLabel": "Date",
+		"notSetSelf": "Vous n'avez pas encore défini de fuseau horaire. Utilisez `/utility timezone set`.",
+		"notSetOther": "**{user}** n'a pas encore défini de fuseau horaire."
+	},
+	"banner": {
+		"title": "Bannière de {user}",
+		"openLink": "Ouvrir la bannière",
+		"noBanner": "**{user}** n'a pas de bannière de profil.",
+		"noBannerWithAccent": "**{user}** n'a pas de bannière de profil (Couleur d'accent : `{color}`).",
+		"failed": "Impossible de récupérer la bannière de cet utilisateur."
+	},
+	"button": {
+		"invalidLabel": "Le libellé du bouton doit contenir entre 1 et 80 caractères.",
+		"invalidUrl": "Veuillez fournir une URL `http://` ou `https://` valide (max 512 caractères)."
+	},
+	"say": {
+		"emptyText": "Veuillez fournir un texte non vide à envoyer."
+	}
+}

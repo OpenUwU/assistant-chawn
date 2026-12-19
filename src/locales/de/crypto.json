@@ -1,0 +1,29 @@
+{
+	"price": {
+		"emptyCoin": "Bitte gib einen Coin-Namen oder ein Kürzel an.",
+		"unsupportedCurrency": "Nicht unterstützte oder unbekannte Zielwährung \"{currency}\".",
+		"notFound": "Keine Kryptowährung passend zu \"{coin}\" gefunden.",
+		"rateLimit": "CoinGecko-Ratenlimit erreicht. Bitte versuche es gleich erneut.",
+		"fetchFailed": "Live-Kryptowährungsdaten konnten nicht von CoinGecko abgerufen werden.",
+		"noPriceData": "Keine Live-Preisdaten für {name} ({symbol}) verfügbar.",
+		"usdPrice": "USD-Preis",
+		"currencyPrice": "{currency}-Preis",
+		"calculator": "Rechner",
+		"marketCap": "Marktkapitalisierung",
+		"volume24h": "24h-Volumen",
+		"poweredBy": "Bereitgestellt von CoinGecko"
+	},
+	"wallet": {
+		"title": "{chain}-Wallet",
+		"network": "Netzwerk",
+		"address": "Adresse",
+		"balance": "Guthaben",
+		"spotPrice": "Spotpreis",
+		"note": "Hinweis",
+		"unrecognizedAddress": "Unbekanntes Wallet-Adressformat. Unterstützte Chains: SUI, ETH, BTC, LTC, DOGE, BCH, ADA, TRX, XRP, TON, XLM, SOL.",
+		"fetchFailed": "{chain}-Wallet-Daten konnten nicht abgerufen werden. Das Netzwerk-RPC ist möglicherweise vorübergehend nicht erreichbar.",
+		"trxUnactivated": "Nicht aktiviertes Konto (kein On-Chain-Guthaben)",
+		"xrpUnactivated": "Konto im XRP Ledger nicht aktiviert",
+		"xlmUnfunded": "Konto auf Stellar nicht gedeckt"
+	}
+}

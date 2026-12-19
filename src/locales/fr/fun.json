@@ -1,0 +1,98 @@
+{
+	"eightBall": {
+		"question": "Question",
+		"answer": "Réponse",
+		"empty": "Veuillez poser une question."
+	},
+	"roll": {
+		"title": "Lancer de dés",
+		"coin": "**Pile ou face :** {side}",
+		"heads": "Face",
+		"tails": "Pile",
+		"single": "**Lancer `{dice}` :** **{total}**",
+		"multi": "**Lancer `{dice}` :** {rolls}\n**Total :** **{total}**",
+		"invalidFormat": "Format de dés invalide. Utilisez `1d6`, `2d20` ou `coin`.",
+		"outOfRange": "Le nombre de dés doit être entre 1 et 25 et le nombre de faces entre 2 et 1000."
+	},
+	"avatarfx": {
+		"unknown": "Effet d'avatar inconnu.",
+		"failed": "Impossible d'appliquer l'effet d'avatar."
+	},
+	"car": {
+		"failed": "Impossible de récupérer une image de voiture pour le moment."
+	},
+	"fact": {
+		"failed": "Impossible de récupérer une anecdote pour le moment."
+	},
+	"joke": {
+		"failed": "Impossible de récupérer une blague pour le moment."
+	},
+	"meme": {
+		"upvotes": "{count} votes positifs",
+		"fallbackTitle": "Mème aléatoire",
+		"openPost": "Ouvrir le post",
+		"failed": "Impossible de récupérer un mème pour le moment."
+	},
+	"memeimg": {
+		"emptyText": "Veuillez fournir un texte pour le mème.",
+		"requiresTwo": "Le modèle `{template}` nécessite à la fois `text` et `text2`.",
+		"unknownTemplate": "Modèle de mème inconnu.",
+		"failed": "Impossible de générer l'image du mème."
+	},
+	"mock": {
+		"emptyText": "Veuillez fournir un texte à moquer.",
+		"failed": "Impossible de transformer ce texte."
+	},
+	"showerthought": {
+		"by": "par {author}",
+		"failed": "Impossible de récupérer une pensée sous la douche pour le moment."
+	},
+	"wyr": {
+		"title": "Tu préfères",
+		"failed": "Impossible de récupérer une question pour le moment."
+	},
+	"roleplay": {
+		"unknownAction": "Action de jeu de rôle inconnue. Choisissez-en une via l'autocomplétion.",
+		"reroll": "Nouveau GIF"
+	},
+	"rps": {
+		"moves": {
+			"rock": "Pierre",
+			"paper": "Feuille",
+			"scissors": "Ciseaux"
+		},
+		"win": "Vous avez choisi **{player}**, j'ai choisi **{bot}** — vous gagnez !",
+		"lose": "Vous avez choisi **{player}**, j'ai choisi **{bot}** — je gagne !",
+		"tie": "Nous avons tous les deux choisi **{player}** — égalité !"
+	},
+	"coinflip": {
+		"multi": "**{count}** pièces lancées ({heads} Face, {tails} Pile) : {results}"
+	},
+	"quote": {
+		"failed": "Impossible de récupérer une citation pour le moment."
+	},
+	"trivia": {
+		"title": "Question de culture générale",
+		"answer": "Réponse",
+		"failed": "Impossible de récupérer une question pour le moment."
+	},
+	"animequote": {
+		"unavailable": "Le jeu de données de citations d'anime n'est pas disponible.",
+		"notFound": "Aucun anime trouvé pour « {anime} ».",
+		"characterNotFound": "Aucune citation trouvée pour « {character} » dans {anime}.",
+		"characterNotFoundGlobal": "Aucune citation trouvée pour le personnage « {character} »."
+	},
+	"rate": {
+		"emptyThing": "Veuillez indiquer quelque chose ou quelqu'un à noter.",
+		"title": "Note : {category}",
+		"result": "**{thing}** -> **{score}**",
+		"cat_overall": "Global",
+		"cat_iq": "QI",
+		"cat_luck": "Chance",
+		"cat_rizz": "Charisme",
+		"cat_vibe": "Vibe"
+	},
+	"asciify": {
+		"invalidText": "Veuillez fournir entre 1 et 16 caractères."
+	}
+}

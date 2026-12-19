@@ -1,0 +1,98 @@
+{
+	"eightBall": {
+		"question": "質問",
+		"answer": "回答",
+		"empty": "質問を入力してください。"
+	},
+	"roll": {
+		"title": "サイコロ",
+		"coin": "**コイントス:** {side}",
+		"heads": "表",
+		"tails": "裏",
+		"single": "**`{dice}` の結果:** **{total}**",
+		"multi": "**`{dice}` の結果:** {rolls}\n**合計:** **{total}**",
+		"invalidFormat": "無効なサイコロ形式です。`1d6`、`2d20`、または `coin` を使用してください。",
+		"outOfRange": "サイコロの数は1〜25、面の数は2〜1000にしてください。"
+	},
+	"avatarfx": {
+		"unknown": "不明なアバターエフェクトです。",
+		"failed": "アバターエフェクトの適用に失敗しました。"
+	},
+	"car": {
+		"failed": "現在、車の画像を取得できませんでした。"
+	},
+	"fact": {
+		"failed": "現在、豆知識を取得できませんでした。"
+	},
+	"joke": {
+		"failed": "現在、ジョークを取得できませんでした。"
+	},
+	"meme": {
+		"upvotes": "{count} 高評価",
+		"fallbackTitle": "ランダムミーム",
+		"openPost": "投稿を開く",
+		"failed": "現在、ミームを取得できませんでした。"
+	},
+	"memeimg": {
+		"emptyText": "ミームのテキストを入力してください。",
+		"requiresTwo": "テンプレート `{template}` には `text` と `text2` の両方が必要です。",
+		"unknownTemplate": "不明なミームテンプレートです。",
+		"failed": "ミーム画像の生成に失敗しました。"
+	},
+	"mock": {
+		"emptyText": "変換するテキストを入力してください。",
+		"failed": "テキストの変換に失敗しました。"
+	},
+	"showerthought": {
+		"by": "投稿者: {author}",
+		"failed": "現在、ふとした思いつきを取得できませんでした。"
+	},
+	"wyr": {
+		"title": "究極の選択",
+		"failed": "現在、質問を取得できませんでした。"
+	},
+	"roleplay": {
+		"unknownAction": "不明なロールプレイアクションです。オートコンプリートから選んでください。",
+		"reroll": "GIFを引き直す"
+	},
+	"rps": {
+		"moves": {
+			"rock": "グー",
+			"paper": "パー",
+			"scissors": "チョキ"
+		},
+		"win": "あなたは **{player}**、私は **{bot}** — あなたの勝ちです！",
+		"lose": "あなたは **{player}**、私は **{bot}** — 私の勝ちです！",
+		"tie": "お互い **{player}** — 引き分けです！"
+	},
+	"coinflip": {
+		"multi": "コインを **{count}** 回投げました（表 {heads}、裏 {tails}）: {results}"
+	},
+	"quote": {
+		"failed": "現在、名言の取得に失敗しました。"
+	},
+	"trivia": {
+		"title": "トリビアクイズ",
+		"answer": "答え",
+		"failed": "現在、トリビアの問題を取得できませんでした。"
+	},
+	"animequote": {
+		"unavailable": "アニメ名言データセットは利用できません。",
+		"notFound": "「{anime}」に一致するアニメが見つかりませんでした。",
+		"characterNotFound": "{anime} に「{character}」の名言が見つかりませんでした。",
+		"characterNotFoundGlobal": "キャラクター「{character}」の名言が見つかりませんでした。"
+	},
+	"rate": {
+		"emptyThing": "評価する対象や人物を指定してください。",
+		"title": "{category} 評価",
+		"result": "**{thing}** -> **{score}**",
+		"cat_overall": "総合",
+		"cat_iq": "IQ",
+		"cat_luck": "運勢",
+		"cat_rizz": "魅力",
+		"cat_vibe": "雰囲気"
+	},
+	"asciify": {
+		"invalidText": "1〜16文字のテキストを入力してください。"
+	}
+}

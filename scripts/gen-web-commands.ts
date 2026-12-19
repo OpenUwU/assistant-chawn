@@ -11,6 +11,11 @@ import { buildDeployPayload } from "../src/discord/commandTree.js";
 import type { ApplicationCommandOption } from "../src/discord/types.js";
 import { commandCatalog } from "../src/generated/meta.js";
 import esCommands from "../src/locales/es/commands.json" with { type: "json" };
+import frCommands from "../src/locales/fr/commands.json" with { type: "json" };
+import ptCommands from "../src/locales/pt/commands.json" with { type: "json" };
+import deCommands from "../src/locales/de/commands.json" with { type: "json" };
+import jaCommands from "../src/locales/ja/commands.json" with { type: "json" };
+import hiCommands from "../src/locales/hi/commands.json" with { type: "json" };
 
 const TYPE_LABELS: Record<number, string> = {
 	3: "text",
@@ -24,10 +29,20 @@ const TYPE_LABELS: Record<number, string> = {
 interface WebOption {
 	name: string;
 	esName: string;
+	frName: string;
+	ptName: string;
+	deName: string;
+	jaName: string;
+	hiName: string;
 	type: string;
 	required: boolean;
 	description: string;
 	esDescription: string;
+	frDescription: string;
+	ptDescription: string;
+	deDescription: string;
+	jaDescription: string;
+	hiDescription: string;
 }
 
 const payload = buildDeployPayload(await loadCommands());
@@ -46,11 +61,22 @@ function extractOptions(
 			leafArgs.push({
 				name: opt.name,
 				esName: opt.name_localizations?.["es-ES"] ?? opt.name,
+				frName: opt.name_localizations?.fr ?? opt.name,
+				ptName: opt.name_localizations?.["pt-BR"] ?? opt.name,
+				deName: opt.name_localizations?.de ?? opt.name,
+				jaName: opt.name_localizations?.ja ?? opt.name,
+				hiName: opt.name_localizations?.hi ?? opt.name,
 				type: TYPE_LABELS[opt.type] ?? "value",
 				required: Boolean(opt.required),
 				description: opt.description,
 				esDescription:
 					opt.description_localizations?.["es-ES"] ?? opt.description,
+				frDescription: opt.description_localizations?.fr ?? opt.description,
+				ptDescription:
+					opt.description_localizations?.["pt-BR"] ?? opt.description,
+				deDescription: opt.description_localizations?.de ?? opt.description,
+				jaDescription: opt.description_localizations?.ja ?? opt.description,
+				hiDescription: opt.description_localizations?.hi ?? opt.description,
 			});
 		}
 	}
@@ -63,21 +89,33 @@ for (const root of payload) {
 	extractOptions(root.options, root.name);
 }
 
-const esCmdMap = (
-	esCommands as {
-		commands: Record<string, { name?: string; description?: string }>;
-	}
-).commands;
+type CmdMetaMap = Record<string, { name?: string; description?: string }>;
+const esCmdMap = (esCommands as { commands: CmdMetaMap }).commands;
+const frCmdMap = (frCommands as { commands: CmdMetaMap }).commands;
+const ptCmdMap = (ptCommands as { commands: CmdMetaMap }).commands;
+const deCmdMap = (deCommands as { commands: CmdMetaMap }).commands;
+const jaCmdMap = (jaCommands as { commands: CmdMetaMap }).commands;
+const hiCmdMap = (hiCommands as { commands: CmdMetaMap }).commands;
 
 const entries = commandCatalog.map((entry) => {
 	const key = entry.fullName.trim().replace(/\s+/g, ".");
 	const es = esCmdMap[key];
+	const fr = frCmdMap[key];
+	const pt = ptCmdMap[key];
+	const de = deCmdMap[key];
+	const ja = jaCmdMap[key];
+	const hi = hiCmdMap[key];
 	return {
 		category: entry.category,
 		root: entry.root,
 		fullName: entry.fullName,
 		description: entry.description,
 		esDescription: es?.description ?? entry.description,
+		frDescription: fr?.description ?? entry.description,
+		ptDescription: pt?.description ?? entry.description,
+		deDescription: de?.description ?? entry.description,
+		jaDescription: ja?.description ?? entry.description,
+		hiDescription: hi?.description ?? entry.description,
 		options: optionsByFullName.get(entry.fullName) ?? [],
 	};
 });

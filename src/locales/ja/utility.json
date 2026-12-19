@@ -1,0 +1,336 @@
+{
+	"avatar": {
+		"resolveError": "そのユーザーを解決できませんでした。",
+		"title": "{username} のアバター:",
+		"fetchError": "アバターの取得中にエラーが発生しました。しばらくしてから再度お試しください。"
+	},
+	"base64": {
+		"prev": "前へ",
+		"next": "次へ",
+		"invalid": "有効なbase64ではないようです。",
+		"error": "テキストの処理中にエラーが発生しました。しばらくしてから再度お試しください。"
+	},
+	"calc": {
+		"title": "計算機",
+		"empty": "数式を入力してください。",
+		"evalError": "その数式を評価できませんでした。",
+		"errors": {
+			"invalidNumber": "無効な数値 '{raw}' です。",
+			"unexpectedChar": "位置 {pos} に予期しない文字 '{ch}' があります。",
+			"unknownFunction": "不明な関数 '{name}' です。",
+			"tooDeep": "式のネストが深すぎます。",
+			"emptyExpression": "式を空にすることはできません。",
+			"unexpectedToken": "式の中に予期しないトークンがあります。",
+			"notFinite": "結果が有限の数ではありません。",
+			"divisionByZero": "ゼロ除算です。",
+			"moduloByZero": "ゼロによる剰余です。",
+			"unexpectedEnd": "式が途中で終了しています。",
+			"minOneArg": "関数 '{name}' には少なくとも1つの引数が必要です。",
+			"expectedParen": "'{name}' の引数の後に ')' が必要です。",
+			"argCount": "関数 '{name}' は {expected} 個の引数を期待していますが、{got} 個渡されました。",
+			"nonFiniteFunc": "関数 '{name}' が有限でない結果を返しました。",
+			"missingParens": "関数 '{name}' は括弧付きで呼び出す必要があります（例: {name}(...)）。",
+			"unknownIdent": "不明な識別子 '{name}' です。",
+			"emptyParens": "空の括弧 '()' は無効です。",
+			"missingClosingParen": "閉じ括弧 ')' がありません。",
+			"invalidSyntax": "式の構文が無効です。"
+		}
+	},
+	"currency": {
+		"title": "通貨換算",
+		"invalidAmount": "0以上の有効な金額を指定してください。",
+		"unknownFrom": "不明な変換元通貨「{currency}」です。",
+		"unknownTo": "不明な変換先通貨「{currency}」です。",
+		"fetchError": "**{code}** の為替レートの取得に失敗しました。通貨コードを確認して再度お試しください。",
+		"unsupportedTarget": "対象通貨 **{code}** は未対応または利用できません。"
+	},
+	"dictionary": {
+		"unknownAuthor": "不明",
+		"prev": "前へ",
+		"next": "次へ",
+		"link": "リンク",
+		"noDefinition": "定義がありません。",
+		"exampleLabel": "例文:",
+		"noExample": "例文がありません。",
+		"footer": "-# 定義 {current} / {total}",
+		"emptyTerm": "調べる単語またはフレーズを入力してください。",
+		"noResults": "**{term}** のUrban Dictionary検索結果が見つかりませんでした。",
+		"fetchError": "定義の取得中にエラーが発生しました。しばらくしてから再度お試しください。"
+	},
+	"emoji": {
+		"invalid": "カスタム絵文字ではないようです。",
+		"animated": "名前: {name}、アニメーションあり",
+		"notAnimated": "名前: {name}、アニメーションなし",
+		"view": "表示({size})"
+	},
+	"hash": {
+		"emptyText": "ハッシュ化するテキストを入力してください。",
+		"title": "ハッシュ結果"
+	},
+	"lookup": {
+		"invalidDomain": "有効なドメインではないようです。",
+		"noRecords": "`{domain}` の {type} レコードが見つかりませんでした。",
+		"dnsTitle": "DNSルックアップ: {domain}",
+		"recordsHeader": "{type} レコード",
+		"dnsError": "DNSレコードの解決に失敗しました。",
+		"invalidIp": "有効なIPv4アドレスではないようです。",
+		"ipResolveError": "そのIPを解決できませんでした。",
+		"ipTitle": "IPルックアップ: {ip}",
+		"ipInfo": "IP情報",
+		"unknown": "不明",
+		"country": "国",
+		"region": "地域",
+		"city": "都市",
+		"timezone": "タイムゾーン",
+		"isp": "ISP",
+		"asn": "ASN",
+		"ipError": "そのIPアドレスの検索に失敗しました。"
+	},
+	"lyrics": {
+		"noText": "*歌詞テキストが返されませんでした。*",
+		"source": "-# 出典: {source}",
+		"prev": "前へ",
+		"next": "次へ",
+		"tryNextSource": "次の出典を試す",
+		"pickerIntroWithDuration": "「{song}」（目標 `{duration}`）の再生時間に一致する候補が確定できません。1つ選択してください:",
+		"pickerIntro": "「{song}」に複数の結果があります。1つ選択してください:",
+		"searchOtherSources": "他の出典を検索",
+		"noLyricsRemaining": "残りの出典（{sources}）から歌詞が見つかりませんでした。",
+		"noLyricsAny": "どの出典からも歌詞が見つかりませんでした。",
+		"unknownArtist": "不明",
+		"emptySong": "曲名を指定してください。",
+		"invalidDuration": "再生時間の形式が無効です — `mm:ss` を使用してください（例: `3:42`）。",
+		"fetchError": "歌詞の取得中にエラーが発生しました。しばらくしてから再度お試しください。"
+	},
+	"password": {
+		"title": "生成された認証情報",
+		"passwordLabel": "パスワード ({length})",
+		"uuidLabel": "UUID"
+	},
+	"paste": {
+		"unknownLanguage": "言語「{language}」が見つかりません",
+		"createError": "ペーストの作成に失敗しました。",
+		"emptyText": "ペーストするテキストを入力してください。",
+		"tooLong": "テキストが長すぎます（最大25,000文字）。",
+		"unknownSubcommand": "不明なサブコマンドです。"
+	},
+	"ping": {
+		"title": "Pong!",
+		"roundtrip": "往復遅延",
+		"websocket": "Websocket",
+		"uptime": "稼働時間",
+		"measuring": "計測中...",
+		"readySince": "起動時刻: <t:{timestamp}:F>"
+	},
+	"qr": {
+		"invalidImage": "有効な画像添付ファイルを指定してください。",
+		"downloadError": "画像のダウンロードに失敗しました。",
+		"notFound": "画像内にQRコードが見つかりませんでした。",
+		"scanTitle": "QRスキャン結果",
+		"invalidUrl": "無効なURLです — `http://` または `https://` で始める必要があります。",
+		"generateError": "QRコードの生成に失敗しました。"
+	},
+	"server": {
+		"none": "なし",
+		"unknown": "不明",
+		"online": "オンライン",
+		"iconAlt": "サーバーアイコン",
+		"bannerAlt": "サーバーバナー",
+		"viewFeatures": "機能を表示",
+		"featuresTitle": "{name} — 機能",
+		"backToInfo": "情報に戻る",
+		"invalidInvite": "有効な招待リンクまたはコードではないようです。",
+		"fetchError": "その招待を取得できませんでした。無効または期限切れの可能性があります。",
+		"notAServer": "その招待はサーバーを指していません。",
+		"fields": {
+			"id": "サーバーID",
+			"members": "メンバー",
+			"boosts": "ブースト",
+			"verification": "認証レベル",
+			"vanityUrl": "招待URL",
+			"features": "機能",
+			"inviteChannel": "招待チャンネル",
+			"inviteExpires": "招待の有効期限"
+		},
+		"verificationLevels": {
+			"0": "なし",
+			"1": "低",
+			"2": "中",
+			"3": "高",
+			"4": "最高"
+		},
+		"categories": {
+			"Verification": "認証",
+			"Discovery": "発見",
+			"Monetization": "収益化",
+			"Cosmetics": "装飾",
+			"Audio": "オーディオ",
+			"Moderation": "モデレーション",
+			"Other": "その他",
+			"Misc": "雑多"
+		},
+		"features": {
+			"ANIMATED_BANNER": "アニメーションバナー",
+			"ANIMATED_ICON": "アニメーションアイコン",
+			"APPLICATION_COMMAND_PERMISSIONS_V2": "レガシーコマンド権限",
+			"AUTO_MODERATION": "AutoMod",
+			"BANNER": "サーバーバナー",
+			"COMMUNITY": "コミュニティサーバー",
+			"CREATOR_MONETIZABLE_PROVISIONAL": "収益化有効",
+			"CREATOR_STORE_PAGE": "ロールサブスク宣伝ページ",
+			"DEVELOPER_SUPPORT_SERVER": "アプリディレクトリサポートサーバー",
+			"DISCOVERABLE": "サーバー発見",
+			"FEATURABLE": "ディレクトリ掲載可能",
+			"INVITES_DISABLED": "招待一時停止中",
+			"INVITE_SPLASH": "招待背景画像",
+			"MEMBER_VERIFICATION_GATE_ENABLED": "メンバーシップ審査",
+			"MORE_SOUNDBOARD": "追加サウンドボード枠",
+			"MORE_STICKERS": "追加スタンプ枠",
+			"NEWS": "アナウンスチャンネル",
+			"PARTNERED": "パートナーサーバー",
+			"PREVIEW_ENABLED": "サーバープレビュー",
+			"RAID_ALERTS_DISABLED": "レイド通知無効",
+			"ROLE_ICONS": "ロールアイコン",
+			"ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE": "ロールサブスク購入可能",
+			"ROLE_SUBSCRIPTIONS_ENABLED": "ロールサブスクリプション",
+			"SOUNDBOARD": "カスタムサウンドボード",
+			"TICKETED_EVENTS_ENABLED": "チケット制イベント",
+			"VANITY_URL": "カスタム招待URL",
+			"VERIFIED": "認証済み",
+			"VIP_REGIONS": "384kbps オーディオ",
+			"WELCOME_SCREEN_ENABLED": "ウェルカム画面",
+			"GUESTS_ENABLED": "ゲスト招待",
+			"GUILD_TAGS": "ギルドタグ",
+			"ENHANCED_ROLE_COLORS": "グラデーションロールカラー"
+		}
+	},
+	"shorten": {
+		"invalidUrl": "無効なURLです — `http://` または `https://` で始める必要があります。",
+		"couldNotShorten": "URLを短縮できませんでした。",
+		"title": "短縮URL",
+		"openLink": "リンクを開く",
+		"failed": "そのURLの短縮に失敗しました。"
+	},
+	"timestamp": {
+		"parseError": "その時刻を解析できませんでした。`now`、`+2h`、`30m`、`1735689600`、または `2026-12-25 18:00` をお試しください。",
+		"title": "Discordタイムスタンプ (`{unix}`)",
+		"formats": {
+			"R": "相対時間",
+			"t": "短い時刻",
+			"T": "長い時刻",
+			"d": "短い日付",
+			"D": "長い日付",
+			"f": "短い日時",
+			"F": "長い日時"
+		}
+	},
+	"user": {
+		"invalidId": "無効なDiscordユーザーIDです。",
+		"fetchError": "そのユーザーを取得できませんでした。",
+		"none": "なし",
+		"yes": "はい",
+		"no": "いいえ",
+		"avatarAlt": "ユーザーのアバター",
+		"bannerAlt": "ユーザーのバナー",
+		"fields": {
+			"username": "ユーザー名",
+			"id": "ID",
+			"tag": "タグ",
+			"bot": "Bot",
+			"system": "システム",
+			"created": "作成日時",
+			"serverTag": "サーバータグ",
+			"badges": "バッジ"
+		},
+		"badges": {
+			"staff": "Discordスタッフ",
+			"partner": "パートナーサーバーオーナー",
+			"hypesquad": "HypeSquad Events",
+			"bugHunter": "Bug Hunter",
+			"bravery": "House Bravery",
+			"brilliance": "House Brilliance",
+			"balance": "House Balance",
+			"earlySupporter": "初期サポーター",
+			"teamUser": "チームユーザー",
+			"bugHunterGold": "Bug Hunter (Gold)",
+			"verifiedBot": "認証済みBot",
+			"earlyVerifiedBotDev": "初期認証済みBotデベロッパー",
+			"modAlumni": "モデレータープログラム卒業生",
+			"httpBot": "HTTPインタラクションBot",
+			"activeDev": "アクティブデベロッパー"
+		}
+	},
+	"reverse": {
+		"emptyText": "反転する空でないテキストを入力してください。"
+	},
+	"choose": {
+		"needTwo": "`,` または `|` で区切って2つ以上の選択肢を指定してください。",
+		"result": "私の選択: **{choice}**"
+	},
+	"advice": {
+		"failed": "現在、アドバイスの取得に失敗しました。"
+	},
+	"tag": {
+		"invalidName": "タグ名は改行なしの1〜{max}文字である必要があります。",
+		"invalidContent": "タグの内容は1〜{max}文字である必要があります。",
+		"alreadyExists": "タグ `{name}` は既に存在します。`/tag edit` または `/tag set` を使用してください。",
+		"notFound": "タグ `{name}` が見つかりませんでした。",
+		"limitReached": "タグの上限である {max} 個に達しました。先に1つ削除してください。",
+		"created": "タグ `{name}` を保存しました ({count}/{max})。",
+		"updated": "タグ `{name}` を更新しました ({count}/{max})。",
+		"renamed": "タグ `{oldName}` の名前を `{newName}` に変更しました。",
+		"deleted": "タグ `{name}` を削除しました ({count}/{max})。",
+		"cleared": "{count} 個のタグを削除しました。",
+		"empty": "保存されたタグはまだありません。`/tag set` で作成してください。",
+		"listTitle": "あなたのタグ ({count}/{max})",
+		"usesCount": "{count} 回使用",
+		"usesLabel": "使用回数",
+		"lengthLabel": "文字数",
+		"createdLabel": "作成日時",
+		"updatedLabel": "更新日時"
+	},
+	"reminder": {
+		"dmRequired": "リマインダーを設定する前にダイレクトメッセージを確認する必要があります。先に `/config setup` を実行し、Botのプロフィールを開いてメッセージを送信してから **DMを確認** をクリックしてください。",
+		"invalidDuration": "無効な期間です。例: `5m`, `1h30m`, `2d`, `1w`。",
+		"tooShort": "リマインダーは現在から少なくとも **3分** 以上先にする必要があります。",
+		"tooLong": "リマインダーは **365日** より先に設定できません。",
+		"invalidText": "リマインダーメッセージは1〜{max}文字である必要があります。",
+		"limitReached": "有効なリマインダーの上限である {max} 個に達しました。先に1つ削除してください。",
+		"setTitle": "リマインダーを設定しました",
+		"setBody": "- ID: `{id}`\n- 通知時刻: {time}\n- メッセージ: {message}",
+		"empty": "有効なリマインダーはありません。",
+		"listTitle": "あなたのリマインダー ({count}/{max})",
+		"notFound": "リマインダー `{id}` が見つかりませんでした。",
+		"deleted": "リマインダー `{id}` をキャンセルしました ({count}/{max})。",
+		"cleared": "{count} 件のリマインダーをキャンセルしました。",
+		"dmTitle": "リマインダー",
+		"dmSetAt": "設定時刻: {time}"
+	},
+	"define": {
+		"emptyWord": "有効な英単語（最大80文字）を入力してください。",
+		"notFound": "`{word}` の英語の定義が見つかりませんでした。"
+	},
+	"timezone": {
+		"cleared": "保存されたタイムゾーンを消去しました。",
+		"invalid": "`{zone}` は有効なIANAタイムゾーンではありません（例: `Asia/Tokyo`, `UTC`, `America/New_York`）。",
+		"saved": "タイムゾーンを **{zone}** として保存しました。",
+		"timeLabel": "時刻",
+		"dateLabel": "日付",
+		"notSetSelf": "まだタイムゾーンが設定されていません。`/utility timezone set` を使用してください。",
+		"notSetOther": "**{user}** はまだタイムゾーンを設定していません。"
+	},
+	"banner": {
+		"title": "{user} のバナー",
+		"openLink": "バナーを開く",
+		"noBanner": "**{user}** はプロフィールバナーを設定していません。",
+		"noBannerWithAccent": "**{user}** はプロフィールバナーを設定していません（アクセントカラー: `{color}`）。",
+		"failed": "そのユーザーのバナーの取得に失敗しました。"
+	},
+	"button": {
+		"invalidLabel": "ボタンのラベルは1〜80文字である必要があります。",
+		"invalidUrl": "有効な `http://` または `https://` URL（最大512文字）を指定してください。"
+	},
+	"say": {
+		"emptyText": "送信する空でないテキストを入力してください。"
+	}
+}

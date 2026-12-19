@@ -1,0 +1,29 @@
+{
+	"price": {
+		"emptyCoin": "Veuillez indiquer le nom ou le symbole d'une cryptomonnaie.",
+		"unsupportedCurrency": "Devise cible « {currency} » non prise en charge ou inconnue.",
+		"notFound": "Aucune cryptomonnaie trouvée pour « {coin} ».",
+		"rateLimit": "Limite de requêtes CoinGecko atteinte. Veuillez réessayer dans un instant.",
+		"fetchFailed": "Impossible de récupérer les données en direct depuis CoinGecko.",
+		"noPriceData": "Aucune donnée de prix en direct disponible pour {name} ({symbol}).",
+		"usdPrice": "Prix USD",
+		"currencyPrice": "Prix {currency}",
+		"calculator": "Calculatrice",
+		"marketCap": "Capitalisation",
+		"volume24h": "Vol. 24h",
+		"poweredBy": "Propulsé par CoinGecko"
+	},
+	"wallet": {
+		"title": "Portefeuille {chain}",
+		"network": "Réseau",
+		"address": "Adresse",
+		"balance": "Solde",
+		"spotPrice": "Prix spot",
+		"note": "Note",
+		"unrecognizedAddress": "Format d'adresse de portefeuille non reconnu. Réseaux pris en charge : SUI, ETH, BTC, LTC, DOGE, BCH, ADA, TRX, XRP, TON, XLM, SOL.",
+		"fetchFailed": "Impossible de récupérer les données du portefeuille {chain}. Le RPC du réseau est peut-être temporairement indisponible.",
+		"trxUnactivated": "Compte non activé (aucun solde on-chain)",
+		"xrpUnactivated": "Compte non activé sur le XRP Ledger",
+		"xlmUnfunded": "Compte non approvisionné sur Stellar"
+	}
+}

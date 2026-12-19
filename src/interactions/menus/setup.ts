@@ -44,7 +44,15 @@ const setupLangHandler: InteractionHandler = async (interaction, client) => {
 
 	const rawChoice = interaction.data?.values?.[0];
 	const choice: SupportedLocale | "auto" =
-		rawChoice === "en" || rawChoice === "es" ? rawChoice : "auto";
+		rawChoice === "en" ||
+		rawChoice === "es" ||
+		rawChoice === "fr" ||
+		rawChoice === "pt" ||
+		rawChoice === "de" ||
+		rawChoice === "ja" ||
+		rawChoice === "hi"
+			? rawChoice
+			: "auto";
 
 	setUserLanguage(user.id, choice);
 	const activeLocale = resolveLocale(interaction);

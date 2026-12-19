@@ -1,0 +1,29 @@
+{
+	"price": {
+		"emptyCoin": "コイン名またはティッカーを指定してください。",
+		"unsupportedCurrency": "未対応または不明な対象通貨「{currency}」です。",
+		"notFound": "「{coin}」に一致する暗号資産が見つかりませんでした。",
+		"rateLimit": "CoinGeckoのレート制限に達しました。しばらくしてから再度お試しください。",
+		"fetchFailed": "CoinGeckoからリアルタイムの暗号資産データを取得できませんでした。",
+		"noPriceData": "{name} ({symbol}) のリアルタイム価格データがありません。",
+		"usdPrice": "USD価格",
+		"currencyPrice": "{currency}価格",
+		"calculator": "計算機",
+		"marketCap": "時価総額",
+		"volume24h": "24時間取引量",
+		"poweredBy": "Powered by CoinGecko"
+	},
+	"wallet": {
+		"title": "{chain} ウォレット",
+		"network": "ネットワーク",
+		"address": "アドレス",
+		"balance": "残高",
+		"spotPrice": "現物価格",
+		"note": "注記",
+		"unrecognizedAddress": "認識できないウォレットアドレス形式です。対応チェーン: SUI, ETH, BTC, LTC, DOGE, BCH, ADA, TRX, XRP, TON, XLM, SOL。",
+		"fetchFailed": "{chain} ウォレットデータの取得に失敗しました。ネットワークRPCが一時的に利用できない可能性があります。",
+		"trxUnactivated": "未有効化アカウント（オンチェーン残高なし）",
+		"xrpUnactivated": "XRP Ledger上で有効化されていないアカウント",
+		"xlmUnfunded": "Stellar上で資金が入金されていないアカウント"
+	}
+}

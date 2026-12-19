@@ -1,0 +1,336 @@
+{
+	"avatar": {
+		"resolveError": "उस उपयोगकर्ता को पहचाना नहीं जा सका।",
+		"title": "{username} का अवतार:",
+		"fetchError": "अवतार लाने में कुछ गड़बड़ हो गई। थोड़ी देर बाद फिर प्रयास करें।"
+	},
+	"base64": {
+		"prev": "पिछला",
+		"next": "अगला",
+		"invalid": "यह वैध base64 नहीं लगता।",
+		"error": "उस टेक्स्ट को प्रोसेस करने में कुछ गड़बड़ हो गई। थोड़ी देर बाद फिर प्रयास करें।"
+	},
+	"calc": {
+		"title": "कैलकुलेटर",
+		"empty": "कृपया कोई गणितीय व्यंजक दें।",
+		"evalError": "उस व्यंजक की गणना नहीं की जा सकी।",
+		"errors": {
+			"invalidNumber": "अमान्य संख्या '{raw}'।",
+			"unexpectedChar": "स्थान {pos} पर अप्रत्याशित अक्षर '{ch}'।",
+			"unknownFunction": "अज्ञात फ़ंक्शन '{name}'।",
+			"tooDeep": "व्यंजक बहुत अधिक गहराई तक नेस्टेड है।",
+			"emptyExpression": "व्यंजक खाली नहीं हो सकता।",
+			"unexpectedToken": "व्यंजक में अप्रत्याशित टोकन।",
+			"notFinite": "परिणाम एक सीमित संख्या नहीं है।",
+			"divisionByZero": "शून्य से भाग।",
+			"moduloByZero": "शून्य से मॉड्यूलो।",
+			"unexpectedEnd": "व्यंजक की अप्रत्याशित समाप्ति।",
+			"minOneArg": "फ़ंक्शन '{name}' को कम से कम 1 तर्क की आवश्यकता है।",
+			"expectedParen": "'{name}' के तर्कों के बाद ')' अपेक्षित था।",
+			"argCount": "फ़ंक्शन '{name}' को {expected} तर्क चाहिए, {got} मिले।",
+			"nonFiniteFunc": "फ़ंक्शन '{name}' ने असीमित परिणाम दिया।",
+			"missingParens": "फ़ंक्शन '{name}' को कोष्ठक के साथ कॉल करना होगा, जैसे {name}(...)।",
+			"unknownIdent": "अज्ञात पहचानकर्ता '{name}'।",
+			"emptyParens": "खाली कोष्ठक '()' मान्य नहीं हैं।",
+			"missingClosingParen": "समापन कोष्ठक ')' गायब है।",
+			"invalidSyntax": "व्यंजक में अमान्य सिंटैक्स।"
+		}
+	},
+	"currency": {
+		"title": "मुद्रा परिवर्तक",
+		"invalidAmount": "कृपया एक वैध गैर-ऋणात्मक राशि दें।",
+		"unknownFrom": "अज्ञात स्रोत मुद्रा \"{currency}\"।",
+		"unknownTo": "अज्ञात लक्ष्य मुद्रा \"{currency}\"।",
+		"fetchError": "**{code}** के लिए विनिमय दरें लाने में विफल। कृपया मुद्रा कोड जांचें और फिर प्रयास करें।",
+		"unsupportedTarget": "लक्ष्य मुद्रा **{code}** समर्थित नहीं है या अनुपलब्ध है।"
+	},
+	"dictionary": {
+		"unknownAuthor": "अज्ञात",
+		"prev": "पिछला",
+		"next": "अगला",
+		"link": "लिंक",
+		"noDefinition": "कोई परिभाषा नहीं।",
+		"exampleLabel": "उदाहरण:",
+		"noExample": "कोई उदाहरण नहीं।",
+		"footer": "-# परिभाषा {current} / {total}",
+		"emptyTerm": "कृपया परिभाषित करने के लिए कोई शब्द या वाक्यांश दें।",
+		"noResults": "**{term}** के लिए कोई Urban Dictionary परिणाम नहीं मिला।",
+		"fetchError": "परिभाषा लाने में कुछ गड़बड़ हो गई। थोड़ी देर बाद फिर प्रयास करें।"
+	},
+	"emoji": {
+		"invalid": "यह कस्टम इमोजी नहीं लगता।",
+		"animated": "नाम: {name}, एनिमेटेड है",
+		"notAnimated": "नाम: {name}, एनिमेटेड नहीं है",
+		"view": "देखें({size})"
+	},
+	"hash": {
+		"emptyText": "कृपया हैश करने के लिए टेक्स्ट दें।",
+		"title": "हैश परिणाम"
+	},
+	"lookup": {
+		"invalidDomain": "यह एक वैध डोमेन नहीं लगता।",
+		"noRecords": "`{domain}` के लिए कोई {type} रिकॉर्ड नहीं मिला।",
+		"dnsTitle": "DNS लुकअप: {domain}",
+		"recordsHeader": "{type} रिकॉर्ड्स",
+		"dnsError": "DNS रिकॉर्ड हल करने में विफल।",
+		"invalidIp": "यह एक वैध IPv4 पता नहीं लगता।",
+		"ipResolveError": "उस IP को हल नहीं किया जा सका।",
+		"ipTitle": "IP लुकअप: {ip}",
+		"ipInfo": "IP जानकारी",
+		"unknown": "अज्ञात",
+		"country": "देश",
+		"region": "क्षेत्र",
+		"city": "शहर",
+		"timezone": "समय क्षेत्र",
+		"isp": "ISP",
+		"asn": "ASN",
+		"ipError": "उस IP पते की जानकारी लाने में विफल।"
+	},
+	"lyrics": {
+		"noText": "*कोई लिरिक्स टेक्स्ट नहीं मिला।*",
+		"source": "-# स्रोत: {source}",
+		"prev": "पिछला",
+		"next": "अगला",
+		"tryNextSource": "अगला स्रोत आज़माएं",
+		"pickerIntroWithDuration": "\"{song}\" के लिए सटीक अवधि मिलान नहीं मिला (लक्ष्य `{duration}`)। एक चुनें:",
+		"pickerIntro": "\"{song}\" के लिए कई परिणाम मिले। एक चुनें:",
+		"searchOtherSources": "अन्य स्रोत खोजें",
+		"noLyricsRemaining": "शेष स्रोतों ({sources}) से कोई लिरिक्स नहीं मिला।",
+		"noLyricsAny": "किसी भी स्रोत से कोई लिरिक्स नहीं मिला।",
+		"unknownArtist": "अज्ञात",
+		"emptySong": "कृपया किसी गाने का नाम दें।",
+		"invalidDuration": "अमान्य अवधि प्रारूप — `mm:ss` का उपयोग करें, जैसे `3:42`।",
+		"fetchError": "लिरिक्स लाने में कुछ गड़बड़ हो गई। थोड़ी देर बाद फिर प्रयास करें।"
+	},
+	"password": {
+		"title": "उत्पन्न क्रेडेंशियल",
+		"passwordLabel": "पासवर्ड ({length})",
+		"uuidLabel": "UUID"
+	},
+	"paste": {
+		"unknownLanguage": "भाषा \"{language}\" नहीं मिली",
+		"createError": "पेस्ट बनाने में विफल।",
+		"emptyText": "कृपया पेस्ट करने के लिए टेक्स्ट दें।",
+		"tooLong": "टेक्स्ट बहुत लंबा है (अधिकतम 25,000 अक्षर)।",
+		"unknownSubcommand": "अज्ञात सबकमांड।"
+	},
+	"ping": {
+		"title": "पोंग!",
+		"roundtrip": "राउंडट्रिप",
+		"websocket": "वेबसॉकेट",
+		"uptime": "अपटाइम",
+		"measuring": "मापा जा रहा है...",
+		"readySince": "<t:{timestamp}:F> से तैयार"
+	},
+	"qr": {
+		"invalidImage": "आपको एक वैध छवि अटैचमेंट देना होगा।",
+		"downloadError": "छवि डाउनलोड करने में विफल।",
+		"notFound": "छवि में कोई QR कोड नहीं मिला।",
+		"scanTitle": "QR स्कैन परिणाम",
+		"invalidUrl": "अमान्य URL — `http://` या `https://` से शुरू होना चाहिए।",
+		"generateError": "QR कोड बनाने में विफल।"
+	},
+	"server": {
+		"none": "कोई नहीं",
+		"unknown": "अज्ञात",
+		"online": "ऑनलाइन",
+		"iconAlt": "सर्वर आइकन",
+		"bannerAlt": "सर्वर बैनर",
+		"viewFeatures": "सुविधाएं देखें",
+		"featuresTitle": "{name} — सुविधाएं",
+		"backToInfo": "जानकारी पर वापस जाएं",
+		"invalidInvite": "यह वैध आमंत्रण लिंक या कोड नहीं लगता।",
+		"fetchError": "वह आमंत्रण नहीं लाया जा सका। यह अमान्य या समाप्त हो सकता है।",
+		"notAServer": "वह आमंत्रण किसी सर्वर की ओर नहीं जाता।",
+		"fields": {
+			"id": "सर्वर ID",
+			"members": "सदस्य",
+			"boosts": "बूस्ट्स",
+			"verification": "सत्यापन",
+			"vanityUrl": "वैनिटी URL",
+			"features": "सुविधाएं",
+			"inviteChannel": "आमंत्रण चैनल",
+			"inviteExpires": "आमंत्रण समाप्ति"
+		},
+		"verificationLevels": {
+			"0": "कोई नहीं",
+			"1": "कम",
+			"2": "मध्यम",
+			"3": "उच्च",
+			"4": "बहुत उच्च"
+		},
+		"categories": {
+			"Verification": "सत्यापन",
+			"Discovery": "खोज",
+			"Monetization": "मुद्रीकरण",
+			"Cosmetics": "सजावट",
+			"Audio": "ऑडियो",
+			"Moderation": "मॉडरेशन",
+			"Other": "अन्य",
+			"Misc": "विविध"
+		},
+		"features": {
+			"ANIMATED_BANNER": "एनिमेटेड बैनर",
+			"ANIMATED_ICON": "एनिमेटेड आइकन",
+			"APPLICATION_COMMAND_PERMISSIONS_V2": "पुराने कमांड अनुमतियाँ",
+			"AUTO_MODERATION": "ऑटो मॉडरेशन",
+			"BANNER": "सर्वर बैनर",
+			"COMMUNITY": "कम्युनिटी सर्वर",
+			"CREATOR_MONETIZABLE_PROVISIONAL": "मुद्रीकरण सक्षम",
+			"CREATOR_STORE_PAGE": "रोल सदस्यता प्रचार पृष्ठ",
+			"DEVELOPER_SUPPORT_SERVER": "ऐप डायरेक्टरी सपोर्ट सर्वर",
+			"DISCOVERABLE": "सर्वर डिस्कवरी",
+			"FEATURABLE": "डायरेक्टरी में दिखाने योग्य",
+			"INVITES_DISABLED": "आमंत्रण रुके हुए",
+			"INVITE_SPLASH": "आमंत्रण स्प्लैश",
+			"MEMBER_VERIFICATION_GATE_ENABLED": "सदस्यता जांच",
+			"MORE_SOUNDBOARD": "अतिरिक्त साउंडबोर्ड स्लॉट",
+			"MORE_STICKERS": "अतिरिक्त स्टिकर स्लॉट",
+			"NEWS": "घोषणा चैनल",
+			"PARTNERED": "पार्टनर्ड",
+			"PREVIEW_ENABLED": "सर्वर पूर्वावलोकन",
+			"RAID_ALERTS_DISABLED": "रेड अलर्ट अक्षम",
+			"ROLE_ICONS": "रोल आइकन",
+			"ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE": "रोल सदस्यता उपलब्ध",
+			"ROLE_SUBSCRIPTIONS_ENABLED": "रोल सदस्यता",
+			"SOUNDBOARD": "कस्टम साउंडबोर्ड",
+			"TICKETED_EVENTS_ENABLED": "टिकट वाले इवेंट्स",
+			"VANITY_URL": "वैनिटी URL",
+			"VERIFIED": "सत्यापित",
+			"VIP_REGIONS": "384kbps ऑडियो",
+			"WELCOME_SCREEN_ENABLED": "स्वागत स्क्रीन",
+			"GUESTS_ENABLED": "अतिथि आमंत्रण",
+			"GUILD_TAGS": "गिल्ड टैग्स",
+			"ENHANCED_ROLE_COLORS": "ग्रेडिएंट रोल रंग"
+		}
+	},
+	"shorten": {
+		"invalidUrl": "अमान्य URL — `http://` या `https://` से शुरू होना चाहिए।",
+		"couldNotShorten": "URL छोटा नहीं किया जा सका।",
+		"title": "छोटा किया गया URL",
+		"openLink": "लिंक खोलें",
+		"failed": "उस URL को छोटा करने में विफल।"
+	},
+	"timestamp": {
+		"parseError": "उस समय को समझा नहीं जा सका। `now`, `+2h`, `30m`, `1735689600`, या `2026-12-25 18:00` आज़माएं।",
+		"title": "Discord टाइमस्टैम्प (`{unix}`)",
+		"formats": {
+			"R": "सापेक्ष",
+			"t": "छोटा समय",
+			"T": "लंबा समय",
+			"d": "छोटी तारीख",
+			"D": "लंबी तारीख",
+			"f": "छोटी तारीख/समय",
+			"F": "लंबी तारीख/समय"
+		}
+	},
+	"user": {
+		"invalidId": "अमान्य Discord उपयोगकर्ता ID।",
+		"fetchError": "उस उपयोगकर्ता को नहीं लाया जा सका।",
+		"none": "कोई नहीं",
+		"yes": "हाँ",
+		"no": "नहीं",
+		"avatarAlt": "उपयोगकर्ता का अवतार",
+		"bannerAlt": "उपयोगकर्ता का बैनर",
+		"fields": {
+			"username": "उपयोगकर्ता नाम",
+			"id": "ID",
+			"tag": "टैग",
+			"bot": "बॉट",
+			"system": "सिस्टम",
+			"created": "बनाया गया",
+			"serverTag": "सर्वर टैग",
+			"badges": "बैज"
+		},
+		"badges": {
+			"staff": "Discord स्टाफ़",
+			"partner": "पार्टनर्ड सर्वर मालिक",
+			"hypesquad": "HypeSquad इवेंट्स",
+			"bugHunter": "बग हंटर",
+			"bravery": "हाउस ब्रेवरी",
+			"brilliance": "हाउस ब्रिलियंस",
+			"balance": "हाउस बैलेंस",
+			"earlySupporter": "प्रारंभिक समर्थक",
+			"teamUser": "टीम उपयोगकर्ता",
+			"bugHunterGold": "बग हंटर (गोल्ड)",
+			"verifiedBot": "सत्यापित बॉट",
+			"earlyVerifiedBotDev": "प्रारंभिक सत्यापित बॉट डेवलपर",
+			"modAlumni": "मॉडरेटर प्रोग्राम एलुमनाई",
+			"httpBot": "HTTP इंटरैक्शन बॉट",
+			"activeDev": "सक्रिय डेवलपर"
+		}
+	},
+	"reverse": {
+		"emptyText": "उलटने के लिए कृपया गैर-खाली टेक्स्ट दें।"
+	},
+	"choose": {
+		"needTwo": "कृपया `,` या `|` से अलग किए गए कम से कम दो विकल्प दें।",
+		"result": "मेरी पसंद: **{choice}**"
+	},
+	"advice": {
+		"failed": "अभी सलाह लाने में विफल।"
+	},
+	"tag": {
+		"invalidName": "टैग नाम बिना लाइन ब्रेक के 1-{max} अक्षरों का होना चाहिए।",
+		"invalidContent": "टैग सामग्री 1-{max} अक्षरों की होनी चाहिए।",
+		"alreadyExists": "टैग `{name}` पहले से मौजूद है। `/tag edit` या `/tag set` का उपयोग करें।",
+		"notFound": "टैग `{name}` नहीं मिला।",
+		"limitReached": "आप {max} टैग्स की सीमा तक पहुँच गए हैं। पहले एक हटाएं।",
+		"created": "टैग `{name}` सहेजा गया ({count}/{max})।",
+		"updated": "टैग `{name}` अपडेट किया गया ({count}/{max})।",
+		"renamed": "टैग `{oldName}` का नाम बदलकर `{newName}` कर दिया गया।",
+		"deleted": "टैग `{name}` हटाया गया ({count}/{max})।",
+		"cleared": "{count} टैग हटाए गए।",
+		"empty": "आपके पास अभी कोई सहेजा गया टैग नहीं है। एक बनाने के लिए `/tag set` का उपयोग करें।",
+		"listTitle": "आपके टैग्स ({count}/{max})",
+		"usesCount": "{count} उपयोग",
+		"usesLabel": "उपयोग",
+		"lengthLabel": "लंबाई",
+		"createdLabel": "बनाया गया",
+		"updatedLabel": "अपडेट किया गया"
+	},
+	"reminder": {
+		"dmRequired": "रिमाइंडर सेट करने से पहले डायरेक्ट मैसेज सत्यापित होने चाहिए। पहले `/config setup` चलाएं, बॉट प्रोफ़ाइल खोलें, उसे संदेश भेजें और **DM सत्यापित करें** पर क्लिक करें।",
+		"invalidDuration": "अमान्य अवधि। उदाहरण: `5m`, `1h30m`, `2d`, `1w`।",
+		"tooShort": "रिमाइंडर अभी से कम से कम **3 मिनट** बाद के होने चाहिए।",
+		"tooLong": "रिमाइंडर भविष्य में **365 दिनों** से अधिक के नहीं हो सकते।",
+		"invalidText": "रिमाइंडर संदेश 1-{max} अक्षरों का होना चाहिए।",
+		"limitReached": "आप {max} सक्रिय रिमाइंडर की सीमा तक पहुँच गए हैं। पहले एक हटाएं।",
+		"setTitle": "रिमाइंडर शेड्यूल किया गया",
+		"setBody": "- ID: `{id}`\n- समय: {time}\n- संदेश: {message}",
+		"empty": "आपके पास कोई सक्रिय रिमाइंडर नहीं है।",
+		"listTitle": "आपके रिमाइंडर ({count}/{max})",
+		"notFound": "रिमाइंडर `{id}` नहीं मिला।",
+		"deleted": "रिमाइंडर `{id}` रद्द किया गया ({count}/{max})।",
+		"cleared": "{count} रिमाइंडर रद्द किए गए।",
+		"dmTitle": "रिमाइंडर",
+		"dmSetAt": "{time} को सेट किया गया"
+	},
+	"define": {
+		"emptyWord": "कृपया एक वैध अंग्रेज़ी शब्द दें (अधिकतम 80 अक्षर)।",
+		"notFound": "`{word}` के लिए कोई अंग्रेज़ी परिभाषा नहीं मिली।"
+	},
+	"timezone": {
+		"cleared": "आपका सहेजा गया समय क्षेत्र साफ़ कर दिया गया।",
+		"invalid": "`{zone}` एक वैध IANA समय क्षेत्र नहीं है (जैसे `Asia/Kolkata`, `UTC`, `America/New_York`)।",
+		"saved": "आपका समय क्षेत्र **{zone}** के रूप में सहेजा गया।",
+		"timeLabel": "समय",
+		"dateLabel": "तारीख",
+		"notSetSelf": "आपने अभी तक कोई समय क्षेत्र सेट नहीं किया है। `/utility timezone set` का उपयोग करें।",
+		"notSetOther": "**{user}** ने अभी तक कोई समय क्षेत्र सेट नहीं किया है।"
+	},
+	"banner": {
+		"title": "{user} का बैनर",
+		"openLink": "बैनर खोलें",
+		"noBanner": "**{user}** के पास प्रोफ़ाइल बैनर नहीं है।",
+		"noBannerWithAccent": "**{user}** के पास प्रोफ़ाइल बैनर नहीं है (एक्सेंट रंग: `{color}`)।",
+		"failed": "उस उपयोगकर्ता का बैनर लाने में विफल।"
+	},
+	"button": {
+		"invalidLabel": "बटन लेबल 1-80 अक्षरों का होना चाहिए।",
+		"invalidUrl": "कृपया एक वैध `http://` या `https://` URL दें (अधिकतम 512 अक्षर)।"
+	},
+	"say": {
+		"emptyText": "भेजने के लिए कृपया गैर-खाली टेक्स्ट दें।"
+	}
+}

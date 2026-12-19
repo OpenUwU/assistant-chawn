@@ -1,0 +1,98 @@
+{
+	"eightBall": {
+		"question": "Pergunta",
+		"answer": "Resposta",
+		"empty": "Por favor, faça uma pergunta."
+	},
+	"roll": {
+		"title": "Rolagem de Dados",
+		"coin": "**Cara ou Coroa:** {side}",
+		"heads": "Cara",
+		"tails": "Coroa",
+		"single": "**Rolou `{dice}`:** **{total}**",
+		"multi": "**Rolou `{dice}`:** {rolls}\n**Total:** **{total}**",
+		"invalidFormat": "Formato de dados inválido. Use `1d6`, `2d20` ou `coin`.",
+		"outOfRange": "A quantidade de dados deve ser de 1 a 25 e os lados de 2 a 1000."
+	},
+	"avatarfx": {
+		"unknown": "Efeito de avatar desconhecido.",
+		"failed": "Falha ao aplicar o efeito no avatar."
+	},
+	"car": {
+		"failed": "Não foi possível buscar a imagem de um carro agora."
+	},
+	"fact": {
+		"failed": "Não foi possível buscar uma curiosidade agora."
+	},
+	"joke": {
+		"failed": "Não foi possível buscar uma piada agora."
+	},
+	"meme": {
+		"upvotes": "{count} votos positivos",
+		"fallbackTitle": "Meme Aleatório",
+		"openPost": "Abrir Postagem",
+		"failed": "Não foi possível buscar um meme agora."
+	},
+	"memeimg": {
+		"emptyText": "Por favor, informe um texto para o meme.",
+		"requiresTwo": "O modelo `{template}` exige tanto `text` quanto `text2`.",
+		"unknownTemplate": "Modelo de meme desconhecido.",
+		"failed": "Falha ao gerar a imagem do meme."
+	},
+	"mock": {
+		"emptyText": "Por favor, informe um texto para zoar.",
+		"failed": "Falha ao transformar esse texto."
+	},
+	"showerthought": {
+		"by": "por {author}",
+		"failed": "Não foi possível buscar um pensamento de chuveiro agora."
+	},
+	"wyr": {
+		"title": "O Que Você Prefere",
+		"failed": "Não foi possível buscar uma pergunta agora."
+	},
+	"roleplay": {
+		"unknownAction": "Ação de roleplay desconhecida. Escolha uma no preenchimento automático.",
+		"reroll": "Trocar GIF"
+	},
+	"rps": {
+		"moves": {
+			"rock": "Pedra",
+			"paper": "Papel",
+			"scissors": "Tesoura"
+		},
+		"win": "Você escolheu **{player}**, eu escolhi **{bot}** — você venceu!",
+		"lose": "Você escolheu **{player}**, eu escolhi **{bot}** — eu venci!",
+		"tie": "Nós dois escolhemos **{player}** — deu empate!"
+	},
+	"coinflip": {
+		"multi": "Jogou **{count}** moedas ({heads} Cara, {tails} Coroa): {results}"
+	},
+	"quote": {
+		"failed": "Falha ao buscar uma citação agora."
+	},
+	"trivia": {
+		"title": "Pergunta de Trivia",
+		"answer": "Resposta",
+		"failed": "Falha ao buscar uma pergunta de trivia agora."
+	},
+	"animequote": {
+		"unavailable": "O conjunto de citações de anime não está disponível.",
+		"notFound": "Não foi possível encontrar nenhum anime correspondente a \"{anime}\".",
+		"characterNotFound": "Nenhuma citação encontrada para \"{character}\" em {anime}.",
+		"characterNotFoundGlobal": "Nenhuma citação encontrada para o personagem \"{character}\"."
+	},
+	"rate": {
+		"emptyThing": "Por favor, informe algo ou alguém para avaliar.",
+		"title": "Avaliação de {category}",
+		"result": "**{thing}** -> **{score}**",
+		"cat_overall": "Geral",
+		"cat_iq": "QI",
+		"cat_luck": "Sorte",
+		"cat_rizz": "Charme",
+		"cat_vibe": "Vibe"
+	},
+	"asciify": {
+		"invalidText": "Por favor, informe de 1 a 16 caracteres de texto."
+	}
+}

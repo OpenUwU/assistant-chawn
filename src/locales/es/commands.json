@@ -718,6 +718,11 @@
 	"choices": {
 		"en": "Inglés (English)",
 		"es": "Español",
+		"fr": "Francés (Français)",
+		"pt": "Portugués (Português)",
+		"de": "Alemán (Deutsch)",
+		"ja": "Japonés (日本語)",
+		"hi": "Hindi (हिन्दी)",
 		"auto": "Automático (idioma de Discord / predeterminado)",
 		"all": "Todos (MD5, SHA-1, SHA-256, SHA-512)",
 		"wanted": "Cartel de Se Busca",

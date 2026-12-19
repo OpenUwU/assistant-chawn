@@ -1,0 +1,98 @@
+{
+	"eightBall": {
+		"question": "Frage",
+		"answer": "Antwort",
+		"empty": "Bitte stelle eine Frage."
+	},
+	"roll": {
+		"title": "Würfelwurf",
+		"coin": "**Münzwurf:** {side}",
+		"heads": "Kopf",
+		"tails": "Zahl",
+		"single": "**Gewürfelt `{dice}`:** **{total}**",
+		"multi": "**Gewürfelt `{dice}`:** {rolls}\n**Gesamt:** **{total}**",
+		"invalidFormat": "Ungültiges Würfelformat. Verwende `1d6`, `2d20` oder `coin`.",
+		"outOfRange": "Anzahl der Würfel muss 1-25 und Seitenzahl 2-1000 sein."
+	},
+	"avatarfx": {
+		"unknown": "Unbekannter Avatar-Effekt.",
+		"failed": "Avatar-Effekt konnte nicht angewendet werden."
+	},
+	"car": {
+		"failed": "Konnte gerade kein Autobild abrufen."
+	},
+	"fact": {
+		"failed": "Konnte gerade keinen Fakt abrufen."
+	},
+	"joke": {
+		"failed": "Konnte gerade keinen Witz abrufen."
+	},
+	"meme": {
+		"upvotes": "{count} Upvotes",
+		"fallbackTitle": "Zufälliges Meme",
+		"openPost": "Beitrag öffnen",
+		"failed": "Konnte gerade kein Meme abrufen."
+	},
+	"memeimg": {
+		"emptyText": "Bitte gib Text für das Meme ein.",
+		"requiresTwo": "Vorlage `{template}` erfordert sowohl `text` als auch `text2`.",
+		"unknownTemplate": "Unbekannte Meme-Vorlage.",
+		"failed": "Meme-Bild konnte nicht erstellt werden."
+	},
+	"mock": {
+		"emptyText": "Bitte gib Text zum Nachäffen ein.",
+		"failed": "Konnte diesen Text nicht verarbeiten."
+	},
+	"showerthought": {
+		"by": "von {author}",
+		"failed": "Konnte gerade keinen Duschgedanken abrufen."
+	},
+	"wyr": {
+		"title": "Was würdest du eher",
+		"failed": "Konnte gerade keine Frage abrufen."
+	},
+	"roleplay": {
+		"unknownAction": "Unbekannte Rollenspiel-Aktion. Wähle eine aus der Autovervollständigung.",
+		"reroll": "GIF neu würfeln"
+	},
+	"rps": {
+		"moves": {
+			"rock": "Stein",
+			"paper": "Papier",
+			"scissors": "Schere"
+		},
+		"win": "Du hast **{player}** gewählt, ich habe **{bot}** gewählt — du gewinnst!",
+		"lose": "Du hast **{player}** gewählt, ich habe **{bot}** gewählt — ich gewinne!",
+		"tie": "Wir haben beide **{player}** gewählt — unentschieden!"
+	},
+	"coinflip": {
+		"multi": "**{count}** Münzen geworfen ({heads} Kopf, {tails} Zahl): {results}"
+	},
+	"quote": {
+		"failed": "Konnte gerade kein Zitat abrufen."
+	},
+	"trivia": {
+		"title": "Quizfrage",
+		"answer": "Antwort",
+		"failed": "Konnte gerade keine Quizfrage abrufen."
+	},
+	"animequote": {
+		"unavailable": "Der Anime-Zitate-Datensatz ist nicht verfügbar.",
+		"notFound": "Kein Anime passend zu \"{anime}\" gefunden.",
+		"characterNotFound": "Keine Zitate für \"{character}\" in {anime} gefunden.",
+		"characterNotFoundGlobal": "Keine Zitate für Charakter \"{character}\" gefunden."
+	},
+	"rate": {
+		"emptyThing": "Bitte gib etwas oder jemanden zum Bewerten an.",
+		"title": "{category}-Bewertung",
+		"result": "**{thing}** -> **{score}**",
+		"cat_overall": "Gesamt",
+		"cat_iq": "IQ",
+		"cat_luck": "Glück",
+		"cat_rizz": "Rizz",
+		"cat_vibe": "Vibe"
+	},
+	"asciify": {
+		"invalidText": "Bitte gib 1-16 Zeichen Text ein."
+	}
+}

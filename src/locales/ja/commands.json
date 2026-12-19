@@ -1,0 +1,761 @@
+{
+	"commands": {
+		"config": {
+			"name": "設定",
+			"description": "設定コマンド"
+		},
+		"config.language": {
+			"name": "言語",
+			"description": "Botの優先言語を設定します。"
+		},
+		"config.setup": {
+			"name": "セットアップ",
+			"description": "言語の設定とダイレクトメッセージの確認を行います。"
+		},
+		"crypto": {
+			"name": "暗号資産",
+			"description": "暗号資産コマンド"
+		},
+		"fun": {
+			"name": "お楽しみ",
+			"description": "お楽しみコマンド"
+		},
+		"roleplay": {
+			"name": "ロールプレイ",
+			"description": "ロールプレイGIFを送信します。"
+		},
+		"info": {
+			"name": "情報",
+			"description": "情報コマンド"
+		},
+		"utility": {
+			"name": "ユーティリティ",
+			"description": "便利ツールコマンド"
+		},
+		"crypto.price": {
+			"name": "価格",
+			"description": "リアルタイムの暗号資産価格を確認し、通貨換算や金額計算を行います。"
+		},
+		"crypto.wallet": {
+			"name": "ウォレット",
+			"description": "暗号資産ウォレットの残高を確認します。"
+		},
+		"fun.8ball": {
+			"name": "8ボール",
+			"description": "マジック8ボールに質問します。"
+		},
+		"fun.animequote": {
+			"name": "アニメ名言",
+			"description": "ランダムなアニメの名言を取得します（絞り込み可能）。"
+		},
+		"fun.avatarfx": {
+			"name": "アバター加工",
+			"description": "ユーザーのアバターに楽しいエフェクトを適用します。"
+		},
+		"fun.car": {
+			"name": "車",
+			"description": "ランダムな車の画像を取得します。"
+		},
+		"fun.fact": {
+			"name": "豆知識",
+			"description": "ランダムな豆知識を取得します。"
+		},
+		"fun.joke": {
+			"name": "ジョーク",
+			"description": "ランダムなジョークを取得します。"
+		},
+		"fun.meme": {
+			"name": "ミーム",
+			"description": "Redditからランダムなミームを取得します。"
+		},
+		"fun.memeimg": {
+			"name": "ミーム画像",
+			"description": "テキスト付きのミーム画像を生成します。"
+		},
+		"fun.mock": {
+			"name": "あおり文字",
+			"description": "テキストをスポンジボブ風のあおり文字に変換します。"
+		},
+		"fun.roll": {
+			"name": "サイコロ",
+			"description": "サイコロ（例: 2d20）を振るかコイントスをします。"
+		},
+		"fun.showerthought": {
+			"name": "思いつき",
+			"description": "ランダムなふとした思いつきを取得します。"
+		},
+		"fun.wyr": {
+			"name": "究極の選択",
+			"description": "ランダムな「どちらを選ぶ？」の質問を取得します。"
+		},
+		"fun.rps": {
+			"name": "じゃんけん",
+			"description": "Botとじゃんけんで対戦します。"
+		},
+		"fun.coinflip": {
+			"name": "コイントス",
+			"description": "1枚以上のコインを投げます。"
+		},
+		"fun.quote": {
+			"name": "名言",
+			"description": "ランダムな名言を取得します。"
+		},
+		"fun.trivia": {
+			"name": "トリビア",
+			"description": "ランダムなトリビアクイズを取得します。"
+		},
+		"roleplay.hug": {
+			"name": "ハグ",
+			"description": "ハグのGIFを送信します。"
+		},
+		"roleplay.kiss": {
+			"name": "キス",
+			"description": "キスのGIFを送信します。"
+		},
+		"roleplay.pat": {
+			"name": "なでなで",
+			"description": "頭をなでるGIFを送信します。"
+		},
+		"roleplay.cuddle": {
+			"name": "すりすり",
+			"description": "寄り添うGIFを送信します。"
+		},
+		"roleplay.slap": {
+			"name": "ビンタ",
+			"description": "ビンタのGIFを送信します。"
+		},
+		"roleplay.punch": {
+			"name": "パンチ",
+			"description": "パンチのGIFを送信します。"
+		},
+		"roleplay.poke": {
+			"name": "つつく",
+			"description": "つつくGIFを送信します。"
+		},
+		"roleplay.bite": {
+			"name": "かむ",
+			"description": "かむGIFを送信します。"
+		},
+		"roleplay.lick": {
+			"name": "なめる",
+			"description": "なめるGIFを送信します。"
+		},
+		"roleplay.tickle": {
+			"name": "くすぐる",
+			"description": "くすぐるGIFを送信します。"
+		},
+		"roleplay.handhold": {
+			"name": "手つなぎ",
+			"description": "手をつなぐGIFを送信します。"
+		},
+		"roleplay.nuzzle": {
+			"name": "頬ずり",
+			"description": "頬ずりするGIFを送信します。"
+		},
+		"roleplay.blush": {
+			"name": "照れる",
+			"description": "照れるGIFを送信します。"
+		},
+		"roleplay.cry": {
+			"name": "泣く",
+			"description": "泣くGIFを送信します。"
+		},
+		"roleplay.dance": {
+			"name": "ダンス",
+			"description": "踊るGIFを送信します。"
+		},
+		"roleplay.wave": {
+			"name": "手を振る",
+			"description": "手を振るGIFを送信します。"
+		},
+		"roleplay.wink": {
+			"name": "ウインク",
+			"description": "ウインクのGIFを送信します。"
+		},
+		"roleplay.smile": {
+			"name": "笑顔",
+			"description": "笑顔のGIFを送信します。"
+		},
+		"roleplay.smug": {
+			"name": "ドヤ顔",
+			"description": "ドヤ顔のGIFを送信します。"
+		},
+		"roleplay.laugh": {
+			"name": "笑う",
+			"description": "笑うGIFを送信します。"
+		},
+		"roleplay.shrug": {
+			"name": "肩をすくめる",
+			"description": "肩をすくめるGIFを送信します。"
+		},
+		"roleplay.sleep": {
+			"name": "寝る",
+			"description": "寝るGIFを送信します。"
+		},
+		"roleplay.happy": {
+			"name": "嬉しい",
+			"description": "嬉しいGIFを送信します。"
+		},
+		"roleplay.pout": {
+			"name": "ふくれっ面",
+			"description": "ふくれっ面のGIFを送信します。"
+		},
+		"roleplay.extra": {
+			"name": "その他",
+			"description": "その他のロールプレイアクション。"
+		},
+		"info.bot": {
+			"name": "bot",
+			"description": "Botに関する情報を表示します。"
+		},
+		"info.color": {
+			"name": "カラー",
+			"description": "16進カラーを調べるか、ランダムな色を生成します。"
+		},
+		"info.commands": {
+			"name": "コマンド",
+			"description": "利用可能なすべてのBotコマンドを閲覧します。"
+		},
+		"info.country": {
+			"name": "国",
+			"description": "国の情報を検索します。"
+		},
+		"info.element": {
+			"name": "元素",
+			"description": "周期表の元素を検索します。"
+		},
+		"info.github": {
+			"name": "github",
+			"description": "Botのソースコードリポジトリのリンクを取得します。"
+		},
+		"info.githubuser": {
+			"name": "githubユーザー",
+			"description": "GitHubのユーザープロフィールを検索します。"
+		},
+		"info.help": {
+			"name": "ヘルプ",
+			"description": "Botの機能と使い方を表示します。"
+		},
+		"info.imdb": {
+			"name": "imdb",
+			"description": "IMDbで映画や番組を検索します。"
+		},
+		"info.install": {
+			"name": "インストール",
+			"description": "Botをインストールするリンクを取得します。"
+		},
+		"info.npm": {
+			"name": "npm",
+			"description": "npmパッケージを検索します。"
+		},
+		"info.steam": {
+			"name": "steam",
+			"description": "Steamでゲームを検索します。"
+		},
+		"info.support": {
+			"name": "サポート",
+			"description": "サポートサーバーへのリンクを取得します。"
+		},
+		"info.weather": {
+			"name": "天気",
+			"description": "都市の現在の天気を取得します。"
+		},
+		"info.wikipedia": {
+			"name": "wikipedia",
+			"description": "Wikipediaの要約を取得します。"
+		},
+		"info.ping": {
+			"name": "ping",
+			"description": "Botの応答速度を確認します。"
+		},
+		"utility.avatar": {
+			"name": "アバター",
+			"description": "ユーザーのアバターを取得します。"
+		},
+		"utility.base64": {
+			"name": "base64",
+			"description": "base64を使ってテキストをエンコードまたはデコードします。"
+		},
+		"utility.base64.encode": {
+			"name": "エンコード",
+			"description": "テキストをbase64にエンコードします。"
+		},
+		"utility.base64.decode": {
+			"name": "デコード",
+			"description": "base64からテキストをデコードします。"
+		},
+		"utility.calc": {
+			"name": "計算",
+			"description": "数式を計算します。"
+		},
+		"utility.currency": {
+			"name": "通貨",
+			"description": "世界の通貨間で換算します。"
+		},
+		"utility.dictionary": {
+			"name": "辞書",
+			"description": "Urban Dictionaryで単語を調べます。"
+		},
+		"utility.emoji": {
+			"name": "絵文字",
+			"description": "Discord絵文字のCDN URLを取得します。"
+		},
+		"utility.hash": {
+			"name": "ハッシュ",
+			"description": "MD5またはSHAでテキストをハッシュ化します。"
+		},
+		"utility.lookup": {
+			"name": "検索",
+			"description": "ネットワーク照会コマンド"
+		},
+		"utility.lookup.domain": {
+			"name": "ドメイン",
+			"description": "ドメインのDNSレコードを照会します。"
+		},
+		"utility.lookup.ip": {
+			"name": "ip",
+			"description": "IPアドレスの情報を照会します。"
+		},
+		"utility.lyrics": {
+			"name": "歌詞",
+			"description": "曲の歌詞を検索します。"
+		},
+		"utility.paste": {
+			"name": "ペースト",
+			"description": "テキストペーストを作成するコマンド"
+		},
+		"utility.paste.rs": {
+			"name": "rs",
+			"description": "プレーンテキストのペーストを手早く作成します (paste.rs)。"
+		},
+		"utility.paste.sourcebin": {
+			"name": "sourcebin",
+			"description": "シンタックスハイライト付きのペーストを作成します (sourceb.in)。"
+		},
+		"utility.password": {
+			"name": "パスワード",
+			"description": "ランダムなパスワードとUUIDを生成します（自分のみ表示）。"
+		},
+		"utility.qr": {
+			"name": "qr",
+			"description": "QRコードツール"
+		},
+		"utility.qr.scan": {
+			"name": "スキャン",
+			"description": "画像からQRコードをスキャンします。"
+		},
+		"utility.qr.url": {
+			"name": "url",
+			"description": "URLのQRコードを生成します。"
+		},
+		"utility.qr.text": {
+			"name": "テキスト",
+			"description": "任意のテキストのQRコードを生成します。"
+		},
+		"utility.server": {
+			"name": "サーバー",
+			"description": "招待リンクから公開サーバー情報を取得します。"
+		},
+		"utility.shorten": {
+			"name": "短縮url",
+			"description": "is.gdを使ってURLを短縮します。"
+		},
+		"utility.timestamp": {
+			"name": "タイムスタンプ",
+			"description": "Discordのタイムスタンプタグを生成します。"
+		},
+		"utility.user": {
+			"name": "ユーザー",
+			"description": "Discordユーザーのプロフィールを表示します。"
+		},
+		"utility.uuid": {
+			"name": "uuid",
+			"description": "ランダムなUUID v4値を生成します。"
+		},
+		"utility.reverse": {
+			"name": "反転",
+			"description": "文字列を逆順にします。"
+		},
+		"utility.choose": {
+			"name": "選択",
+			"description": "リストからランダムに1つの選択肢を選びます。"
+		},
+		"utility.advice": {
+			"name": "アドバイス",
+			"description": "ランダムなアドバイスを取得します。"
+		},
+		"tag": {
+			"name": "タグ",
+			"description": "個人用テキストタグを保存・送信します（最大25個）。"
+		},
+		"tag.send": {
+			"name": "送信",
+			"description": "保存したタグを送信します"
+		},
+		"tag.set": {
+			"name": "保存",
+			"description": "タグを作成または更新します"
+		},
+		"tag.create": {
+			"name": "作成",
+			"description": "新しいタグを作成します"
+		},
+		"tag.edit": {
+			"name": "編集",
+			"description": "既存のタグを編集します"
+		},
+		"tag.rename": {
+			"name": "名前変更",
+			"description": "既存のタグの名前を変更します"
+		},
+		"tag.info": {
+			"name": "情報",
+			"description": "タグの詳細を表示します"
+		},
+		"tag.list": {
+			"name": "一覧",
+			"description": "保存したすべてのタグを一覧表示します"
+		},
+		"tag.delete": {
+			"name": "削除",
+			"description": "保存したタグを削除します"
+		},
+		"tag.clear": {
+			"name": "全削除",
+			"description": "保存したすべてのタグを削除します"
+		},
+		"reminder": {
+			"name": "リマインダー",
+			"description": "個人用DMリマインダーを設定・管理します。"
+		},
+		"reminder.set": {
+			"name": "設定",
+			"description": "リマインダーを設定します（最短3分、DM確認必須）"
+		},
+		"reminder.list": {
+			"name": "一覧",
+			"description": "有効なリマインダーを一覧表示します"
+		},
+		"reminder.delete": {
+			"name": "削除",
+			"description": "有効なリマインダーをキャンセルします"
+		},
+		"reminder.clear": {
+			"name": "全削除",
+			"description": "すべての有効なリマインダーをキャンセルします"
+		},
+		"fun.rate": {
+			"name": "評価",
+			"description": "誰かや何かを評価します。"
+		},
+		"fun.asciify": {
+			"name": "アスキー",
+			"description": "テキストをアスキーアートに変換します。"
+		},
+		"info.cover": {
+			"name": "ジャケット",
+			"description": "曲やアルバムの高解像度ジャケット画像を検索します。"
+		},
+		"utility.define": {
+			"name": "英英辞典",
+			"description": "英単語の定義を検索します。"
+		},
+		"utility.timezone": {
+			"name": "タイムゾーン",
+			"description": "タイムゾーンを保存して現地時間を確認します。"
+		},
+		"utility.timezone.set": {
+			"name": "設定",
+			"description": "タイムゾーンを保存または消去します"
+		},
+		"utility.timezone.view": {
+			"name": "表示",
+			"description": "タイムゾーンまたはユーザーの現在時刻を表示します"
+		},
+		"utility.banner": {
+			"name": "バナー",
+			"description": "ユーザーのDiscordバナーを表示します。"
+		},
+		"utility.button": {
+			"name": "ボタン",
+			"description": "クリック可能なリンクボタンを作成します。"
+		},
+		"utility.say": {
+			"name": "発言",
+			"description": "メンションなしでテキストをそのまま送信します。"
+		}
+	},
+	"options": {
+		"coin": {
+			"name": "コイン",
+			"description": "コイン名またはティッカー（例: BTC, Bitcoin）"
+		},
+		"currency": {
+			"name": "通貨",
+			"description": "対象通貨（既定: USD）"
+		},
+		"amount": {
+			"name": "数量",
+			"description": "計算または換算する数量"
+		},
+		"invert": {
+			"name": "逆算",
+			"description": "通貨額からコイン数量を計算する"
+		},
+		"address": {
+			"name": "アドレス",
+			"description": "ウォレットアドレス（ネットワーク自動判別）"
+		},
+		"question": {
+			"name": "質問",
+			"description": "あなたの質問"
+		},
+		"effect": {
+			"name": "エフェクト",
+			"description": "適用する画像エフェクト"
+		},
+		"user": {
+			"name": "ユーザー",
+			"description": "対象ユーザー"
+		},
+		"template": {
+			"name": "テンプレート",
+			"description": "ミームテンプレート"
+		},
+		"text": {
+			"name": "テキスト",
+			"description": "テキスト"
+		},
+		"text2": {
+			"name": "テキスト2",
+			"description": "2つ目のテキスト（2コマテンプレート用）"
+		},
+		"dice": {
+			"name": "ダイス",
+			"description": "ダイス表記（例: 1d6, 2d20 または 'coin'）"
+		},
+		"target": {
+			"name": "相手",
+			"description": "対象ユーザー"
+		},
+		"action": {
+			"name": "アクション",
+			"description": "ロールプレイアクション名"
+		},
+		"hex": {
+			"name": "hex",
+			"description": "16進カラーコード（例: ffcc99 または #5865f2）"
+		},
+		"name": {
+			"name": "名前",
+			"description": "国名"
+		},
+		"element": {
+			"name": "元素",
+			"description": "元素名、記号、または原子番号"
+		},
+		"username": {
+			"name": "ユーザー名",
+			"description": "GitHubのユーザー名"
+		},
+		"title": {
+			"name": "タイトル",
+			"description": "タイトル"
+		},
+		"package": {
+			"name": "パッケージ",
+			"description": "パッケージ名"
+		},
+		"game": {
+			"name": "ゲーム",
+			"description": "ゲームタイトル"
+		},
+		"location": {
+			"name": "場所",
+			"description": "都市名または場所"
+		},
+		"topic": {
+			"name": "トピック",
+			"description": "記事のトピックまたはタイトル"
+		},
+		"expression": {
+			"name": "数式",
+			"description": "数式（例: (2 + 3) * 4^2）"
+		},
+		"from": {
+			"name": "変換元",
+			"description": "変換元の通貨コードまたは名前（例: USD）"
+		},
+		"to": {
+			"name": "変換先",
+			"description": "変換先の通貨コードまたは名前（例: JPY）"
+		},
+		"word": {
+			"name": "単語",
+			"description": "調べる単語またはフレーズ"
+		},
+		"emoji": {
+			"name": "絵文字",
+			"description": "絵文字"
+		},
+		"algorithm": {
+			"name": "アルゴリズム",
+			"description": "ハッシュアルゴリズム（既定: すべて）"
+		},
+		"language": {
+			"name": "言語",
+			"description": "使用する言語"
+		},
+		"domain": {
+			"name": "ドメイン",
+			"description": "ドメイン名"
+		},
+		"type": {
+			"name": "タイプ",
+			"description": "レコードタイプ"
+		},
+		"ip": {
+			"name": "ip",
+			"description": "IPアドレス"
+		},
+		"song": {
+			"name": "曲名",
+			"description": "曲名"
+		},
+		"artist": {
+			"name": "アーティスト",
+			"description": "アーティスト名"
+		},
+		"duration": {
+			"name": "再生時間",
+			"description": "自動一致用の長さ（mm:ss形式）"
+		},
+		"length": {
+			"name": "長さ",
+			"description": "パスワードの長さ（8-64、既定: 20）"
+		},
+		"symbols": {
+			"name": "記号",
+			"description": "記号を含める（既定: true）"
+		},
+		"image": {
+			"name": "画像",
+			"description": "QRコードを含む画像"
+		},
+		"url": {
+			"name": "url",
+			"description": "URL"
+		},
+		"invite": {
+			"name": "招待",
+			"description": "Discord招待リンクまたはコード"
+		},
+		"time": {
+			"name": "時刻",
+			"description": "日付、Unix秒、または相対時間（例: now, +2h, -1d）"
+		},
+		"id": {
+			"name": "id",
+			"description": "検索するユーザーID（どのユーザーでも可）"
+		},
+		"count": {
+			"name": "回数",
+			"description": "生成または投げる回数（1-10、既定: 1）"
+		},
+		"options": {
+			"name": "選択肢",
+			"description": ", または | で区切った選択肢（例: 寿司, ラーメン）"
+		},
+		"choice": {
+			"name": "手",
+			"description": "出す手"
+		},
+		"anime": {
+			"name": "アニメ",
+			"description": "アニメのタイトル"
+		},
+		"character": {
+			"name": "キャラクター",
+			"description": "キャラクター名で絞り込み"
+		},
+		"content": {
+			"name": "内容",
+			"description": "タグのテキスト内容"
+		},
+		"new_name": {
+			"name": "新しい名前",
+			"description": "新しいタグ名"
+		},
+		"in": {
+			"name": "時間後",
+			"description": "現在からの時間（例: 5m, 1h30m, 2d）"
+		},
+		"message": {
+			"name": "メッセージ",
+			"description": "リマインダーのメッセージ"
+		},
+		"thing": {
+			"name": "対象",
+			"description": "評価する人物またはもの"
+		},
+		"category": {
+			"name": "カテゴリ",
+			"description": "評価する項目"
+		},
+		"query": {
+			"name": "検索",
+			"description": "曲名またはアルバム名"
+		},
+		"zone": {
+			"name": "ゾーン",
+			"description": "IANAタイムゾーン（例: Asia/Tokyo, UTC）"
+		},
+		"label": {
+			"name": "ラベル",
+			"description": "ボタンのテキスト（最大80文字）"
+		}
+	},
+	"choices": {
+		"en": "英語 (English)",
+		"es": "スペイン語 (Español)",
+		"fr": "フランス語 (Français)",
+		"pt": "ポルトガル語 (Português)",
+		"de": "ドイツ語 (Deutsch)",
+		"ja": "日本語",
+		"hi": "ヒンディー語 (हिन्दी)",
+		"auto": "自動 (Discordの言語 / 既定)",
+		"all": "すべて (MD5, SHA-1, SHA-256, SHA-512)",
+		"wanted": "指名手配ポスター",
+		"jail": "牢屋の鉄格子",
+		"clown": "ピエロ",
+		"drip": "ドリップ",
+		"communism": "共産主義",
+		"blur": "ぼかし",
+		"invert": "色反転",
+		"greyscale": "グレースケール",
+		"ad": "広告",
+		"jokeoverhead": "ジョークが頭上を通過",
+		"mnm": "M&M",
+		"biden": "バイデンのツイート",
+		"pikachu": "驚いたピカチュウ",
+		"oogway": "ウグウェイ導師",
+		"sadcat": "悲しい猫",
+		"alert": "iPhoneの通知",
+		"caution": "注意標識",
+		"facts": "事実の本",
+		"unforgivable": "許されない",
+		"couldread": "もし字が読めたら",
+		"supreme": "Supremeロゴ",
+		"drake": "ドレイク (テキスト2つ)",
+		"pooh": "タキシードのプーさん (テキスト2つ)",
+		"happysad": "喜び / 悲しみ (テキスト2つ)",
+		"rock": "グー",
+		"paper": "パー",
+		"scissors": "チョキ",
+		"overall": "総合",
+		"iq": "IQ",
+		"luck": "運勢",
+		"rizz": "魅力",
+		"vibe": "雰囲気"
+	}
+}

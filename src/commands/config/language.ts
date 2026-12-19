@@ -30,6 +30,11 @@ const command: Command = {
 				choices: [
 					{ name: "English", value: "en" },
 					{ name: "Español (Spanish)", value: "es" },
+					{ name: "Français (French)", value: "fr" },
+					{ name: "Português (Portuguese)", value: "pt" },
+					{ name: "Deutsch (German)", value: "de" },
+					{ name: "日本語 (Japanese)", value: "ja" },
+					{ name: "हिन्दी (Hindi)", value: "hi" },
 					{ name: "Auto (Discord locale / default)", value: "auto" },
 				],
 			}),

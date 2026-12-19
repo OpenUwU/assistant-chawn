@@ -1,0 +1,29 @@
+{
+	"price": {
+		"emptyCoin": "कृपया किसी कॉइन का नाम या टिकर दें।",
+		"unsupportedCurrency": "असमर्थित या अज्ञात लक्ष्य मुद्रा \"{currency}\"।",
+		"notFound": "\"{coin}\" से मेल खाने वाली कोई क्रिप्टोकरेंसी नहीं मिली।",
+		"rateLimit": "CoinGecko रेट सीमा समाप्त हो गई है। कृपया कुछ देर बाद फिर प्रयास करें।",
+		"fetchFailed": "CoinGecko से लाइव क्रिप्टोकरेंसी डेटा लाने में विफल।",
+		"noPriceData": "{name} ({symbol}) के लिए कोई लाइव मूल्य डेटा उपलब्ध नहीं है।",
+		"usdPrice": "USD मूल्य",
+		"currencyPrice": "{currency} मूल्य",
+		"calculator": "कैलकुलेटर",
+		"marketCap": "मार्केट कैप",
+		"volume24h": "24 घंटे वॉल्यूम",
+		"poweredBy": "CoinGecko द्वारा संचालित"
+	},
+	"wallet": {
+		"title": "{chain} वॉलेट",
+		"network": "नेटवर्क",
+		"address": "पता",
+		"balance": "बैलेंस",
+		"spotPrice": "स्पॉट मूल्य",
+		"note": "नोट",
+		"unrecognizedAddress": "अमान्य वॉलेट पता प्रारूप। समर्थित चेन: SUI, ETH, BTC, LTC, DOGE, BCH, ADA, TRX, XRP, TON, XLM, SOL।",
+		"fetchFailed": "{chain} वॉलेट डेटा लाने में विफल। नेटवर्क RPC अस्थायी रूप से अनुपलब्ध हो सकता है।",
+		"trxUnactivated": "असक्रिय खाता (ऑन-चेन बैलेंस नहीं)",
+		"xrpUnactivated": "XRP Ledger पर खाता सक्रिय नहीं है",
+		"xlmUnfunded": "Stellar पर खाते में फंड नहीं है"
+	}
+}

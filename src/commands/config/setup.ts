@@ -93,6 +93,31 @@ export function buildSetupPanel(
 				value: "es",
 				default: savedLang === "es",
 			},
+			{
+				label: t(locale, "config.setup.langOptionFr"),
+				value: "fr",
+				default: savedLang === "fr",
+			},
+			{
+				label: t(locale, "config.setup.langOptionPt"),
+				value: "pt",
+				default: savedLang === "pt",
+			},
+			{
+				label: t(locale, "config.setup.langOptionDe"),
+				value: "de",
+				default: savedLang === "de",
+			},
+			{
+				label: t(locale, "config.setup.langOptionJa"),
+				value: "ja",
+				default: savedLang === "ja",
+			},
+			{
+				label: t(locale, "config.setup.langOptionHi"),
+				value: "hi",
+				default: savedLang === "hi",
+			},
 		],
 		{ placeholder: t(locale, "config.setup.langPlaceholder") },
 	);

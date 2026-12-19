@@ -1,0 +1,30 @@
+{
+	"language": {
+		"title": "Paramètres de langue",
+		"set": "La langue de votre bot est désormais définie sur **{name}**.",
+		"reset": "La langue de votre bot est désormais définie sur **Auto** (suit la langue de votre client Discord, avec l'anglais par défaut)."
+	},
+	"setup": {
+		"title": "Configuration du bot",
+		"languageLabel": "Langue",
+		"languageAuto": "Auto ({name})",
+		"dmLabel": "Messages privés",
+		"dmVerified": "Activés",
+		"dmNotVerified": "Non vérifiés",
+		"dmInstructions": "Les bots installés par l'utilisateur ne peuvent vous envoyer de MP qu'après que vous ayez ouvert une conversation avec eux.\n1. Cliquez sur **Ouvrir le profil du bot** et envoyez-lui n'importe quel message (ex. `salut`).\n2. Revenez ici et cliquez sur **Vérifier les MP**.",
+		"langPlaceholder": "Changer de langue...",
+		"langOptionAuto": "Auto (langue de Discord)",
+		"langOptionEn": "English (Anglais)",
+		"langOptionEs": "Español (Espagnol)",
+		"langOptionFr": "Français",
+		"langOptionPt": "Português (Brasil)",
+		"langOptionDe": "Deutsch (Allemand)",
+		"langOptionJa": "日本語 (Japonais)",
+		"langOptionHi": "हिन्दी (Hindi)",
+		"openProfile": "Ouvrir le profil du bot",
+		"verifyDm": "Vérifier les MP",
+		"dmTestMessage": "Vérification des MP réussie ! Vous pouvez maintenant recevoir des messages privés d'Ui.",
+		"dmVerifySuccess": "MP vérifiés et enregistrés ! Les futures fonctionnalités par MP sont maintenant activées pour votre compte.",
+		"dmVerifyFailed": "Impossible de vous envoyer un MP pour le moment. Ouvrez le profil du bot, envoyez-lui d'abord un message, puis cliquez à nouveau sur **Vérifier les MP**."
+	}
+}

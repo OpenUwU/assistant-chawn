@@ -1,0 +1,148 @@
+{
+	"help": {
+		"title": "Assistant Chawn — सहायता",
+		"whatTitle": "यह क्या है?",
+		"whatBody": "Assistant Chawn एक हल्का, यूज़र-इंस्टॉल करने योग्य Discord बॉट है जिसे **बॉट DM** और **प्राइवेट चैनलों** (DM और ग्रुप DM) के लिए बनाया गया है।",
+		"startTitle": "शुरुआत कैसे करें",
+		"startLine1": "अपने Discord खाते पर ऐप को अधिकृत करने के लिए नीचे **इंस्टॉल करें** पर क्लिक करें।",
+		"startLine2": "बॉट के साथ अपने DM में या किसी भी प्राइवेट/ग्रुप DM में सीधे स्लैश कमांड का उपयोग करें।",
+		"startLine3": "श्रेणी के अनुसार सभी उपलब्ध कमांड देखने के लिए {commands} चलाएं।",
+		"installBtn": "इंस्टॉल करें",
+		"supportBtn": "सपोर्ट सर्वर"
+	},
+	"commands": {
+		"title": "कमांड ब्राउज़र",
+		"subtitle": "कमांड देखने के लिए एक श्रेणी चुनें।",
+		"placeholder": "एक श्रेणी चुनें",
+		"allLabel": "सभी कमांड",
+		"empty": "इस श्रेणी में कोई कमांड नहीं मिला।",
+		"footer": "पृष्ठ {page} / {total} • {count} कमांड",
+		"first": "पहला",
+		"prev": "पिछला",
+		"next": "अगला",
+		"last": "अंतिम"
+	},
+	"botinfo": {
+		"title": "बॉट जानकारी",
+		"what": "यह क्या है?",
+		"desc": "Assistant Chawn कुछ खास उपयोगिता कमांड और सुविधाओं वाला एक Discord यूज़र-इंस्टॉल ऐप है।",
+		"commands": "कमांड",
+		"uptime": "अपटाइम",
+		"unknown": "अज्ञात",
+		"memory": "मेमोरी",
+		"memoryValue": "{rss} MB RSS ({heap} MB हीप)",
+		"loc": "कोड की पंक्तियाँ",
+		"deps": "डिपेंडेंसी",
+		"websocket": "वेबसॉकेट",
+		"runtime": "रनटाइम",
+		"measuring": "मापा जा रहा है...",
+		"footer": "Assistant Chawn — The OpenUwU Project द्वारा"
+	},
+	"github": {
+		"btn": "GitHub रिपॉजिटरी",
+		"orgBtn": "OpenUwU",
+		"repoBtn": "Assistant Chawn"
+	},
+	"install": {
+		"installBtn": "इंस्टॉल करें"
+	},
+	"support": {
+		"serverBtn": "सपोर्ट सर्वर"
+	},
+	"color": {
+		"invalidHex": "अमान्य हेक्स रंग। `ffcc99` जैसे 6 हेक्स अंकों का उपयोग करें।",
+		"defaultName": "रंग",
+		"hex": "Hex",
+		"rgb": "RGB",
+		"hsl": "HSL",
+		"brightened": "चमकीला",
+		"na": "उपलब्ध नहीं",
+		"fetchError": "रंग जानकारी लाने में विफल।"
+	},
+	"country": {
+		"missingName": "कृपया किसी देश का नाम दें।",
+		"unknown": "अज्ञात",
+		"capital": "राजधानी",
+		"region": "क्षेत्र",
+		"population": "जनसंख्या",
+		"area": "क्षेत्रफल",
+		"currency": "मुद्रा",
+		"callingCode": "कॉलिंग कोड",
+		"tld": "TLD",
+		"notFound": "देश `{name}` नहीं मिला।"
+	},
+	"element": {
+		"missingQuery": "कृपया कोई रासायनिक तत्व बताएं।",
+		"atomicNumber": "परमाणु संख्या",
+		"atomicMass": "परमाणु द्रव्यमान",
+		"period": "आवर्त",
+		"phase": "अवस्था",
+		"discoveredBy": "खोजकर्ता",
+		"notFound": "तत्व `{query}` नहीं मिला।"
+	},
+	"githubuser": {
+		"missingUsername": "कृपया GitHub उपयोगकर्ता नाम दें।",
+		"defaultType": "उपयोगकर्ता",
+		"type": "प्रकार",
+		"repos": "रिपॉज़",
+		"gists": "गिस्ट्स",
+		"followers": "फ़ॉलोअर्स",
+		"following": "फ़ॉलोइंग",
+		"company": "कंपनी",
+		"location": "स्थान",
+		"openProfile": "प्रोफ़ाइल खोलें",
+		"notFound": "GitHub उपयोगकर्ता `{username}` नहीं मिला।"
+	},
+	"imdb": {
+		"missingTitle": "कृपया किसी फ़िल्म या शो का शीर्षक दें।",
+		"na": "उपलब्ध नहीं",
+		"rated": "रेटिंग",
+		"runtime": "अवधि",
+		"genres": "शैलियाँ",
+		"director": "निर्देशक",
+		"ratings": "रेटिंग्स",
+		"imdbBtn": "IMDb",
+		"notFound": "`{title}` के लिए कोई IMDb परिणाम नहीं मिला।"
+	},
+	"npm": {
+		"missingPackage": "कृपया पैकेज का नाम दें।",
+		"unknown": "अज्ञात",
+		"version": "संस्करण",
+		"author": "लेखक",
+		"downloads1y": "डाउनलोड (1 वर्ष)",
+		"keywords": "कीवर्ड",
+		"npmBtn": "npm",
+		"notFound": "npm पैकेज `{pkg}` नहीं मिला।"
+	},
+	"steam": {
+		"missingGame": "कृपया किसी गेम का शीर्षक दें।",
+		"price": "मूल्य",
+		"freeOrUnknown": "मुफ़्त / अज्ञात",
+		"developers": "डेवलपर्स",
+		"publishers": "प्रकाशक",
+		"websiteBtn": "वेबसाइट",
+		"notFound": "Steam गेम `{game}` नहीं मिला।"
+	},
+	"weather": {
+		"missingLocation": "कृपया कोई स्थान बताएं।",
+		"title": "मौसम — {location}",
+		"unknown": "अज्ञात",
+		"condition": "स्थिति",
+		"temperature": "तापमान",
+		"feelsLike": "(महसूस {feels}°{deg})",
+		"humidity": "नमी",
+		"wind": "हवा",
+		"notFound": "`{location}` के लिए मौसम की जानकारी नहीं मिल सकी।"
+	},
+	"wikipedia": {
+		"missingTopic": "कृपया कोई विषय बताएं।",
+		"readBtn": "Wikipedia पर पढ़ें",
+		"notFound": "`{topic}` के लिए कोई Wikipedia लेख नहीं मिला।"
+	},
+	"cover": {
+		"emptyQuery": "कृपया किसी गाने या एल्बम का नाम दें।",
+		"notFound": "`{query}` के लिए कोई कवर आर्ट नहीं मिला।",
+		"openLink": "Apple Music पर खोलें",
+		"failed": "अभी कवर आर्ट खोजने में विफल।"
+	}
+}

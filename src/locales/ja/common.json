@@ -1,0 +1,11 @@
+{
+	"errorTitle": "エラーが発生しました！",
+	"commandError": "コマンドの実行中にエラーが発生しました。",
+	"interactionError": "インタラクションの処理中にエラーが発生しました。",
+	"cooldown": "少し待ってから — {seconds}秒後に再度お試しください。",
+	"unsupportedContext": "このBotはBotのDMおよびプライベートチャンネルでのみ動作します。",
+	"expired": "このインタラクションは期限切れです。コマンドをもう一度実行してください。",
+	"notYourCommand": "他の人のコマンドを操作することはできません。",
+	"lyricsFetchError": "歌詞の取得中にエラーが発生しました。しばらくしてから再度お試しください。",
+	"noGifsAvailable": "このアクションに利用できるGIFがありません。"
+}

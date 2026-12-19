@@ -1,0 +1,30 @@
+{
+	"language": {
+		"title": "Spracheinstellungen",
+		"set": "Deine Bot-Sprache ist jetzt auf **{name}** eingestellt.",
+		"reset": "Deine Bot-Sprache ist jetzt auf **Auto** eingestellt (folgt deiner Discord-Client-Sprache, standardmäßig Englisch)."
+	},
+	"setup": {
+		"title": "Bot-Einrichtung",
+		"languageLabel": "Sprache",
+		"languageAuto": "Auto ({name})",
+		"dmLabel": "Direktnachrichten",
+		"dmVerified": "Aktiviert",
+		"dmNotVerified": "Nicht verifiziert",
+		"dmInstructions": "Bots mit Benutzerinstallation können dir erst eine DM senden, nachdem du zuerst eine DM mit ihnen geöffnet hast.\n1. Klicke auf **Bot-Profil öffnen** und sende eine beliebige Nachricht (z. B. `hi`) an den Bot.\n2. Komm hierher zurück und klicke auf **DM verifizieren**.",
+		"langPlaceholder": "Sprache ändern...",
+		"langOptionAuto": "Auto (Discord-Sprache)",
+		"langOptionEn": "English",
+		"langOptionEs": "Español (Spanisch)",
+		"langOptionFr": "Français (Französisch)",
+		"langOptionPt": "Português (Brasil)",
+		"langOptionDe": "Deutsch",
+		"langOptionJa": "日本語 (Japanisch)",
+		"langOptionHi": "हिन्दी (Hindi)",
+		"openProfile": "Bot-Profil öffnen",
+		"verifyDm": "DM verifizieren",
+		"dmTestMessage": "DM-Prüfung erfolgreich! Du kannst jetzt Direktnachrichten von Ui empfangen.",
+		"dmVerifySuccess": "DM verifiziert und gespeichert! Zukünftige DM-Funktionen sind jetzt für dein Konto aktiviert.",
+		"dmVerifyFailed": "Konnte dir noch keine DM senden. Öffne das Bot-Profil, sende zuerst eine Nachricht und klicke dann erneut auf **DM verifizieren**."
+	}
+}

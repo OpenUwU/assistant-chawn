@@ -5,7 +5,11 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { getUserTimezone, setUserTimezone } from "../../db/users.js";
+import {
+	getUserTimezone,
+	setUserTimezone,
+	type SupportedLocale,
+} from "../../db/users.js";
 import {
 	slashCommand,
 	stringOption,
@@ -58,9 +62,19 @@ function resolveTimezone(raw: string): string | null {
 	}
 }
 
-function formatInTimezone(tz: string, locale: "en" | "es"): string {
+const INTL_LOCALE: Record<SupportedLocale, string> = {
+	en: "en-US",
+	es: "es-ES",
+	fr: "fr-FR",
+	pt: "pt-BR",
+	de: "de-DE",
+	ja: "ja-JP",
+	hi: "hi-IN",
+};
+
+function formatInTimezone(tz: string, locale: SupportedLocale): string {
 	const now = new Date();
-	const loc = locale === "es" ? "es-ES" : "en-US";
+	const loc = INTL_LOCALE[locale];
 	const timeStr = new Intl.DateTimeFormat(loc, {
 		timeZone: tz,
 		hour: "2-digit",

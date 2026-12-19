@@ -1,0 +1,761 @@
+{
+	"commands": {
+		"config": {
+			"name": "config",
+			"description": "Konfigurationsbefehle"
+		},
+		"config.language": {
+			"name": "sprache",
+			"description": "Lege deine bevorzugte Bot-Sprache fest."
+		},
+		"config.setup": {
+			"name": "einrichten",
+			"description": "Sprache einrichten und Direktnachrichten verifizieren."
+		},
+		"crypto": {
+			"name": "krypto",
+			"description": "Kryptowährungs-Befehle"
+		},
+		"fun": {
+			"name": "spass",
+			"description": "Spaß- und Unterhaltungsbefehle"
+		},
+		"roleplay": {
+			"name": "rollenspiel",
+			"description": "Sende ein Rollenspiel-GIF."
+		},
+		"info": {
+			"name": "info",
+			"description": "Informationsbefehle"
+		},
+		"utility": {
+			"name": "werkzeuge",
+			"description": "Nützliche Werkzeugbefehle"
+		},
+		"crypto.price": {
+			"name": "preis",
+			"description": "Live-Kryptopreise prüfen, Währungen umrechnen und Beträge berechnen."
+		},
+		"crypto.wallet": {
+			"name": "wallet",
+			"description": "Guthaben einer Krypto-Wallet abfragen."
+		},
+		"fun.8ball": {
+			"name": "8ball",
+			"description": "Stelle der magischen 8-Kugel eine Frage."
+		},
+		"fun.animequote": {
+			"name": "animezitat",
+			"description": "Erhalte ein zufälliges Anime-Zitat (mit optionalem Filter)."
+		},
+		"fun.avatarfx": {
+			"name": "avatareffekt",
+			"description": "Wende einen lustigen Effekt auf den Avatar eines Benutzers an."
+		},
+		"fun.car": {
+			"name": "auto",
+			"description": "Erhalte ein zufälliges Autobild."
+		},
+		"fun.fact": {
+			"name": "fakt",
+			"description": "Erhalte einen zufälligen Fakt."
+		},
+		"fun.joke": {
+			"name": "witz",
+			"description": "Erhalte einen zufälligen Witz."
+		},
+		"fun.meme": {
+			"name": "meme",
+			"description": "Erhalte ein zufälliges Meme von Reddit."
+		},
+		"fun.memeimg": {
+			"name": "memeerstellen",
+			"description": "Erstelle ein Meme-Bild mit Text."
+		},
+		"fun.mock": {
+			"name": "nacheffen",
+			"description": "Wandle Text in den SpongeBob-Spottstil um."
+		},
+		"fun.roll": {
+			"name": "wuerfeln",
+			"description": "Würfle (z. B. 2d20) oder wirf eine Münze."
+		},
+		"fun.showerthought": {
+			"name": "duschgedanke",
+			"description": "Erhalte einen zufälligen Duschgedanken."
+		},
+		"fun.wyr": {
+			"name": "waswuerdestdueher",
+			"description": "Erhalte eine zufällige Was-würdest-du-eher-Frage."
+		},
+		"fun.rps": {
+			"name": "ssp",
+			"description": "Spiele Schere, Stein, Papier gegen den Bot."
+		},
+		"fun.coinflip": {
+			"name": "muenzwurf",
+			"description": "Wirf eine oder mehrere Münzen."
+		},
+		"fun.quote": {
+			"name": "zitat",
+			"description": "Erhalte ein zufälliges inspirierendes Zitat."
+		},
+		"fun.trivia": {
+			"name": "quiz",
+			"description": "Erhalte eine zufällige Quizfrage."
+		},
+		"roleplay.hug": {
+			"name": "umarmen",
+			"description": "Sende ein Umarmungs-GIF."
+		},
+		"roleplay.kiss": {
+			"name": "kuessen",
+			"description": "Sende ein Kuss-GIF."
+		},
+		"roleplay.pat": {
+			"name": "streicheln",
+			"description": "Sende ein Streichel-GIF."
+		},
+		"roleplay.cuddle": {
+			"name": "kuscheln",
+			"description": "Sende ein Kuschel-GIF."
+		},
+		"roleplay.slap": {
+			"name": "ohrfeige",
+			"description": "Sende ein Ohrfeigen-GIF."
+		},
+		"roleplay.punch": {
+			"name": "schlagen",
+			"description": "Sende ein Schlag-GIF."
+		},
+		"roleplay.poke": {
+			"name": "stupsen",
+			"description": "Sende ein Stups-GIF."
+		},
+		"roleplay.bite": {
+			"name": "beissen",
+			"description": "Sende ein Beiß-GIF."
+		},
+		"roleplay.lick": {
+			"name": "lecken",
+			"description": "Sende ein Leck-GIF."
+		},
+		"roleplay.tickle": {
+			"name": "kitzeln",
+			"description": "Sende ein Kitzel-GIF."
+		},
+		"roleplay.handhold": {
+			"name": "haendchenhalten",
+			"description": "Sende ein Händchenhalten-GIF."
+		},
+		"roleplay.nuzzle": {
+			"name": "anschmiegen",
+			"description": "Sende ein Anschmieg-GIF."
+		},
+		"roleplay.blush": {
+			"name": "erroeten",
+			"description": "Sende ein Erröten-GIF."
+		},
+		"roleplay.cry": {
+			"name": "weinen",
+			"description": "Sende ein Wein-GIF."
+		},
+		"roleplay.dance": {
+			"name": "tanzen",
+			"description": "Sende ein Tanz-GIF."
+		},
+		"roleplay.wave": {
+			"name": "winken",
+			"description": "Sende ein Wink-GIF."
+		},
+		"roleplay.wink": {
+			"name": "zwinkern",
+			"description": "Sende ein Zwinker-GIF."
+		},
+		"roleplay.smile": {
+			"name": "laecheln",
+			"description": "Sende ein Lächel-GIF."
+		},
+		"roleplay.smug": {
+			"name": "selbstgefaellig",
+			"description": "Sende ein selbstgefälliges GIF."
+		},
+		"roleplay.laugh": {
+			"name": "lachen",
+			"description": "Sende ein Lach-GIF."
+		},
+		"roleplay.shrug": {
+			"name": "achselzucken",
+			"description": "Sende ein Achselzucken-GIF."
+		},
+		"roleplay.sleep": {
+			"name": "schlafen",
+			"description": "Sende ein Schlaf-GIF."
+		},
+		"roleplay.happy": {
+			"name": "gluecklich",
+			"description": "Sende ein glückliches GIF."
+		},
+		"roleplay.pout": {
+			"name": "schmollen",
+			"description": "Sende ein Schmoll-GIF."
+		},
+		"roleplay.extra": {
+			"name": "extra",
+			"description": "Weitere Rollenspiel-Aktionen."
+		},
+		"info.bot": {
+			"name": "bot",
+			"description": "Informationen über den Bot anzeigen."
+		},
+		"info.color": {
+			"name": "farbe",
+			"description": "Prüfe eine Hex-Farbe oder generiere eine zufällige."
+		},
+		"info.commands": {
+			"name": "befehle",
+			"description": "Durchsuche alle verfügbaren Bot-Befehle."
+		},
+		"info.country": {
+			"name": "land",
+			"description": "Informationen über ein Land nachschlagen."
+		},
+		"info.element": {
+			"name": "element",
+			"description": "Ein Element im Periodensystem nachschlagen."
+		},
+		"info.github": {
+			"name": "github",
+			"description": "Link zum Quellcode-Repository des Bots erhalten."
+		},
+		"info.githubuser": {
+			"name": "githubbenutzer",
+			"description": "Ein GitHub-Benutzerprofil nachschlagen."
+		},
+		"info.help": {
+			"name": "hilfe",
+			"description": "Erfahre, was der Bot kann und wie du startest."
+		},
+		"info.imdb": {
+			"name": "imdb",
+			"description": "Einen Film oder eine Serie auf IMDb suchen."
+		},
+		"info.install": {
+			"name": "installieren",
+			"description": "Link zum Installieren des Bots erhalten."
+		},
+		"info.npm": {
+			"name": "npm",
+			"description": "Nach einem npm-Paket suchen."
+		},
+		"info.steam": {
+			"name": "steam",
+			"description": "Nach einem Steam-Spiel suchen."
+		},
+		"info.support": {
+			"name": "support",
+			"description": "Link zum Support-Server erhalten."
+		},
+		"info.weather": {
+			"name": "wetter",
+			"description": "Aktuelles Wetter für einen Ort abrufen."
+		},
+		"info.wikipedia": {
+			"name": "wikipedia",
+			"description": "Eine Wikipedia-Zusammenfassung abrufen."
+		},
+		"info.ping": {
+			"name": "ping",
+			"description": "Latenz des Bots prüfen."
+		},
+		"utility.avatar": {
+			"name": "avatar",
+			"description": "Avatar eines Benutzers abrufen."
+		},
+		"utility.base64": {
+			"name": "base64",
+			"description": "Text mit Base64 kodieren oder dekodieren."
+		},
+		"utility.base64.encode": {
+			"name": "kodieren",
+			"description": "Text in Base64 kodieren."
+		},
+		"utility.base64.decode": {
+			"name": "dekodieren",
+			"description": "Text aus Base64 dekodieren."
+		},
+		"utility.calc": {
+			"name": "rechner",
+			"description": "Einen mathematischen Ausdruck auswerten."
+		},
+		"utility.currency": {
+			"name": "waehrung",
+			"description": "Zwischen Weltwährungen umrechnen."
+		},
+		"utility.dictionary": {
+			"name": "woerterbuch",
+			"description": "Ein Wort im Urban Dictionary nachschlagen."
+		},
+		"utility.emoji": {
+			"name": "emoji",
+			"description": "CDN-URL eines Discord-Emojis abrufen."
+		},
+		"utility.hash": {
+			"name": "hash",
+			"description": "Text mit MD5 oder SHA hashen."
+		},
+		"utility.lookup": {
+			"name": "abfrage",
+			"description": "Netzwerk-Abfragebefehle."
+		},
+		"utility.lookup.domain": {
+			"name": "domain",
+			"description": "DNS-Einträge einer Domain abfragen."
+		},
+		"utility.lookup.ip": {
+			"name": "ip",
+			"description": "Informationen zu einer IP-Adresse abfragen."
+		},
+		"utility.lyrics": {
+			"name": "songtext",
+			"description": "Songtext eines Liedes suchen."
+		},
+		"utility.paste": {
+			"name": "paste",
+			"description": "Befehle für Text-Pastes."
+		},
+		"utility.paste.rs": {
+			"name": "rs",
+			"description": "Schnellen Klartext-Paste erstellen (paste.rs)."
+		},
+		"utility.paste.sourcebin": {
+			"name": "sourcebin",
+			"description": "Paste mit Syntaxhervorhebung erstellen (sourceb.in)."
+		},
+		"utility.password": {
+			"name": "passwort",
+			"description": "Zufälliges Passwort und UUID generieren (ephemeral)."
+		},
+		"utility.qr": {
+			"name": "qr",
+			"description": "QR-Code-Werkzeuge."
+		},
+		"utility.qr.scan": {
+			"name": "scannen",
+			"description": "QR-Code aus einem Bild scannen."
+		},
+		"utility.qr.url": {
+			"name": "url",
+			"description": "QR-Code für eine URL generieren."
+		},
+		"utility.qr.text": {
+			"name": "text",
+			"description": "QR-Code für beliebigen Text generieren."
+		},
+		"utility.server": {
+			"name": "server",
+			"description": "Öffentliche Serverinfos anhand einer Einladung abrufen."
+		},
+		"utility.shorten": {
+			"name": "kuerzen",
+			"description": "Eine URL mit is.gd kürzen."
+		},
+		"utility.timestamp": {
+			"name": "zeitstempel",
+			"description": "Discord-Zeitstempel-Tags generieren."
+		},
+		"utility.user": {
+			"name": "benutzer",
+			"description": "Discord-Benutzerprofil anzeigen."
+		},
+		"utility.uuid": {
+			"name": "uuid",
+			"description": "Zufällige UUID v4-Werte generieren."
+		},
+		"utility.reverse": {
+			"name": "umkehren",
+			"description": "Eine Zeichenkette umkehren."
+		},
+		"utility.choose": {
+			"name": "waehlen",
+			"description": "Eine zufällige Option aus einer Liste wählen."
+		},
+		"utility.advice": {
+			"name": "rat",
+			"description": "Einen zufälligen Ratschlag erhalten."
+		},
+		"tag": {
+			"name": "tag",
+			"description": "Persönliche Text-Tags speichern und senden (bis zu 25)."
+		},
+		"tag.send": {
+			"name": "senden",
+			"description": "Einen deiner gespeicherten Tags senden"
+		},
+		"tag.set": {
+			"name": "setzen",
+			"description": "Einen Tag erstellen oder aktualisieren"
+		},
+		"tag.create": {
+			"name": "erstellen",
+			"description": "Einen neuen Tag erstellen"
+		},
+		"tag.edit": {
+			"name": "bearbeiten",
+			"description": "Einen vorhandenen Tag bearbeiten"
+		},
+		"tag.rename": {
+			"name": "umbenennen",
+			"description": "Einen vorhandenen Tag umbenennen"
+		},
+		"tag.info": {
+			"name": "info",
+			"description": "Details zu einem Tag anzeigen"
+		},
+		"tag.list": {
+			"name": "liste",
+			"description": "Alle gespeicherten Tags auflisten"
+		},
+		"tag.delete": {
+			"name": "loeschen",
+			"description": "Einen gespeicherten Tag löschen"
+		},
+		"tag.clear": {
+			"name": "leeren",
+			"description": "Alle gespeicherten Tags löschen"
+		},
+		"reminder": {
+			"name": "erinnerung",
+			"description": "Persönliche DM-Erinnerungen einrichten und verwalten."
+		},
+		"reminder.set": {
+			"name": "erstellen",
+			"description": "Erinnerung erstellen (mind. 3 Minuten, erfordert verifizierte DM)"
+		},
+		"reminder.list": {
+			"name": "liste",
+			"description": "Aktive Erinnerungen auflisten"
+		},
+		"reminder.delete": {
+			"name": "loeschen",
+			"description": "Eine aktive Erinnerung abbrechen"
+		},
+		"reminder.clear": {
+			"name": "leeren",
+			"description": "Alle aktiven Erinnerungen abbrechen"
+		},
+		"fun.rate": {
+			"name": "bewerten",
+			"description": "Jemanden oder etwas bewerten."
+		},
+		"fun.asciify": {
+			"name": "ascii",
+			"description": "Text in ASCII-Kunst umwandeln."
+		},
+		"info.cover": {
+			"name": "cover",
+			"description": "Hochauflösendes Cover eines Songs oder Albums suchen."
+		},
+		"utility.define": {
+			"name": "definieren",
+			"description": "Englische Definition eines Wortes nachschlagen."
+		},
+		"utility.timezone": {
+			"name": "zeitzone",
+			"description": "Zeitzone speichern und Ortszeiten abfragen."
+		},
+		"utility.timezone.set": {
+			"name": "festlegen",
+			"description": "Zeitzone speichern oder löschen"
+		},
+		"utility.timezone.view": {
+			"name": "anzeigen",
+			"description": "Aktuelle Uhrzeit einer Zeitzone oder eines Benutzers anzeigen"
+		},
+		"utility.banner": {
+			"name": "banner",
+			"description": "Discord-Banner eines Benutzers anzeigen."
+		},
+		"utility.button": {
+			"name": "button",
+			"description": "Klickbaren Link-Button erstellen."
+		},
+		"utility.say": {
+			"name": "sagen",
+			"description": "Text ohne Pings wiederholen."
+		}
+	},
+	"options": {
+		"coin": {
+			"name": "coin",
+			"description": "Name oder Kürzel des Coins (z. B. BTC, Bitcoin)"
+		},
+		"currency": {
+			"name": "waehrung",
+			"description": "Zielwährung (Standard: USD)"
+		},
+		"amount": {
+			"name": "betrag",
+			"description": "Zu berechnender oder umzurechnender Betrag"
+		},
+		"invert": {
+			"name": "umkehren",
+			"description": "Coin-Menge aus Währungsbetrag berechnen"
+		},
+		"address": {
+			"name": "adresse",
+			"description": "Wallet-Adresse (Netzwerk wird automatisch erkannt)"
+		},
+		"question": {
+			"name": "frage",
+			"description": "Deine Frage"
+		},
+		"effect": {
+			"name": "effekt",
+			"description": "Anzuwendender Bildeffekt"
+		},
+		"user": {
+			"name": "benutzer",
+			"description": "Zielbenutzer"
+		},
+		"template": {
+			"name": "vorlage",
+			"description": "Meme-Vorlage"
+		},
+		"text": {
+			"name": "text",
+			"description": "Text"
+		},
+		"text2": {
+			"name": "text2",
+			"description": "Zweiter Text (für 2-Panel-Vorlagen)"
+		},
+		"dice": {
+			"name": "wuerfel",
+			"description": "Würfelnotation (z. B. 1d6, 2d20 oder 'coin')"
+		},
+		"target": {
+			"name": "ziel",
+			"description": "Zielbenutzer"
+		},
+		"action": {
+			"name": "aktion",
+			"description": "Name der Rollenspiel-Aktion"
+		},
+		"hex": {
+			"name": "hex",
+			"description": "Hex-Farbe (z. B. ffcc99 oder #5865f2)"
+		},
+		"name": {
+			"name": "name",
+			"description": "Ländername"
+		},
+		"element": {
+			"name": "element",
+			"description": "Name, Symbol oder Ordnungszahl des Elements"
+		},
+		"username": {
+			"name": "benutzername",
+			"description": "GitHub-Benutzername"
+		},
+		"title": {
+			"name": "titel",
+			"description": "Titel"
+		},
+		"package": {
+			"name": "paket",
+			"description": "Paketname"
+		},
+		"game": {
+			"name": "spiel",
+			"description": "Spieltitel"
+		},
+		"location": {
+			"name": "ort",
+			"description": "Stadt- oder Ortsname"
+		},
+		"topic": {
+			"name": "thema",
+			"description": "Thema oder Artikeltitel"
+		},
+		"expression": {
+			"name": "ausdruck",
+			"description": "Mathematischer Ausdruck (z. B. (2 + 3) * 4^2)"
+		},
+		"from": {
+			"name": "von",
+			"description": "Ausgangswährungscode oder -name (z. B. USD)"
+		},
+		"to": {
+			"name": "nach",
+			"description": "Zielwährungscode oder -name (z. B. EUR)"
+		},
+		"word": {
+			"name": "wort",
+			"description": "Zu definierendes Wort oder Phrase"
+		},
+		"emoji": {
+			"name": "emoji",
+			"description": "Das Emoji"
+		},
+		"algorithm": {
+			"name": "algorithmus",
+			"description": "Hash-Algorithmus (Standard: alle)"
+		},
+		"language": {
+			"name": "sprache",
+			"description": "Zu verwendende Sprache"
+		},
+		"domain": {
+			"name": "domain",
+			"description": "Die Domain"
+		},
+		"type": {
+			"name": "typ",
+			"description": "Eintragstyp"
+		},
+		"ip": {
+			"name": "ip",
+			"description": "Die IP-Adresse"
+		},
+		"song": {
+			"name": "song",
+			"description": "Songname"
+		},
+		"artist": {
+			"name": "kuenstler",
+			"description": "Künstlername"
+		},
+		"duration": {
+			"name": "dauer",
+			"description": "Dauer als mm:ss für automatische Zuordnung"
+		},
+		"length": {
+			"name": "laenge",
+			"description": "Passwortlänge (8-64, Standard: 20)"
+		},
+		"symbols": {
+			"name": "symbole",
+			"description": "Symbole einschließen (Standard: true)"
+		},
+		"image": {
+			"name": "bild",
+			"description": "Bild mit einem QR-Code"
+		},
+		"url": {
+			"name": "url",
+			"description": "URL"
+		},
+		"invite": {
+			"name": "einladung",
+			"description": "Discord-Einladungslink oder -code"
+		},
+		"time": {
+			"name": "zeit",
+			"description": "Datum, Unix-Zeitstempel oder relativ (z. B. now, +2h, -1d)"
+		},
+		"id": {
+			"name": "id",
+			"description": "Abzurufende Benutzer-ID (funktioniert mit jedem Benutzer)"
+		},
+		"count": {
+			"name": "anzahl",
+			"description": "Anzahl zum Generieren oder Werfen (1-10, Standard: 1)"
+		},
+		"options": {
+			"name": "optionen",
+			"description": "Optionen getrennt durch , oder | (z. B. Pizza, Sushi)"
+		},
+		"choice": {
+			"name": "wahl",
+			"description": "Dein Zug"
+		},
+		"anime": {
+			"name": "anime",
+			"description": "Anime-Titel"
+		},
+		"character": {
+			"name": "charakter",
+			"description": "Filter nach Charakternamen"
+		},
+		"content": {
+			"name": "inhalt",
+			"description": "Textinhalt des Tags"
+		},
+		"new_name": {
+			"name": "neuer_name",
+			"description": "Neuer Tag-Name"
+		},
+		"in": {
+			"name": "in",
+			"description": "Zeit ab jetzt (z. B. 5m, 1h30m, 2d)"
+		},
+		"message": {
+			"name": "nachricht",
+			"description": "Erinnerungsnachricht"
+		},
+		"thing": {
+			"name": "objekt",
+			"description": "Person oder Sache zum Bewerten"
+		},
+		"category": {
+			"name": "kategorie",
+			"description": "Was bewertet werden soll"
+		},
+		"query": {
+			"name": "suche",
+			"description": "Song- oder Albumname"
+		},
+		"zone": {
+			"name": "zone",
+			"description": "IANA-Zeitzone (z. B. Europe/Berlin, UTC)"
+		},
+		"label": {
+			"name": "beschriftung",
+			"description": "Button-Text (max. 80 Zeichen)"
+		}
+	},
+	"choices": {
+		"en": "Englisch (English)",
+		"es": "Spanisch (Español)",
+		"fr": "Französisch (Français)",
+		"pt": "Portugiesisch (Português)",
+		"de": "Deutsch",
+		"ja": "Japanisch (日本語)",
+		"hi": "Hindi (हिन्दी)",
+		"auto": "Automatisch (Discord-Sprache / Standard)",
+		"all": "Alle (MD5, SHA-1, SHA-256, SHA-512)",
+		"wanted": "Steckbrief (Wanted)",
+		"jail": "Gefängnisgitter",
+		"clown": "Clown",
+		"drip": "Drip",
+		"communism": "Kommunismus",
+		"blur": "Weichzeichner",
+		"invert": "Farben umkehren",
+		"greyscale": "Graustufen",
+		"ad": "Werbung",
+		"jokeoverhead": "Witz über dem Kopf",
+		"mnm": "M&M",
+		"biden": "Biden-Tweet",
+		"pikachu": "Überraschtes Pikachu",
+		"oogway": "Meister Oogway",
+		"sadcat": "Traurige Katze",
+		"alert": "iPhone-Warnung",
+		"caution": "Warnschild",
+		"facts": "Buch der Fakten",
+		"unforgivable": "Unverzeihlich",
+		"couldread": "Wenn sie lesen könnten",
+		"supreme": "Supreme-Logo",
+		"drake": "Drake (2 Texte)",
+		"pooh": "Vornehmer Pooh (2 Texte)",
+		"happysad": "Glücklich / Traurig (2 Texte)",
+		"rock": "Stein",
+		"paper": "Papier",
+		"scissors": "Schere",
+		"overall": "Gesamt",
+		"iq": "IQ",
+		"luck": "Glück",
+		"rizz": "Rizz",
+		"vibe": "Vibe"
+	}
+}

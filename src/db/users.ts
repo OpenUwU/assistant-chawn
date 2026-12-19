@@ -7,7 +7,17 @@
 
 import { JsonDb } from "../lib/db.js";
 
-export type SupportedLocale = "en" | "es";
+export type SupportedLocale = "en" | "es" | "fr" | "pt" | "de" | "ja" | "hi";
+
+const SUPPORTED_LOCALE_SET = new Set<string>([
+	"en",
+	"es",
+	"fr",
+	"pt",
+	"de",
+	"ja",
+	"hi",
+]);
 
 export interface UserRecord {
 	language?: SupportedLocale;
@@ -45,7 +55,9 @@ export function setUserDmEnabled(userId: string, enabled: boolean): void {
 
 export function getUserLanguage(userId: string): SupportedLocale | null {
 	const lang = usersDb.get(userId)?.language;
-	return lang === "en" || lang === "es" ? lang : null;
+	return typeof lang === "string" && SUPPORTED_LOCALE_SET.has(lang)
+		? (lang as SupportedLocale)
+		: null;
 }
 
 export function setUserLanguage(

@@ -1,0 +1,30 @@
+{
+	"language": {
+		"title": "言語設定",
+		"set": "Botの言語を **{name}** に設定しました。",
+		"reset": "Botの言語を **自動**（Discordクライアントの言語に合わせ、既定は英語）に設定しました。"
+	},
+	"setup": {
+		"title": "Botセットアップ",
+		"languageLabel": "言語",
+		"languageAuto": "自動 ({name})",
+		"dmLabel": "ダイレクトメッセージ",
+		"dmVerified": "有効",
+		"dmNotVerified": "未確認",
+		"dmInstructions": "ユーザーインストール型Botは、先にあなたからDMを開いてメッセージを送らないとDMを送信できません。\n1. **Botのプロフィールを開く** をクリックし、Botに任意のメッセージ（例: `hi`）を送信してください。\n2. ここに戻って **DMを確認** をクリックしてください。",
+		"langPlaceholder": "言語を変更...",
+		"langOptionAuto": "自動 (Discordの言語)",
+		"langOptionEn": "English (英語)",
+		"langOptionEs": "Español (スペイン語)",
+		"langOptionFr": "Français (フランス語)",
+		"langOptionPt": "Português (Brasil) (ポルトガル語)",
+		"langOptionDe": "Deutsch (ドイツ語)",
+		"langOptionJa": "日本語",
+		"langOptionHi": "हिन्दी (ヒンディー語)",
+		"openProfile": "Botのプロフィールを開く",
+		"verifyDm": "DMを確認",
+		"dmTestMessage": "DMの確認に成功しました！Uiからダイレクトメッセージを受信できるようになりました。",
+		"dmVerifySuccess": "DMを確認して保存しました！今後、アカウントでDM機能が有効になります。",
+		"dmVerifyFailed": "まだDMを送信できませんでした。先にBotのプロフィールを開いてメッセージを送信してから、もう一度 **DMを確認** をクリックしてください。"
+	}
+}
