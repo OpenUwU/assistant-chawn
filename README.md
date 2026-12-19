@@ -19,7 +19,7 @@ A  Discord bot written in TypeScript for **Node.js**. Designed as a **User-Insta
 - **User-Install ONLY:** Works in Bot DMs and Private Channels without joining any Discord servers.
 - **85 Slash Commands:** Organized across `crypto`, `fun`, `info`, `roleplay`, and `utility`.
 - **Full EN & ES Localization:** Bilingual responses, UI components, and Discord slash command/option/choice localizations (`es-ES`, `es-419`), persisted per user via atomic multi-file JSON (`data/db/users.json`).
-- **Static Website (`web/`)
+- **Static Website (`web/`)**
 
 ## Prerequisites
 
