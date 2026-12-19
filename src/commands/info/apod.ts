@@ -35,6 +35,50 @@ interface ApodResponse {
 
 const apodCache = new MemoryCache<ApodResponse>(60_000);
 
+function decodeXml(str: string): string {
+	return str
+		.replace(/&#039;/g, "'")
+		.replace(/&apos;/g, "'")
+		.replace(/&quot;/g, '"')
+		.replace(/&amp;/g, "&")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.trim();
+}
+
+async function fetchNasaIotdFallback(): Promise<ApodResponse | null> {
+	const res = await fetch("https://www.nasa.gov/feeds/iotd-feed/", {
+		signal: AbortSignal.timeout(10_000),
+	});
+	if (!res.ok) return null;
+	const xml = await res.text();
+	const itemMatch = xml.match(/<item>([\s\S]*?)<\/item>/);
+	if (!itemMatch) return null;
+	const block = itemMatch[1];
+
+	const title = block.match(/<title>([\s\S]*?)<\/title>/)?.[1];
+	const desc = block.match(/<description>([\s\S]*?)<\/description>/)?.[1];
+	const pubDate = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1];
+	const imgUrl = block.match(/<enclosure[^>]+url="([^"]+)"/)?.[1];
+	const pageUrl = block.match(/<link>([\s\S]*?)<\/link>/)?.[1];
+
+	if (!title || !imgUrl) return null;
+	const parsedDate = pubDate ? new Date(pubDate) : null;
+	const dateStr =
+		parsedDate && !Number.isNaN(parsedDate.getTime())
+			? parsedDate.toISOString().slice(0, 10)
+			: undefined;
+
+	return {
+		title: decodeXml(title),
+		date: dateStr,
+		explanation: desc ? decodeXml(desc) : undefined,
+		media_type: "image",
+		url: imgUrl,
+		hdurl: pageUrl ? decodeXml(pageUrl) : imgUrl,
+	};
+}
+
 const command: Command = {
 	data: slashCommand(
 		["info", "apod"],
@@ -49,13 +93,21 @@ const command: Command = {
 			let data = apodCache.get("today");
 			if (!data) {
 				const apiKey = process.env.NASA_API_KEY?.trim() || "DEMO_KEY";
-				data = await fetchJson<ApodResponse>(
-					`https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(apiKey)}`,
-				);
-				apodCache.set("today", data, 60 * 60_000);
+				try {
+					data = await fetchJson<ApodResponse>(
+						`https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(apiKey)}`,
+						{ signal: AbortSignal.timeout(4_000) },
+					);
+				} catch {
+					const fallback = await fetchNasaIotdFallback();
+					if (fallback) data = fallback;
+				}
+				if (data?.title) {
+					apodCache.set("today", data, 60 * 60_000);
+				}
 			}
 
-			if (!data.title) {
+			if (!data?.title) {
 				throw new Error("No APOD data");
 			}
 
