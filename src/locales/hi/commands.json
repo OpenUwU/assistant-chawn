@@ -882,6 +882,26 @@
 		"info.character": {
 			"name": "character",
 			"description": "AniList पर एनीमे या मंगा किरदार खोजें।"
+		},
+		"utility.chmod": {
+			"name": "chmod",
+			"description": "Unix chmod अनुमतियाँ (755 या rwxr-xr-x) बदलें और समझें।"
+		},
+		"utility.binary": {
+			"name": "binary",
+			"description": "टेक्स्ट, बाइनरी, हेक्स और दशमलव के बीच बदलें।"
+		},
+		"info.crates": {
+			"name": "crates",
+			"description": "crates.io पर Rust क्रेट खोजें।"
+		},
+		"info.pokedex": {
+			"name": "pokedex",
+			"description": "पोकेडेक्स में पोकेमॉन खोजें।"
+		},
+		"info.iss": {
+			"name": "iss",
+			"description": "ISS की लाइव स्थिति और अंतरिक्ष यात्री देखें।"
 		}
 	}
 }

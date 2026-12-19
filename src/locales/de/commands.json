@@ -882,6 +882,26 @@
 		"info.character": {
 			"name": "character",
 			"description": "Sucht einen Anime-/Manga-Charakter auf AniList."
+		},
+		"utility.chmod": {
+			"name": "chmod",
+			"description": "Konvertiert und erklärt Unix-Rechte (z. B. 755)."
+		},
+		"utility.binary": {
+			"name": "binary",
+			"description": "Konvertiert zwischen Text, Binär, Hex und Dezimal."
+		},
+		"info.crates": {
+			"name": "crates",
+			"description": "Sucht ein Rust-Crate auf crates.io."
+		},
+		"info.pokedex": {
+			"name": "pokedex",
+			"description": "Sucht ein Pokémon im Pokédex."
+		},
+		"info.iss": {
+			"name": "iss",
+			"description": "Zeigt die Live-Position der ISS und Crew."
 		}
 	}
 }

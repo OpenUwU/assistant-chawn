@@ -399,5 +399,19 @@
 	"case": {
 		"title": "ケース変換",
 		"empty": "変換するテキストを入力してください。"
+	},
+	"chmod": {
+		"title": "Unix パーミッション",
+		"invalid": "3桁の8進数（例: `755`）または記号（例: `rwxr-xr-x`）を入力してください。",
+		"owner": "所有者",
+		"group": "グループ",
+		"public": "その他"
+	},
+	"binary": {
+		"encodeTitle": "2進数・16進数エンコード",
+		"decodeTitle": "デコード結果",
+		"numberTitle": "基数変換",
+		"invalidBinary": "有効な8ビットの2進数を入力してください。",
+		"invalidNumber": "0以上の有効な整数を入力してください。"
 	}
 }

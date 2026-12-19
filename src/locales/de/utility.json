@@ -399,5 +399,19 @@
 	"case": {
 		"title": "Schreibweisen-Konverter",
 		"empty": "Bitte gib einen Text zum Konvertieren an."
+	},
+	"chmod": {
+		"title": "Unix-Berechtigungen",
+		"invalid": "Gib einen 3-stelligen Oktalmodus (z. B. `755`) oder symbolisch (`rwxr-xr-x`) an.",
+		"owner": "Besitzer",
+		"group": "Gruppe",
+		"public": "Öffentlich"
+	},
+	"binary": {
+		"encodeTitle": "Binär & Hex kodiert",
+		"decodeTitle": "Dekodiertes Binär",
+		"numberTitle": "Zahlensysteme",
+		"invalidBinary": "Gib eine gültige 8-Bit-Binärfolge an.",
+		"invalidNumber": "Gib eine gültige nicht-negative Ganzzahl an."
 	}
 }

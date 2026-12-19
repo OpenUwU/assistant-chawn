@@ -399,5 +399,19 @@
 	"case": {
 		"title": "Convertisseur de casse",
 		"empty": "Veuillez fournir un texte à convertir."
+	},
+	"chmod": {
+		"title": "Permissions Unix",
+		"invalid": "Entrez un mode octal à 3 chiffres (ex. `755`) ou symbolique (`rwxr-xr-x`).",
+		"owner": "Propriétaire",
+		"group": "Groupe",
+		"public": "Public"
+	},
+	"binary": {
+		"encodeTitle": "Encodé en binaire et hex",
+		"decodeTitle": "Binaire décodé",
+		"numberTitle": "Bases numériques",
+		"invalidBinary": "Fournissez une chaîne binaire valide sur 8 bits.",
+		"invalidNumber": "Fournissez un entier positif ou nul."
 	}
 }

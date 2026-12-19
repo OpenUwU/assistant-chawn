@@ -268,5 +268,33 @@
 		"appearances": "登場作品",
 		"bio": "プロフィール",
 		"openBtn": "AniList で開く"
+	},
+	"crates": {
+		"invalid": "有効な crate 名を入力してください。",
+		"notFound": "crates.io に `{crate}` が見つかりませんでした。",
+		"noDesc": "説明はありません。",
+		"version": "バージョン",
+		"downloads": "総ダウンロード数",
+		"recent": "最近のダウンロード",
+		"updated": "更新日"
+	},
+	"pokedex": {
+		"invalid": "有効なポケモン名または図鑑番号を入力してください。",
+		"notFound": "ポケモン `{pokemon}` が見つかりませんでした。",
+		"types": "タイプ",
+		"size": "高さ / 重さ",
+		"abilities": "特性",
+		"stats": "種族値",
+		"total": "合計"
+	},
+	"iss": {
+		"title": "国際宇宙ステーション (ISS)",
+		"coords": "座標",
+		"altitude": "高度",
+		"velocity": "速度",
+		"visibility": "視認性",
+		"updated": "更新",
+		"crew": "現在宇宙にいる宇宙飛行士 ({count})",
+		"fetchError": "ISS の位置情報の取得に失敗しました。"
 	}
 }

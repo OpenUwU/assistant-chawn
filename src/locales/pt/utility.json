@@ -399,5 +399,19 @@
 	"case": {
 		"title": "Conversor de formato",
 		"empty": "Informe um texto para converter."
+	},
+	"chmod": {
+		"title": "Permissões Unix",
+		"invalid": "Informe um modo octal de 3 dígitos (ex. `755`) ou simbólico (`rwxr-xr-x`).",
+		"owner": "Dono",
+		"group": "Grupo",
+		"public": "Público"
+	},
+	"binary": {
+		"encodeTitle": "Codificado em binário e hex",
+		"decodeTitle": "Binário decodificado",
+		"numberTitle": "Bases numéricas",
+		"invalidBinary": "Informe uma sequência binária válida de 8 bits.",
+		"invalidNumber": "Informe um inteiro não negativo válido."
 	}
 }

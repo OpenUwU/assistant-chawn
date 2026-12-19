@@ -268,5 +268,33 @@
 		"appearances": "Appears In",
 		"bio": "Biography",
 		"openBtn": "Open on AniList"
+	},
+	"crates": {
+		"invalid": "Provide a valid crates.io crate name.",
+		"notFound": "Crate `{crate}` not found on crates.io.",
+		"noDesc": "No description provided.",
+		"version": "Version",
+		"downloads": "Total Downloads",
+		"recent": "Recent Downloads",
+		"updated": "Updated"
+	},
+	"pokedex": {
+		"invalid": "Provide a valid Pokémon name or Pokédex number.",
+		"notFound": "Pokémon `{pokemon}` not found.",
+		"types": "Types",
+		"size": "Height / Weight",
+		"abilities": "Abilities",
+		"stats": "Base Stats",
+		"total": "Total"
+	},
+	"iss": {
+		"title": "International Space Station (ISS)",
+		"coords": "Coordinates",
+		"altitude": "Altitude",
+		"velocity": "Velocity",
+		"visibility": "Visibility",
+		"updated": "Updated",
+		"crew": "Astronauts Currently in Space ({count})",
+		"fetchError": "Failed to fetch live ISS telemetry."
 	}
 }

@@ -882,6 +882,26 @@
 		"info.character": {
 			"name": "character",
 			"description": "AniList でアニメ・マンガのキャラクターを検索します。"
+		},
+		"utility.chmod": {
+			"name": "chmod",
+			"description": "Unix パーミッション (755 / rwxr-xr-x) を変換・解説します。"
+		},
+		"utility.binary": {
+			"name": "binary",
+			"description": "テキスト・2進数・16進数・10進数を変換します。"
+		},
+		"info.crates": {
+			"name": "crates",
+			"description": "crates.io で Rust クレートを検索します。"
+		},
+		"info.pokedex": {
+			"name": "pokedex",
+			"description": "ポケモン図鑑でポケモンを検索します。"
+		},
+		"info.iss": {
+			"name": "iss",
+			"description": "国際宇宙ステーション (ISS) の現在位置とクルーを表示します。"
 		}
 	}
 }

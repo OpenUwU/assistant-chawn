@@ -1,5 +1,17 @@
 [
 	{
+		"version": "2.4.0",
+		"date": "2026-12-20",
+		"title": "System Utilities, Crates, Pokédex & Live ISS",
+		"changes": [
+			"Added `/utility chmod` for octal and symbolic Unix permission conversion",
+			"Added `/utility binary` (`encode`, `decode`, `number`) for text/binary/hex/octal conversions",
+			"Added `/info crates` for crates.io Rust package lookups",
+			"Added `/info pokedex` for PokéAPI Pokémon stats, abilities, and artwork",
+			"Added `/info iss` for live International Space Station telemetry and crew"
+		]
+	},
+	{
 		"version": "2.3.0",
 		"date": "2026-12-20",
 		"title": "Dev Utilities, CoinGecko Trending & AniList Characters",

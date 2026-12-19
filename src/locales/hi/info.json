@@ -268,5 +268,33 @@
 		"appearances": "प्रमुख उपस्थिति",
 		"bio": "परिचय",
 		"openBtn": "AniList पर खोलें"
+	},
+	"crates": {
+		"invalid": "मान्य crates.io क्रेट नाम दें।",
+		"notFound": "crates.io पर क्रेट `{crate}` नहीं मिला।",
+		"noDesc": "कोई विवरण नहीं।",
+		"version": "संस्करण",
+		"downloads": "कुल डाउनलोड",
+		"recent": "हालिया डाउनलोड",
+		"updated": "अपडेट"
+	},
+	"pokedex": {
+		"invalid": "मान्य पोकेमॉन नाम या पोकेडेक्स नंबर दें।",
+		"notFound": "पोकेमॉन `{pokemon}` नहीं मिला।",
+		"types": "प्रकार",
+		"size": "ऊँचाई / वज़न",
+		"abilities": "क्षमताएँ",
+		"stats": "बेस स्टैट्स",
+		"total": "कुल"
+	},
+	"iss": {
+		"title": "अंतर्राष्ट्रीय अंतरिक्ष स्टेशन (ISS)",
+		"coords": "निर्देशांक",
+		"altitude": "ऊँचाई",
+		"velocity": "वेग",
+		"visibility": "दृश्यता",
+		"updated": "अपडेट",
+		"crew": "अभी अंतरिक्ष में अंतरिक्ष यात्री ({count})",
+		"fetchError": "लाइव ISS डेटा प्राप्त करने में विफल।"
 	}
 }

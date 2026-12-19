@@ -399,5 +399,19 @@
 	"case": {
 		"title": "Case Converter",
 		"empty": "Please provide text to convert."
+	},
+	"chmod": {
+		"title": "Unix Permissions",
+		"invalid": "Enter a 3-digit octal mode (e.g. `755`) or symbolic string (e.g. `rwxr-xr-x`).",
+		"owner": "Owner",
+		"group": "Group",
+		"public": "Public"
+	},
+	"binary": {
+		"encodeTitle": "Binary & Hex Encoded",
+		"decodeTitle": "Decoded Binary",
+		"numberTitle": "Number Bases",
+		"invalidBinary": "Provide a valid 8-bit binary string (e.g. `01001000 01101001`).",
+		"invalidNumber": "Provide a valid non-negative integer."
 	}
 }
