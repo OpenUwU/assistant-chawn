@@ -67,11 +67,6 @@
 		"emptyText": "Por favor proporciona texto para generar el hash.",
 		"title": "Resultado del Hash"
 	},
-	"language": {
-		"title": "Configuracion de Idioma",
-		"set": "El idioma del bot ahora esta configurado en **{name}**.",
-		"reset": "El idioma del bot ahora esta en **Automatico** (sigue el idioma de tu cliente de Discord)."
-	},
 	"lookup": {
 		"invalidDomain": "Eso no parece un dominio válido.",
 		"noRecords": "No se encontraron registros {type} para `{domain}`.",

@@ -1,5 +1,17 @@
 {
 	"commands": {
+		"config": {
+			"name": "config",
+			"description": "Comandos de configuración"
+		},
+		"config.language": {
+			"name": "idioma",
+			"description": "Configura tu idioma preferido para el bot."
+		},
+		"config.setup": {
+			"name": "configurar",
+			"description": "Configura el idioma y verifica los Mensajes Directos."
+		},
 		"crypto": {
 			"name": "cripto",
 			"description": "Comandos de criptomonedas"
@@ -291,10 +303,6 @@
 		"utility.hash": {
 			"name": "hash",
 			"description": "Genera el hash de un texto usando MD5 o SHA."
-		},
-		"utility.language": {
-			"name": "idioma",
-			"description": "Configura tu idioma preferido para el bot."
 		},
 		"utility.lookup": {
 			"name": "buscar",

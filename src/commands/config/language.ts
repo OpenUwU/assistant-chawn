@@ -23,7 +23,7 @@ import {
 
 const command: Command = {
 	data: slashCommand(
-		["utility", "language"],
+		["config", "language"],
 		"Set your preferred bot language.",
 		[
 			stringOption("language", "Language to use", true, {
@@ -46,15 +46,15 @@ const command: Command = {
 
 		const message =
 			choice === "auto"
-				? t(activeLocale, "utility.language.reset")
-				: t(activeLocale, "utility.language.set", {
+				? t(activeLocale, "config.language.reset")
+				: t(activeLocale, "config.language.set", {
 						name: LANGUAGE_NAMES[choice],
 					});
 
 		await editReply(interaction, client, {
 			components: [
 				baseContainer([
-					TextDisplay(`### ${t(activeLocale, "utility.language.title")}`),
+					TextDisplay(`### ${t(activeLocale, "config.language.title")}`),
 					Separator(),
 					TextDisplay(message),
 				]),

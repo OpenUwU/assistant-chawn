@@ -1,0 +1,25 @@
+{
+	"language": {
+		"title": "Language Settings",
+		"set": "Your bot language is now set to **{name}**.",
+		"reset": "Your bot language is now set to **Auto** (follows your Discord client locale, defaulting to English)."
+	},
+	"setup": {
+		"title": "Bot Setup",
+		"languageLabel": "Language",
+		"languageAuto": "Auto ({name})",
+		"dmLabel": "Direct Messages",
+		"dmVerified": "Enabled",
+		"dmNotVerified": "Not verified",
+		"dmInstructions": "User-install bots can only DM you after you open a DM with them first.\n1. Click **Open Bot Profile** and send any message (e.g. `hi`) to the bot.\n2. Come back here and click **Verify DM**.",
+		"langPlaceholder": "Change language...",
+		"langOptionAuto": "Auto (Discord locale)",
+		"langOptionEn": "English",
+		"langOptionEs": "Español (Spanish)",
+		"openProfile": "Open Bot Profile",
+		"verifyDm": "Verify DM",
+		"dmTestMessage": "DM check succeeded! You can now receive Direct Messages from Ui.",
+		"dmVerifySuccess": "DM verified and saved! Future DM features are now enabled for your account.",
+		"dmVerifyFailed": "Could not send you a DM yet. Open the bot profile, send it a message first, then click **Verify DM** again."
+	}
+}

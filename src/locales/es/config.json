@@ -1,0 +1,25 @@
+{
+	"language": {
+		"title": "Configuración de Idioma",
+		"set": "El idioma del bot ahora está configurado en **{name}**.",
+		"reset": "El idioma del bot ahora está en **Automático** (sigue el idioma de tu cliente de Discord)."
+	},
+	"setup": {
+		"title": "Configuración del Bot",
+		"languageLabel": "Idioma",
+		"languageAuto": "Automático ({name})",
+		"dmLabel": "Mensajes Directos",
+		"dmVerified": "Habilitado",
+		"dmNotVerified": "No verificado",
+		"dmInstructions": "Los bots instalados por usuario solo pueden enviarte DM después de que abras un DM con ellos primero.\n1. Pulsa **Abrir Perfil del Bot** y envíale cualquier mensaje (ej. `hola`).\n2. Vuelve aquí y pulsa **Verificar DM**.",
+		"langPlaceholder": "Cambiar idioma...",
+		"langOptionAuto": "Automático (idioma de Discord)",
+		"langOptionEn": "English (Inglés)",
+		"langOptionEs": "Español",
+		"openProfile": "Abrir Perfil del Bot",
+		"verifyDm": "Verificar DM",
+		"dmTestMessage": "¡Verificación de DM exitosa! Ahora puedes recibir Mensajes Directos de Ui.",
+		"dmVerifySuccess": "¡DM verificado y guardado! Las funciones de DM ahora están habilitadas para tu cuenta.",
+		"dmVerifyFailed": "Aún no se pudo enviarte un DM. Abre el perfil del bot, envíale un mensaje primero y luego pulsa **Verificar DM** de nuevo."
+	}
+}

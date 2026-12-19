@@ -67,11 +67,6 @@
 		"emptyText": "Please provide text to hash.",
 		"title": "Hash Result"
 	},
-	"language": {
-		"title": "Language Settings",
-		"set": "Your bot language is now set to **{name}**.",
-		"reset": "Your bot language is now set to **Auto** (follows your Discord client locale, defaulting to English)."
-	},
 	"lookup": {
 		"invalidDomain": "That doesn't look like a valid domain.",
 		"noRecords": "No {type} records found for `{domain}`.",

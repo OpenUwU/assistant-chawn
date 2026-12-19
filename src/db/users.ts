@@ -11,9 +11,36 @@ export type SupportedLocale = "en" | "es";
 
 export interface UserRecord {
 	language?: SupportedLocale;
+	dmEnabled?: boolean;
 }
 
 export const usersDb = new JsonDb<UserRecord>("users");
+
+export function isUserDmEnabled(userId: string): boolean {
+	return usersDb.get(userId)?.dmEnabled === true;
+}
+
+export function setUserDmEnabled(userId: string, enabled: boolean): void {
+	if (!enabled) {
+		const existing = usersDb.get(userId);
+		if (!existing) return;
+		delete existing.dmEnabled;
+		if (Object.keys(existing).length === 0) {
+			usersDb.delete(userId);
+		} else {
+			usersDb.markDirty();
+		}
+		return;
+	}
+
+	const existing = usersDb.get(userId);
+	if (existing) {
+		existing.dmEnabled = true;
+		usersDb.markDirty();
+	} else {
+		usersDb.set(userId, { dmEnabled: true });
+	}
+}
 
 export function getUserLanguage(userId: string): SupportedLocale | null {
 	const lang = usersDb.get(userId)?.language;

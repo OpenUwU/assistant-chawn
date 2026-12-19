@@ -8,11 +8,13 @@
 import { getUserLanguage, type SupportedLocale } from "../db/users.js";
 import type { APIInteraction } from "../discord/types.js";
 import enCommon from "../locales/en/common.json" with { type: "json" };
+import enConfig from "../locales/en/config.json" with { type: "json" };
 import enCrypto from "../locales/en/crypto.json" with { type: "json" };
 import enFun from "../locales/en/fun.json" with { type: "json" };
 import enInfo from "../locales/en/info.json" with { type: "json" };
 import enUtility from "../locales/en/utility.json" with { type: "json" };
 import esCommon from "../locales/es/common.json" with { type: "json" };
+import esConfig from "../locales/es/config.json" with { type: "json" };
 import esCrypto from "../locales/es/crypto.json" with { type: "json" };
 import esFun from "../locales/es/fun.json" with { type: "json" };
 import esInfo from "../locales/es/info.json" with { type: "json" };
@@ -26,6 +28,7 @@ type LocaleTree = Record<string, unknown>;
 const LOCALES: Record<SupportedLocale, Record<string, LocaleTree>> = {
 	en: {
 		common: enCommon,
+		config: enConfig,
 		info: enInfo,
 		utility: enUtility,
 		fun: enFun,
@@ -33,6 +36,7 @@ const LOCALES: Record<SupportedLocale, Record<string, LocaleTree>> = {
 	},
 	es: {
 		common: esCommon,
+		config: esConfig,
 		info: esInfo,
 		utility: esUtility,
 		fun: esFun,
