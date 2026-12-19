@@ -24,7 +24,10 @@ export const commandPaths = new WeakMap<
 export function getCommandPath(
 	data: RESTPostAPIApplicationCommandsJSONBody,
 ): string[] {
-	return commandPaths.get(data) ?? [clampCommandName(data.name, true)];
+	const isChatInput =
+		(data.type ?? ApplicationCommandType.ChatInput) ===
+		ApplicationCommandType.ChatInput;
+	return commandPaths.get(data) ?? [clampCommandName(data.name, isChatInput)];
 }
 
 function sortOptionsRequiredFirst(

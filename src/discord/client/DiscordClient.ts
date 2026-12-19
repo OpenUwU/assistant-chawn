@@ -32,7 +32,7 @@ export interface DiscordClientOptions {
  */
 export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 	readonly rest: DiscordREST;
-	readonly gateway: WebSocketShard;
+	private readonly singleGateway?: WebSocketShard;
 	readonly shardManager?: ShardManager;
 	applicationId: string;
 	user: APIUser | null = null;
@@ -59,29 +59,28 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 				onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
 			});
 			this.shardManager.on("error", (err) => this.emit("error", err));
-			// Expose first shard once connected or fallback single-shard handle
-			this.gateway = new WebSocketShard({
-				token: options.token,
-				intents,
-				presence: options.presence,
-				getGatewayUrl: () => this.rest.getGateway(),
-				onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
-			});
 		} else {
-			this.gateway = new WebSocketShard({
+			this.singleGateway = new WebSocketShard({
 				token: options.token,
 				intents,
 				presence: options.presence,
 				getGatewayUrl: () => this.rest.getGateway(),
 				onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
 			});
-			this.gateway.on("error", (err) => this.emit("error", err));
+			this.singleGateway.on("error", (err) => this.emit("error", err));
 		}
+	}
+
+	get gateway(): WebSocketShard {
+		if (this.singleGateway) return this.singleGateway;
+		const first = this.shardManager?.shards.get(0);
+		if (first) return first;
+		throw new Error("Gateway shard not initialized yet; call connect() first.");
 	}
 
 	private handleReady(ready: APIReadyDispatch): void {
 		this.user = ready.user;
-		this.readyTimestamp = Date.now();
+		this.readyTimestamp ??= Date.now();
 		if (ready.application?.id) {
 			this.applicationId = ready.application.id;
 		}
@@ -99,14 +98,28 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 	}
 
 	get wsPing(): number {
-		return this.shardManager ? this.shardManager.wsPing : this.gateway.wsPing;
+		return this.shardManager
+			? this.shardManager.wsPing
+			: (this.singleGateway?.wsPing ?? -1);
+	}
+
+	getPing(): number {
+		return this.wsPing;
+	}
+
+	setPresence(presence: GatewayPresence): void {
+		if (this.shardManager) {
+			this.shardManager.setPresence(presence);
+		} else {
+			this.singleGateway?.setPresence(presence);
+		}
 	}
 
 	async connect(): Promise<void> {
 		if (this.shardManager) {
 			await this.shardManager.connect();
 		} else {
-			await this.gateway.connect();
+			await this.singleGateway?.connect();
 		}
 		if (this.useKeepAlive) {
 			this.rest.startKeepAlive();
@@ -118,7 +131,7 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 		if (this.shardManager) {
 			this.shardManager.close();
 		} else {
-			this.gateway.close();
+			this.singleGateway?.close();
 		}
 	}
 }

@@ -91,7 +91,9 @@ export function thumbnail(
 		type: ComponentType.Thumbnail,
 		media: { url: truncate(url, 2048) },
 	};
-	if (description !== undefined) comp.description = truncate(description, 1024);
+	if (description !== undefined && description.trim().length > 0) {
+		comp.description = truncate(description, 1024);
+	}
 	if (spoiler) comp.spoiler = true;
 	if (size !== undefined) comp.size = size;
 	return comp;
@@ -113,7 +115,7 @@ export function mediaGallery(
 		type: ComponentType.MediaGallery,
 		items: items.slice(0, 10).map((item) => ({
 			media: { url: truncate(item.media.url, 2048) },
-			...(item.description !== undefined
+			...(item.description !== undefined && item.description.trim().length > 0
 				? { description: truncate(item.description, 1024) }
 				: {}),
 			...(item.spoiler !== undefined ? { spoiler: item.spoiler } : {}),
@@ -139,7 +141,6 @@ export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
 	return {
 		type: ComponentType.Collapsible,
 		items: items
-			.filter((item) => item.components.length > 0)
 			.slice(0, 10)
 			.map((item) => ({
 				label: nonEmptyText(item.label, "Details", 100),
@@ -150,7 +151,8 @@ export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
 				components: item.components.filter(
 					(c) => c.type !== ComponentType.Collapsible,
 				),
-			})),
+			}))
+			.filter((item) => item.components.length > 0),
 	};
 }
 

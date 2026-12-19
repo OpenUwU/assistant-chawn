@@ -1,5 +1,17 @@
 [
 	{
+		"version": "2.6.1",
+		"date": "2026-12-20",
+		"title": "Sharding, Gateway & REST Hardening",
+		"changes": [
+			"Hardened `ShardManager` with `READY`-gated `max_concurrency` Identify pacing, `session_start_limit` checks, and `getPing()`",
+			"Added unified `setPresence()` and `getPing()` delegation on `DiscordClient` and preserved `readyTimestamp` across multiple shards",
+			"Fixed `WebSocketShard` reconnect/Invalid Session timer races, `close()`/`connect()` cancellation, and `outboundTimestamps` cleanup",
+			"Prevented concurrent interaction followups from serializing on a single route queue and guarded `REST` bucket deletion races",
+			"Fixed `commandTree` duplicate subcommand checks and 100-char select option deduplication / `min_values` defaults in builders"
+		]
+	},
+	{
 		"version": "2.6.0",
 		"date": "2026-12-20",
 		"title": "Modular Discord Client Architecture & Full Audit",

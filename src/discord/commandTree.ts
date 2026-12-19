@@ -29,6 +29,7 @@ export function getCommandKey(command: Command): string {
 		(command.data.type ?? ApplicationCommandType.ChatInput) ===
 		ApplicationCommandType.ChatInput;
 	return getCommandPath(command.data)
+		.slice(0, 3)
 		.map((seg, i, arr) =>
 			normalizeSegment(seg, isChatInput || i < arr.length - 1),
 		)
@@ -97,13 +98,24 @@ export function buildDeployPayload(
 						);
 						continue;
 					}
+					const validSubOpts = structuredClone(
+						(childOptions ?? []).filter(
+							(opt) => opt.type === ApplicationCommandOptionType.SubCommand,
+						),
+					);
 					const existingGroup = subcommandGroups.get(subName);
 					if (existingGroup) {
 						existingGroup.description = cmd.data.description;
-						const merged = [
-							...(existingGroup.options ?? []),
-							...structuredClone(childOptions ?? []),
-						];
+						const seenSubs = new Set(
+							(existingGroup.options ?? []).map((o) => o.name),
+						);
+						const merged = [...(existingGroup.options ?? [])];
+						for (const opt of validSubOpts) {
+							if (!seenSubs.has(opt.name)) {
+								seenSubs.add(opt.name);
+								merged.push(opt);
+							}
+						}
 						if (merged.length > 25) {
 							logger.error(
 								`Subcommand group "/${root} ${subName}" has ${merged.length} options (Discord limit is 25).`,
@@ -111,17 +123,16 @@ export function buildDeployPayload(
 						}
 						existingGroup.options = merged.slice(0, 25);
 					} else {
-						const opts = childOptions ? structuredClone(childOptions) : [];
-						if (opts.length > 25) {
+						if (validSubOpts.length > 25) {
 							logger.error(
-								`Subcommand group "/${root} ${subName}" has ${opts.length} options (Discord limit is 25).`,
+								`Subcommand group "/${root} ${subName}" has ${validSubOpts.length} options (Discord limit is 25).`,
 							);
 						}
 						const groupOption: ApplicationCommandOption = {
 							type: ApplicationCommandOptionType.SubCommandGroup,
 							name: subName,
 							description: cmd.data.description,
-							options: opts.slice(0, 25),
+							options: validSubOpts.slice(0, 25),
 						};
 						subcommandGroups.set(subName, groupOption);
 						options.push(groupOption);
@@ -133,6 +144,10 @@ export function buildDeployPayload(
 					logger.error(
 						`Subcommand "/${root} ${subName}" collides with an existing subcommand group of the same name.`,
 					);
+					continue;
+				}
+				if (subcommandNames.has(subName)) {
+					logger.error(`Duplicate subcommand "/${root} ${subName}"; skipping.`);
 					continue;
 				}
 				subcommandNames.add(subName);
@@ -177,6 +192,12 @@ export function buildDeployPayload(
 			if (cmd.data.options !== undefined) {
 				subOpt.options = structuredClone(cmd.data.options).slice(0, 25);
 			}
+			if (groupOpt.options!.some((o) => o.name === subName)) {
+				logger.error(
+					`Duplicate subcommand "/${root} ${groupName} ${subName}"; skipping.`,
+				);
+				continue;
+			}
 			if (groupOpt.options!.length < 25) {
 				groupOpt.options!.push(subOpt);
 			} else {
@@ -192,7 +213,8 @@ export function buildDeployPayload(
 			);
 		}
 
-		const firstData = cmds[0].data as RESTPostAPIApplicationCommandsJSONBody;
+		const firstData = (cmds.find((c) => getCommandPath(c.data).length > 1)
+			?.data ?? cmds[0].data) as RESTPostAPIApplicationCommandsJSONBody;
 		const rootPayload: RESTPostAPIApplicationCommandsJSONBody = {
 			name: root,
 			description: `${root} commands`.slice(0, 100),

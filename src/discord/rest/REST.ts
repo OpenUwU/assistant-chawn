@@ -172,6 +172,7 @@ export class DiscordREST {
 	}
 
 	private async acquireGlobalSlot(signal?: AbortSignal): Promise<void> {
+		signal?.throwIfAborted?.();
 		while (true) {
 			let release!: () => void;
 			const prev = this.globalLock;
@@ -216,6 +217,7 @@ export class DiscordREST {
 		routeKey: string,
 		signal?: AbortSignal,
 	): Promise<void> {
+		signal?.throwIfAborted?.();
 		const bucketId = this.routeToBucket.get(routeKey);
 		if (!bucketId) return;
 
@@ -224,12 +226,16 @@ export class DiscordREST {
 
 		const now = Date.now();
 		if (state.resetAt <= now) {
-			this.buckets.delete(bucketId);
+			if (this.buckets.get(bucketId) === state) {
+				this.buckets.delete(bucketId);
+			}
 			return;
 		}
 		if (state.remaining <= 0) {
 			await sleep(state.resetAt - now, signal);
-			this.buckets.delete(bucketId);
+			if (this.buckets.get(bucketId) === state) {
+				this.buckets.delete(bucketId);
+			}
 		}
 	}
 
@@ -472,13 +478,18 @@ export class DiscordREST {
 		const existing = Array.isArray(payload.attachments)
 			? (payload.attachments as Array<Record<string, unknown>>)
 			: [];
-		const fileAttachments = files.map((file, index) => ({
-			...existing[index],
-			id: index,
-			filename: file.name,
-		}));
-		const extraExisting = existing.slice(files.length);
-		payload.attachments = [...fileAttachments, ...extraExisting];
+		const fileAttachments = files.map((file, index) => {
+			const match = existing.find((e) => e.id === index);
+			return {
+				...match,
+				id: index,
+				filename: file.name,
+			};
+		});
+		const preserved = existing.filter(
+			(e) => typeof e.id !== "number" || e.id < 0 || e.id >= files.length,
+		);
+		payload.attachments = [...preserved, ...fileAttachments];
 
 		formData.append(
 			"payload_json",

@@ -156,6 +156,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	async connect(): Promise<void> {
 		this.shouldReconnect = true;
 		const gw = await this.getGatewayUrl();
+		if (!this.shouldReconnect) return;
 		const baseUrl = typeof gw === "string" ? gw : gw.url;
 		this.openWebSocket(buildGatewayUrl(baseUrl));
 	}
@@ -225,7 +226,12 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					clearTimeout(this.helloTimer);
 					this.helloTimer = null;
 				}
-				const d = payload.d as { heartbeat_interval: number };
+				const d = payload.d as { heartbeat_interval?: number } | undefined;
+				if (!d || typeof d.heartbeat_interval !== "number") {
+					this.errFn("Malformed Hello payload; reconnecting...");
+					this.scheduleReconnect(false);
+					break;
+				}
 				this.handleHello(d.heartbeat_interval);
 				break;
 			}
@@ -375,12 +381,14 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		);
 		const jitter = Math.floor(Math.random() * 4000);
 		// Per Discord Gateway spec, disconnect before opening a fresh connection to Identify
+		this.isReconnecting = true;
 		this.cleanupSocket();
 		if (this.reconnectTimer) {
 			clearTimeout(this.reconnectTimer);
 		}
 		this.reconnectTimer = setTimeout(() => {
 			this.reconnectTimer = null;
+			this.isReconnecting = false;
 			if (this.shouldReconnect) {
 				this.connect().catch((err) => {
 					this.errFn("Identify reconnect failed:", err);
@@ -424,8 +432,10 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			delay = 250;
 		} else {
 			this.reconnectAttempts++;
-			if (this.reconnectAttempts >= 3) {
+			if (this.reconnectAttempts >= 10) {
 				this.clearSession();
+			} else if (this.reconnectAttempts >= 2) {
+				this.resumeGatewayUrl = null;
 			}
 			delay = Math.min(30_000, 1000 * 2 ** (this.reconnectAttempts - 1));
 		}
@@ -434,16 +444,16 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			`Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`,
 		);
 
+		if (this.reconnectTimer) {
+			clearTimeout(this.reconnectTimer);
+		}
 		this.reconnectTimer = setTimeout(() => {
 			this.reconnectTimer = null;
 			this.isReconnecting = false;
 			if (!this.shouldReconnect) return;
 
 			if (this.resumeGatewayUrl) {
-				const resumeUrl = this.resumeGatewayUrl;
-				// Clear resumeGatewayUrl so a failed resume attempt falls back to getGatewayUrl()
-				this.resumeGatewayUrl = null;
-				this.openWebSocket(buildGatewayUrl(resumeUrl));
+				this.openWebSocket(buildGatewayUrl(this.resumeGatewayUrl));
 			} else {
 				this.connect().catch((err) => {
 					this.errFn("Reconnect failed:", err);
@@ -511,6 +521,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 
 	private cleanupSocket(): void {
 		this.stopHeartbeat();
+		this.outboundTimestamps = [];
 		if (this.helloTimer) {
 			clearTimeout(this.helloTimer);
 			this.helloTimer = null;

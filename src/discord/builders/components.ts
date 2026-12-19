@@ -119,6 +119,8 @@ function applySelectConfig(
 			minV,
 			Math.min(maxCap, Math.trunc(config.maxValues)),
 		);
+	} else if (base.min_values !== undefined && base.min_values > 1) {
+		base.max_values = base.min_values;
 	}
 	if (config?.disabled !== undefined) base.disabled = config.disabled;
 	if (config?.required !== undefined) base.required = config.required;
@@ -143,7 +145,8 @@ export function stringSelectMenu(
 	const mapped = options.slice(0, 25).map((opt, idx) => {
 		let val = truncate(opt.value || `option_${idx}`, 100);
 		if (seenValues.has(val)) {
-			val = truncate(`${val}_${idx}`, 100);
+			const suffix = `_${idx}`;
+			val = `${truncate(val, 100 - suffix.length)}${suffix}`;
 		}
 		seenValues.add(val);
 		return {

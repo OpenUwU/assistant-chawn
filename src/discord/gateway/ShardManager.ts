@@ -23,6 +23,24 @@ export interface ShardManagerOptions {
 }
 
 const IDENTIFY_BUCKET_COOLDOWN_MS = 5_200;
+const SHARD_READY_TIMEOUT_MS = 20_000;
+
+function waitForShardReady(shard: WebSocketShard): Promise<void> {
+	return new Promise((resolve) => {
+		let settled = false;
+		const done = () => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			shard.off("READY", done);
+			shard.off("error", done);
+			resolve();
+		};
+		const timer = setTimeout(done, SHARD_READY_TIMEOUT_MS);
+		shard.once("READY", done);
+		shard.once("error", done);
+	});
+}
 
 /**
  * Coordinates one or more WebSocketShards with Discord's `max_concurrency`
@@ -38,16 +56,30 @@ export class ShardManager extends TypedEventEmitter<GatewayDispatchEvents> {
 	}
 
 	async connect(): Promise<void> {
+		if (this.shards.size > 0) {
+			this.close();
+			this.shards.clear();
+		}
+
 		const info = await this.options.getGatewayBot();
 		const totalShards =
 			this.options.shardCount === "auto" ||
 			this.options.shardCount === undefined
 				? Math.max(1, info.shards)
 				: Math.max(1, this.options.shardCount);
-		const maxConcurrency = Math.max(
-			1,
-			info.session_start_limit?.max_concurrency ?? 1,
-		);
+
+		const limit = info.session_start_limit;
+		if (limit && limit.remaining < totalShards) {
+			if (limit.remaining <= 0 && limit.reset_after > 0) {
+				await new Promise((r) => setTimeout(r, limit.reset_after));
+			} else {
+				throw new Error(
+					`Insufficient session_start_limit (${limit.remaining}/${totalShards}); resets in ${limit.reset_after}ms`,
+				);
+			}
+		}
+
+		const maxConcurrency = Math.max(1, limit?.max_concurrency ?? 1);
 
 		for (
 			let bucketStart = 0;
@@ -73,7 +105,8 @@ export class ShardManager extends TypedEventEmitter<GatewayDispatchEvents> {
 				});
 				shard.on("error", (err) => this.emit("error", err));
 				this.shards.set(id, shard);
-				batch.push(shard.connect());
+				const readyPromise = waitForShardReady(shard);
+				batch.push(shard.connect().then(() => readyPromise));
 			}
 			await Promise.all(batch);
 			if (bucketStart + maxConcurrency < totalShards) {
@@ -98,6 +131,10 @@ export class ShardManager extends TypedEventEmitter<GatewayDispatchEvents> {
 			}
 		}
 		return count > 0 ? Math.round(sum / count) : -1;
+	}
+
+	getPing(): number {
+		return this.wsPing;
 	}
 
 	close(code = 1000): void {

@@ -38,7 +38,7 @@ export interface APIAttachment {
 }
 
 export interface APIRESTAttachment {
-	id: number;
+	id: number | string;
 	filename: string;
 	description?: string;
 }

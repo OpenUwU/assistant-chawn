@@ -24,7 +24,7 @@ const event: BotEvent<"READY"> = {
 		logger.info(`Logged in as ${data.user.username}`);
 		startReminderScheduler(client);
 
-		client.gateway.setPresence({
+		client.setPresence({
 			activities: [{ name: "lund lele", type: 2 }],
 			status: "online",
 		});

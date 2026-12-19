@@ -127,6 +127,8 @@ export function fileUpload(
 			minV,
 			Math.min(10, Math.trunc(config.maxValues)),
 		);
+	} else if (comp.min_values !== undefined && comp.min_values > 1) {
+		comp.max_values = comp.min_values;
 	}
 	if (config?.required !== undefined) comp.required = config.required;
 	if (config?.fileTypes && config.fileTypes.length > 0) {

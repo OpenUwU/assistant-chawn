@@ -20,7 +20,7 @@ const command: Command = {
 		const createdTimestamp =
 			Number(BigInt(interaction.id) >> 22n) + DISCORD_EPOCH;
 		const roundtrip = Math.max(0, Date.now() - createdTimestamp);
-		const wsPing = client.gateway.getPing();
+		const wsPing = client.getPing();
 		const wsPingDisplay =
 			wsPing >= 0 ? `${wsPing}ms` : t(locale, "utility.ping.measuring");
 
