@@ -1,11 +1,11 @@
 {
 	"help": {
-		"title": "Assistant Chawn — Ajuda",
-		"whatTitle": "O que é isto?",
-		"whatBody": "Assistant Chawn é um bot leve do Discord instalável pelo usuário, feito para **DMs do Bot** e **Canais Privados** (DMs e Grupos).",
+		"title": "Ui — Ajuda",
+		"whatTitle": "O que é o Ui?",
+		"whatBody": "Ui (Assistant Chawn) é um bot leve do Discord instalável pelo usuário para usar em **DMs do Bot**, **Canais Privados** e **Servidores**.",
 		"startTitle": "Primeiros Passos",
-		"startLine1": "Clique em **Instalar** abaixo para autorizar o aplicativo na sua conta do Discord.",
-		"startLine2": "Use os comandos de barra diretamente nas suas DMs com o bot ou em qualquer DM privada/em grupo.",
+		"startLine1": "Clique em **Instalar** abaixo para autorizar o Ui na sua conta do Discord.",
+		"startLine2": "Use os comandos de barra diretamente nas DMs com o bot, grupos ou qualquer servidor.",
 		"startLine3": "Execute {commands} para explorar todos os comandos disponíveis por categoria.",
 		"installBtn": "Instalar",
 		"supportBtn": "Servidor de Suporte"
@@ -23,9 +23,9 @@
 		"last": "última"
 	},
 	"botinfo": {
-		"title": "Informações do Bot",
-		"what": "O que é isto?",
-		"desc": "Assistant Chawn é um aplicativo do Discord instalável pelo usuário com diversos comandos e recursos utilitários.",
+		"title": "Ui — Informações do Bot",
+		"what": "O que é o Ui?",
+		"desc": "Ui (Assistant Chawn) é um aplicativo do Discord instalável pelo usuário com utilidades, cripto, lembretes, tags e mais.",
 		"commands": "Comandos",
 		"uptime": "Tempo Online",
 		"unknown": "desconhecido",
@@ -36,7 +36,7 @@
 		"websocket": "Websocket",
 		"runtime": "Runtime",
 		"measuring": "Medindo...",
-		"footer": "Assistant Chawn — por The OpenUwU Project"
+		"footer": "Ui (Assistant Chawn) — por The OpenUwU Project"
 	},
 	"github": {
 		"btn": "Repositório GitHub",

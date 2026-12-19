@@ -1,11 +1,11 @@
 {
 	"help": {
-		"title": "Assistant Chawn — ヘルプ",
-		"whatTitle": "これは何？",
-		"whatBody": "Assistant Chawn は、**BotのDM** や **プライベートチャンネル**（DMやグループDM）向けに作られた軽量なユーザーインストール型Discord Botです。",
+		"title": "Ui — ヘルプ",
+		"whatTitle": "Ui とは？",
+		"whatBody": "Ui (Assistant Chawn) は、**BotのDM**・**プライベートチャンネル**・**サーバー**で使える軽量なユーザーインストール型Discordアプリです。",
 		"startTitle": "はじめに",
-		"startLine1": "下の **インストール** をクリックして、あなたのDiscordアカウントにアプリを連携します。",
-		"startLine2": "BotとのDMやプライベート／グループDMでスラッシュコマンドを直接使えます。",
+		"startLine1": "下の **インストール** をクリックして、Discordアカウントに Ui を連携します。",
+		"startLine2": "BotとのDM、グループDM、または参加している任意のサーバーでスラッシュコマンドを使えます。",
 		"startLine3": "{commands} を実行すると、利用可能なすべてのコマンドをカテゴリ別に確認できます。",
 		"installBtn": "インストール",
 		"supportBtn": "サポートサーバー"
@@ -23,9 +23,9 @@
 		"last": "最後"
 	},
 	"botinfo": {
-		"title": "Bot情報",
-		"what": "これは何？",
-		"desc": "Assistant Chawn は、ニッチな便利コマンドや機能を備えたDiscordのユーザーインストール型アプリです。",
+		"title": "Ui — Bot情報",
+		"what": "Ui とは？",
+		"desc": "Ui (Assistant Chawn) は、便利ツール・暗号資産・リマインダー・タグ機能を備えたユーザーインストール型Discordアプリです。",
 		"commands": "コマンド数",
 		"uptime": "稼働時間",
 		"unknown": "不明",
@@ -36,7 +36,7 @@
 		"websocket": "Websocket",
 		"runtime": "ランタイム",
 		"measuring": "計測中...",
-		"footer": "Assistant Chawn — by The OpenUwU Project"
+		"footer": "Ui (Assistant Chawn) — by The OpenUwU Project"
 	},
 	"github": {
 		"btn": "GitHubリポジトリ",

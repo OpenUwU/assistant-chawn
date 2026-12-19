@@ -1,11 +1,11 @@
 {
 	"help": {
-		"title": "Assistant Chawn — सहायता",
-		"whatTitle": "यह क्या है?",
-		"whatBody": "Assistant Chawn एक हल्का, यूज़र-इंस्टॉल करने योग्य Discord बॉट है जिसे **बॉट DM** और **प्राइवेट चैनलों** (DM और ग्रुप DM) के लिए बनाया गया है।",
+		"title": "Ui — सहायता",
+		"whatTitle": "Ui क्या है?",
+		"whatBody": "Ui (Assistant Chawn) एक हल्का, यूज़र-इंस्टॉल करने योग्य Discord ऐप है जिसे आप **बॉट DM**, **प्राइवेट चैनलों** और **सर्वरों** में उपयोग कर सकते हैं।",
 		"startTitle": "शुरुआत कैसे करें",
-		"startLine1": "अपने Discord खाते पर ऐप को अधिकृत करने के लिए नीचे **इंस्टॉल करें** पर क्लिक करें।",
-		"startLine2": "बॉट के साथ अपने DM में या किसी भी प्राइवेट/ग्रुप DM में सीधे स्लैश कमांड का उपयोग करें।",
+		"startLine1": "अपने Discord खाते पर Ui को अधिकृत करने के लिए नीचे **इंस्टॉल करें** पर क्लिक करें।",
+		"startLine2": "बॉट के DM, ग्रुप DM या किसी भी सर्वर में सीधे स्लैश कमांड का उपयोग करें।",
 		"startLine3": "श्रेणी के अनुसार सभी उपलब्ध कमांड देखने के लिए {commands} चलाएं।",
 		"installBtn": "इंस्टॉल करें",
 		"supportBtn": "सपोर्ट सर्वर"
@@ -23,9 +23,9 @@
 		"last": "अंतिम"
 	},
 	"botinfo": {
-		"title": "बॉट जानकारी",
-		"what": "यह क्या है?",
-		"desc": "Assistant Chawn कुछ खास उपयोगिता कमांड और सुविधाओं वाला एक Discord यूज़र-इंस्टॉल ऐप है।",
+		"title": "Ui — बॉट जानकारी",
+		"what": "Ui क्या है?",
+		"desc": "Ui (Assistant Chawn) यूटिलिटी, क्रिप्टो, रिमाइंडर और टैग सुविधाओं वाला एक Discord यूज़र-इंस्टॉल ऐप है।",
 		"commands": "कमांड",
 		"uptime": "अपटाइम",
 		"unknown": "अज्ञात",
@@ -36,7 +36,7 @@
 		"websocket": "वेबसॉकेट",
 		"runtime": "रनटाइम",
 		"measuring": "मापा जा रहा है...",
-		"footer": "Assistant Chawn — The OpenUwU Project द्वारा"
+		"footer": "Ui (Assistant Chawn) — The OpenUwU Project द्वारा"
 	},
 	"github": {
 		"btn": "GitHub रिपॉजिटरी",

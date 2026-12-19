@@ -1,11 +1,11 @@
 {
 	"help": {
-		"title": "Assistant Chawn — Aide",
-		"whatTitle": "Qu'est-ce que c'est ?",
-		"whatBody": "Assistant Chawn est un bot Discord léger, installable par l'utilisateur, conçu pour les **MP du bot** et les **salons privés** (MP et groupes).",
+		"title": "Ui — Aide",
+		"whatTitle": "Qu'est-ce que Ui ?",
+		"whatBody": "Ui (Assistant Chawn) est un bot Discord léger, installable par l'utilisateur, utilisable dans les **MP du bot**, les **salons privés** et les **serveurs**.",
 		"startTitle": "Pour commencer",
-		"startLine1": "Cliquez sur **Installer** ci-dessous pour autoriser l'application sur votre compte Discord.",
-		"startLine2": "Utilisez les commandes slash directement dans vos MP avec le bot ou dans n'importe quel MP privé/groupe.",
+		"startLine1": "Cliquez sur **Installer** ci-dessous pour autoriser Ui sur votre compte Discord.",
+		"startLine2": "Utilisez les commandes slash dans vos MP avec le bot, vos groupes ou n'importe quel serveur.",
 		"startLine3": "Exécutez {commands} pour parcourir toutes les commandes disponibles par catégorie.",
 		"installBtn": "Installer",
 		"supportBtn": "Serveur de support"
@@ -23,9 +23,9 @@
 		"last": "fin"
 	},
 	"botinfo": {
-		"title": "Infos du bot",
-		"what": "Qu'est-ce que c'est ?",
-		"desc": "Assistant Chawn est une application Discord installable par l'utilisateur avec des commandes utilitaires et des fonctionnalités de niche.",
+		"title": "Ui — Infos du bot",
+		"what": "Qu'est-ce que Ui ?",
+		"desc": "Ui (Assistant Chawn) est une application Discord installable par l'utilisateur avec des utilitaires, crypto, rappels, tags et plus.",
 		"commands": "Commandes",
 		"uptime": "Disponibilité",
 		"unknown": "inconnu",
@@ -36,7 +36,7 @@
 		"websocket": "Websocket",
 		"runtime": "Environnement",
 		"measuring": "Mesure...",
-		"footer": "Assistant Chawn — par The OpenUwU Project"
+		"footer": "Ui (Assistant Chawn) — par The OpenUwU Project"
 	},
 	"github": {
 		"btn": "Dépôt GitHub",

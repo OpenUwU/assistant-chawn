@@ -1,11 +1,11 @@
 {
 	"help": {
-		"title": "Assistant Chawn — Hilfe",
-		"whatTitle": "Was ist das?",
-		"whatBody": "Assistant Chawn ist ein schlanker, vom Benutzer installierbarer Discord-Bot für **Bot-DMs** und **private Kanäle** (DMs & Gruppen-DMs).",
+		"title": "Ui — Hilfe",
+		"whatTitle": "Was ist Ui?",
+		"whatBody": "Ui (Assistant Chawn) ist ein schlanker, vom Benutzer installierbarer Discord-Bot für **Bot-DMs**, **private Kanäle** und **Server**.",
 		"startTitle": "Erste Schritte",
-		"startLine1": "Klicke unten auf **Installieren**, um die App für dein Discord-Konto zu autorisieren.",
-		"startLine2": "Verwende Slash-Befehle direkt in deinen DMs mit dem Bot oder in beliebigen privaten/Gruppen-DMs.",
+		"startLine1": "Klicke unten auf **Installieren**, um Ui für dein Discord-Konto zu autorisieren.",
+		"startLine2": "Verwende Slash-Befehle direkt in Bot-DMs, Gruppen-DMs oder jedem Server.",
 		"startLine3": "Führe {commands} aus, um alle verfügbaren Befehle nach Kategorie zu durchsuchen.",
 		"installBtn": "Installieren",
 		"supportBtn": "Support-Server"
@@ -23,9 +23,9 @@
 		"last": "letzte"
 	},
 	"botinfo": {
-		"title": "Bot-Info",
-		"what": "Was ist das?",
-		"desc": "Assistant Chawn ist eine vom Benutzer installierbare Discord-App mit nützlichen Spezialbefehlen und Funktionen.",
+		"title": "Ui — Bot-Info",
+		"what": "Was ist Ui?",
+		"desc": "Ui (Assistant Chawn) ist eine vom Benutzer installierbare Discord-App mit Tools, Krypto, Erinnerungen, Tags und mehr.",
 		"commands": "Befehle",
 		"uptime": "Laufzeit",
 		"unknown": "unbekannt",
@@ -36,7 +36,7 @@
 		"websocket": "Websocket",
 		"runtime": "Laufzeitumgebung",
 		"measuring": "Wird gemessen...",
-		"footer": "Assistant Chawn — von The OpenUwU Project"
+		"footer": "Ui (Assistant Chawn) — von The OpenUwU Project"
 	},
 	"github": {
 		"btn": "GitHub-Repository",
