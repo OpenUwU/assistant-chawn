@@ -329,5 +329,17 @@
 	},
 	"say": {
 		"emptyText": "送信する空でないテキストを入力してください。"
+	},
+	"convert": {
+		"invalidValue": "有効な数値を入力してください。",
+		"unknownUnit": "不明な単位です。`c`, `f`, `k`, `mm`, `cm`, `m`, `km`, `in`, `ft`, `yd`, `mi`, `mg`, `g`, `kg`, `oz`, `lb`, `b`, `kb`, `mb`, `gb`, `tb` を試してください。",
+		"incompatible": "`{from}` から `{to}` には変換できません（単位の種類が異なります）。",
+		"invalidId": "有効なDiscordユーザーID（17〜22桁）を入力してください。",
+		"userNotFound": "そのIDのDiscordユーザーが見つかりませんでした。",
+		"usernameLabel": "ユーザー名",
+		"botLabel": "Bot",
+		"yes": "はい",
+		"no": "いいえ",
+		"createdLabel": "作成日"
 	}
 }

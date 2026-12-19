@@ -25,6 +25,20 @@
 		"verifyDm": "Vérifier les MP",
 		"dmTestMessage": "Vérification des MP réussie ! Vous pouvez maintenant recevoir des messages privés d'Ui.",
 		"dmVerifySuccess": "MP vérifiés et enregistrés ! Les futures fonctionnalités par MP sont maintenant activées pour votre compte.",
-		"dmVerifyFailed": "Impossible de vous envoyer un MP pour le moment. Ouvrez le profil du bot, envoyez-lui d'abord un message, puis cliquez à nouveau sur **Vérifier les MP**."
+		"dmVerifyFailed": "Impossible de vous envoyer un MP pour le moment. Ouvrez le profil du bot, envoyez-lui d'abord un message, puis cliquez à nouveau sur **Vérifier les MP**.",
+		"brandColorLabel": "Couleur du bot",
+		"errorColorLabel": "Couleur d'erreur",
+		"colorDefault": "Par défaut",
+		"dmGuideTitle": "Comment activer les messages privés",
+		"colorMenuGroup": "Apparence",
+		"customizeColors": "Personnaliser les couleurs",
+		"customizeColorsDesc": "Choisissez les couleurs du bot et d'erreur",
+		"resetColors": "Réinitialiser les couleurs",
+		"resetColorsDesc": "Restaurer les couleurs par défaut",
+		"colorModalTitle": "Personnaliser les couleurs",
+		"brandColorDesc": "Couleur d'accentuation des réponses normales (laisser vide par défaut).",
+		"errorColorDesc": "Couleur d'accentuation des erreurs (laisser vide par défaut).",
+		"colorsSaved": "Vos couleurs personnalisées ont été enregistrées !",
+		"colorsReset": "Vos couleurs ont été réinitialisées par défaut."
 	}
 }

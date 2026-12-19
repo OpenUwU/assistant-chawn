@@ -27,6 +27,8 @@ import {
 	ActionRow,
 	baseContainer,
 	errorContainer,
+	MenuActionItem,
+	OverflowMenu,
 	primaryButton,
 	Separator,
 	secondaryButton,
@@ -154,10 +156,22 @@ export function buildLyricsViewContainer(
 			buildCustomId("lyrics_next", userId, `${sessionId}:${safeIndex}`),
 			safeIndex === total - 1,
 		);
-		components.push(ActionRow([prev, page, next]));
-	}
-
-	if (hasMoreSources) {
+		const rowItems = [prev, page, next];
+		if (hasMoreSources) {
+			rowItems.push(
+				OverflowMenu([
+					{
+						components: [
+							MenuActionItem(t(locale, "utility.lyrics.tryNextSource"), {
+								customId: buildCustomId("lyrics_next_src", userId, sessionId),
+							}),
+						],
+					},
+				]),
+			);
+		}
+		components.push(ActionRow(rowItems));
+	} else if (hasMoreSources) {
 		components.push(
 			ActionRow([
 				secondaryButton(

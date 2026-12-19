@@ -483,6 +483,26 @@
 		"utility.say": {
 			"name": "dire",
 			"description": "Répéter du texte sans aucune mention."
+		},
+		"tag.export": {
+			"name": "exporter",
+			"description": "Exporte vos tags avec un code à usage unique"
+		},
+		"tag.import": {
+			"name": "importer",
+			"description": "Importe des tags depuis un code d'exportation"
+		},
+		"utility.convert": {
+			"name": "convertir",
+			"description": "Convertit des unités ou résout un ID Discord."
+		},
+		"utility.convert.unit": {
+			"name": "unite",
+			"description": "Convertit température, longueur, poids ou données"
+		},
+		"utility.convert.id2user": {
+			"name": "id2utilisateur",
+			"description": "Recherche un utilisateur Discord par ID"
 		}
 	},
 	"options": {
@@ -713,6 +733,14 @@
 		"label": {
 			"name": "libelle",
 			"description": "Texte du bouton (max. 80 caractères)"
+		},
+		"code": {
+			"name": "code",
+			"description": "Code d'exportation à usage unique"
+		},
+		"value": {
+			"name": "valeur",
+			"description": "Valeur numérique à convertir"
 		}
 	},
 	"choices": {
@@ -757,5 +785,11 @@
 		"luck": "Chance",
 		"rizz": "Charisme",
 		"vibe": "Vibe"
+	},
+	"subcommands": {
+		"config.color": {
+			"name": "couleur",
+			"description": "Personnalisez les couleurs d'accentuation du bot et d'erreur."
+		}
 	}
 }

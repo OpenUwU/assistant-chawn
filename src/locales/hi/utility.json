@@ -329,5 +329,17 @@
 	},
 	"say": {
 		"emptyText": "भेजने के लिए कृपया गैर-खाली टेक्स्ट दें।"
+	},
+	"convert": {
+		"invalidValue": "कृपया एक मान्य संख्या दें।",
+		"unknownUnit": "अज्ञात यूनिट। `c`, `f`, `k`, `mm`, `cm`, `m`, `km`, `in`, `ft`, `yd`, `mi`, `mg`, `g`, `kg`, `oz`, `lb`, `b`, `kb`, `mb`, `gb`, `tb` आज़माएं।",
+		"incompatible": "`{from}` को `{to}` में बदला नहीं जा सकता (अलग-अलग श्रेणियाँ)।",
+		"invalidId": "कृपया एक मान्य Discord यूज़र ID (17-22 अंक) दें।",
+		"userNotFound": "उस ID वाला कोई Discord यूज़र नहीं मिला।",
+		"usernameLabel": "यूज़रनेम",
+		"botLabel": "बॉट",
+		"yes": "हाँ",
+		"no": "नहीं",
+		"createdLabel": "बनाया गया"
 	}
 }

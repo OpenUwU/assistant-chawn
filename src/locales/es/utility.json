@@ -329,5 +329,17 @@
 	},
 	"say": {
 		"emptyText": "Por favor proporciona texto no vacío para enviar."
+	},
+	"convert": {
+		"invalidValue": "Por favor proporciona un número válido.",
+		"unknownUnit": "Unidad desconocida. Prueba `c`, `f`, `k`, `mm`, `cm`, `m`, `km`, `in`, `ft`, `yd`, `mi`, `mg`, `g`, `kg`, `oz`, `lb`, `b`, `kb`, `mb`, `gb`, `tb`.",
+		"incompatible": "No se puede convertir `{from}` a `{to}` (categorías distintas).",
+		"invalidId": "Por favor proporciona un ID de usuario de Discord válido (17-22 dígitos).",
+		"userNotFound": "No se encontró ningún usuario de Discord con ese ID.",
+		"usernameLabel": "Usuario",
+		"botLabel": "Bot",
+		"yes": "Sí",
+		"no": "No",
+		"createdLabel": "Creado"
 	}
 }

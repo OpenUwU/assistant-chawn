@@ -25,6 +25,20 @@
 		"verifyDm": "Verify DM",
 		"dmTestMessage": "DM check succeeded! You can now receive Direct Messages from Ui.",
 		"dmVerifySuccess": "DM verified and saved! Future DM features are now enabled for your account.",
-		"dmVerifyFailed": "Could not send you a DM yet. Open the bot profile, send it a message first, then click **Verify DM** again."
+		"dmVerifyFailed": "Could not send you a DM yet. Open the bot profile, send it a message first, then click **Verify DM** again.",
+		"brandColorLabel": "Bot Color",
+		"errorColorLabel": "Error Color",
+		"colorDefault": "Default",
+		"dmGuideTitle": "How to enable Direct Messages",
+		"colorMenuGroup": "Appearance",
+		"customizeColors": "Customize Colors",
+		"customizeColorsDesc": "Pick your bot and error accent colors",
+		"resetColors": "Reset Colors",
+		"resetColorsDesc": "Restore default bot and error colors",
+		"colorModalTitle": "Customize Bot Colors",
+		"brandColorDesc": "Accent color used for normal bot responses (leave unset for default).",
+		"errorColorDesc": "Accent color used for error messages (leave unset for default).",
+		"colorsSaved": "Your custom bot colors have been saved!",
+		"colorsReset": "Your bot colors have been reset to default."
 	}
 }

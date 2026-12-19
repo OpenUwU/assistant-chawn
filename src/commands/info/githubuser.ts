@@ -19,6 +19,7 @@ import {
 	Separator,
 	TextDisplay,
 	Thumbnail,
+	ThumbnailSize,
 } from "../../utils/components.js";
 import { popcatJson } from "../../utils/popcat.js";
 
@@ -97,7 +98,10 @@ const command: Command = {
 					: null;
 			const children = [
 				avatarUrl
-					? baseSection([header, body], Thumbnail("GitHub avatar", avatarUrl))
+					? baseSection(
+							[header, body],
+							Thumbnail("GitHub avatar", avatarUrl, ThumbnailSize.Medium),
+						)
 					: header,
 				...(!avatarUrl ? [Separator(), body] : []),
 				...(profileUrl

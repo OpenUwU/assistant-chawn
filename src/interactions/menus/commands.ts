@@ -5,12 +5,7 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import {
-	buildCommandsBrowser,
-	COMMANDS_CACHE_TTL_MS,
-	commandsCache,
-	isCommandCategory,
-} from "../../commands/info/commands.js";
+import { buildCommandsView } from "../../commands/info/commands.js";
 import { MessageFlags } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";
 import {
@@ -23,24 +18,23 @@ import { errorContainer } from "../../utils/components.js";
 import { getExpiredMsg, replyEphemeralError } from "../helpers.js";
 import type { InteractionHandler } from "../types.js";
 
-const commandsCategoryHandler: InteractionHandler = async (
+const commandsCategorySelectHandler: InteractionHandler = async (
 	interaction,
 	client,
 ) => {
 	const locale = resolveLocale(interaction);
-	const expiredMsg = getExpiredMsg(locale);
 	const parsed = parseCustomId(interaction.data?.custom_id ?? "");
-	if (!parsed || !parsed.data) {
+	if (!parsed) {
 		await replyExpiredInteraction(
 			interaction,
 			client,
-			errorContainer(expiredMsg, locale),
+			errorContainer(getExpiredMsg(locale), locale),
 		);
 		return;
 	}
 
-	const user = getInteractionUser(interaction);
-	if (user.id !== parsed.userId) {
+	const userId = getInteractionUser(interaction).id;
+	if (userId !== parsed.userId) {
 		await replyEphemeralError(
 			interaction,
 			client,
@@ -50,35 +44,18 @@ const commandsCategoryHandler: InteractionHandler = async (
 		return;
 	}
 
-	const sessionId = parsed.data;
-	const session = commandsCache.get(sessionId);
-	if (!session) {
-		await replyExpiredInteraction(
-			interaction,
-			client,
-			errorContainer(expiredMsg, locale),
-		);
-		return;
-	}
-
-	const selected = interaction.data?.values?.[0] ?? "";
-	const category = isCommandCategory(selected) ? selected : session.category;
-
-	commandsCache.set(sessionId, { category }, COMMANDS_CACHE_TTL_MS);
+	const selected = interaction.data?.values?.[0] ?? "overview";
+	const view =
+		selected === "overview"
+			? ({ mode: "overview" } as const)
+			: ({ mode: "category", category: selected, page: 0 } as const);
 
 	await editReply(interaction, client, {
-		components: buildCommandsBrowser(
-			client,
-			parsed.userId,
-			sessionId,
-			category,
-			0,
-			locale,
-		),
+		components: buildCommandsView(client, userId, view, locale),
 		flags: MessageFlags.IsComponentsV2,
 	});
 };
 
-export const commandsMenuHandlers: Record<string, InteractionHandler> = {
-	cmd_cat: commandsCategoryHandler,
+export default {
+	cmd_cat: commandsCategorySelectHandler,
 };

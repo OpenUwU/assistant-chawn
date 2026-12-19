@@ -11,8 +11,8 @@
 		"supportBtn": "Servidor de Suporte"
 	},
 	"commands": {
-		"title": "Navegador de Comandos",
-		"subtitle": "Selecione uma categoria para ver os comandos.",
+		"title": "Lista de comandos",
+		"subtitle": "**{commands}** comandos em **{categories}** categorias",
 		"placeholder": "Selecione uma categoria",
 		"allLabel": "Todos os Comandos",
 		"empty": "Nenhum comando encontrado nesta categoria.",
@@ -20,7 +20,24 @@
 		"first": "primeira",
 		"prev": "anterior",
 		"next": "próxima",
-		"last": "última"
+		"last": "última",
+		"overviewOption": "Visão geral (todas as categorias)",
+		"overviewDesc": "Expanda todas as {count} categorias aqui",
+		"allDesc": "{count} comandos · Paginado",
+		"categoryCount": "{count} comandos",
+		"overviewBtn": "Visão geral",
+		"randomBtn": "Comando aleatório",
+		"quickJumpGroup": "Acesso rápido",
+		"moreGroup": "Mais",
+		"browseTitle": "Explorar por categoria",
+		"browseHint": "Expanda qualquer categoria abaixo ou escolha uma acima para ver detalhes.",
+		"categoryItemLabel": "{category} · {count} comandos",
+		"moreCount": "+{count} mais",
+		"spotlightTitle": "Destaque · /{name}",
+		"categoryLabel": "Categoria",
+		"optionsLabel": "Opções e subcomandos ({count})",
+		"rollAnother": "Sortear outro",
+		"backOverview": "Voltar ao início"
 	},
 	"botinfo": {
 		"title": "Ui — Informações do Bot",

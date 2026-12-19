@@ -25,6 +25,20 @@
 		"verifyDm": "Verificar DM",
 		"dmTestMessage": "¡Verificación de DM exitosa! Ahora puedes recibir Mensajes Directos de Ui.",
 		"dmVerifySuccess": "¡DM verificado y guardado! Las funciones de DM ahora están habilitadas para tu cuenta.",
-		"dmVerifyFailed": "Aún no se pudo enviarte un DM. Abre el perfil del bot, envíale un mensaje primero y luego pulsa **Verificar DM** de nuevo."
+		"dmVerifyFailed": "Aún no se pudo enviarte un DM. Abre el perfil del bot, envíale un mensaje primero y luego pulsa **Verificar DM** de nuevo.",
+		"brandColorLabel": "Color del bot",
+		"errorColorLabel": "Color de error",
+		"colorDefault": "Predeterminado",
+		"dmGuideTitle": "Cómo activar los mensajes directos",
+		"colorMenuGroup": "Apariencia",
+		"customizeColors": "Personalizar colores",
+		"customizeColorsDesc": "Elige los colores del bot y de error",
+		"resetColors": "Restablecer colores",
+		"resetColorsDesc": "Restaura los colores predeterminados",
+		"colorModalTitle": "Personalizar colores del bot",
+		"brandColorDesc": "Color de acento para respuestas normales (déjalo vacío para el predeterminado).",
+		"errorColorDesc": "Color de acento para mensajes de error (déjalo vacío para el predeterminado).",
+		"colorsSaved": "¡Tus colores personalizados se han guardado!",
+		"colorsReset": "Tus colores se han restablecido a los predeterminados."
 	}
 }

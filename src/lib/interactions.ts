@@ -7,7 +7,10 @@
 
 import { randomBytes } from "node:crypto";
 import type { BotClient } from "../discord/client.js";
+import { getUserBrandColor, getUserErrorColor } from "../db/users.js";
+import { getBrandColor, getErrorColor } from "../utils/components.js";
 import {
+	type APICollapsibleItem,
 	type APIApplicationCommandInteractionDataOption,
 	type APIApplicationCommandOptionChoice,
 	type APIAttachment,
@@ -16,6 +19,8 @@ import {
 	type APIInteractionResponseCallbackData,
 	type APIMessage,
 	type APIMessageComponent,
+	type APIModalInteractionResponseCallbackData,
+	type APIOverflowMenuGroup,
 	type APIUser,
 	type AttachmentFile,
 	type RESTPatchAPIInteractionOriginalResponseJSONBody,
@@ -45,13 +50,27 @@ function countComponents(components: APIMessageComponent[]): number {
 	for (const comp of components) {
 		count += 1;
 		if (comp.accessory) {
-			count += 1;
-			if (comp.accessory.components) {
-				count += countComponents(comp.accessory.components);
-			}
+			count += countComponents([comp.accessory]);
 		}
 		if (comp.components) {
 			count += countComponents(comp.components);
+		}
+		if (comp.type === ComponentType.Collapsible && Array.isArray(comp.items)) {
+			for (const item of comp.items as APICollapsibleItem[]) {
+				if (Array.isArray(item.components)) {
+					count += countComponents(item.components);
+				}
+			}
+		}
+		if (
+			comp.type === ComponentType.OverflowMenu &&
+			Array.isArray(comp.groups)
+		) {
+			for (const group of comp.groups as APIOverflowMenuGroup[]) {
+				if (Array.isArray(group.components)) {
+					count += countComponents(group.components);
+				}
+			}
 		}
 	}
 	return count;
@@ -68,8 +87,13 @@ function capComponentsTree(
 
 		let nextComp = comp;
 		if (comp.accessory && budget.remaining > 0) {
-			budget.remaining -= 1;
-			nextComp = { ...nextComp };
+			const [cappedAccessory] = capComponentsTree([comp.accessory], budget);
+			if (cappedAccessory) {
+				nextComp = { ...nextComp, accessory: cappedAccessory };
+			} else {
+				const { accessory: _, ...rest } = nextComp;
+				nextComp = rest;
+			}
 		} else if (comp.accessory) {
 			const { accessory: _, ...rest } = nextComp;
 			nextComp = rest;
@@ -82,9 +106,63 @@ function capComponentsTree(
 			};
 		}
 
+		if (comp.type === ComponentType.Collapsible && Array.isArray(comp.items)) {
+			const cappedItems: APICollapsibleItem[] = [];
+			for (const item of comp.items as APICollapsibleItem[]) {
+				if (budget.remaining <= 0) break;
+				const children = Array.isArray(item.components)
+					? capComponentsTree(item.components, budget)
+					: [];
+				if (children.length > 0) {
+					cappedItems.push({ ...item, components: children });
+				}
+			}
+			nextComp = { ...nextComp, items: cappedItems };
+		}
+
+		if (
+			comp.type === ComponentType.OverflowMenu &&
+			Array.isArray(comp.groups)
+		) {
+			const cappedGroups: APIOverflowMenuGroup[] = [];
+			for (const group of comp.groups as APIOverflowMenuGroup[]) {
+				if (budget.remaining <= 0) break;
+				const children = Array.isArray(group.components)
+					? capComponentsTree(group.components, budget)
+					: [];
+				if (children.length > 0) {
+					cappedGroups.push({ ...group, components: children });
+				}
+			}
+			nextComp = { ...nextComp, groups: cappedGroups };
+		}
+
 		result.push(nextComp);
 	}
 	return result;
+}
+
+function applyUserContainerColors(
+	components: APIMessageComponent[],
+	userId: string,
+): APIMessageComponent[] {
+	const customBrand = getUserBrandColor(userId);
+	const customError = getUserErrorColor(userId);
+	if (customBrand === null && customError === null) return components;
+
+	const defaultBrand = getBrandColor();
+	const defaultError = getErrorColor();
+
+	return components.map((comp) => {
+		if (comp.type !== ComponentType.Container) return comp;
+		if (customBrand !== null && comp.accent_color === defaultBrand) {
+			return { ...comp, accent_color: customBrand };
+		}
+		if (customError !== null && comp.accent_color === defaultError) {
+			return { ...comp, accent_color: customError };
+		}
+		return comp;
+	});
 }
 
 function sanitizeMessageData<
@@ -94,7 +172,7 @@ function sanitizeMessageData<
 		flags?: number;
 		allowed_mentions?: unknown;
 	},
->(data: T): T {
+>(data: T, userId?: string): T {
 	let next: T = { ...data, allowed_mentions: { parse: [] } };
 	if (
 		typeof data.content === "string" &&
@@ -106,15 +184,22 @@ function sanitizeMessageData<
 		};
 	}
 
+	if (userId && Array.isArray(next.components)) {
+		next = {
+			...next,
+			components: applyUserContainerColors(next.components, userId),
+		};
+	}
+
 	const isV2 = ((data.flags ?? 0) & MessageFlags.IsComponentsV2) !== 0;
 	if (
 		isV2 &&
-		Array.isArray(data.components) &&
-		countComponents(data.components) > COMPONENTS_V2_MAX
+		Array.isArray(next.components) &&
+		countComponents(next.components) > COMPONENTS_V2_MAX
 	) {
 		next = {
 			...next,
-			components: capComponentsTree(data.components, {
+			components: capComponentsTree(next.components, {
 				remaining: COMPONENTS_V2_MAX,
 			}),
 		};
@@ -317,12 +402,13 @@ export async function replyInteraction(
 	data: APIInteractionResponseCallbackData,
 	files?: AttachmentFile[],
 ): Promise<void> {
+	const userId = interaction.user?.id ?? interaction.member?.user.id;
 	await client.rest.createInteractionResponse(
 		interaction.id,
 		interaction.token,
 		{
 			type: InteractionResponseType.ChannelMessageWithSource,
-			data: sanitizeMessageData(data),
+			data: sanitizeMessageData(data, userId),
 		},
 		files,
 	);
@@ -334,10 +420,11 @@ export async function editReply(
 	data: RESTPatchAPIInteractionOriginalResponseJSONBody,
 	files?: AttachmentFile[],
 ): Promise<APIMessage> {
+	const userId = interaction.user?.id ?? interaction.member?.user.id;
 	return client.rest.editOriginalInteractionResponse(
 		client.applicationId,
 		interaction.token,
-		sanitizeMessageData(data),
+		sanitizeMessageData(data, userId),
 		files,
 	);
 }
@@ -348,15 +435,59 @@ export async function updateInteraction(
 	data: APIInteractionResponseCallbackData,
 	files?: AttachmentFile[],
 ): Promise<void> {
+	const userId = interaction.user?.id ?? interaction.member?.user.id;
 	await client.rest.createInteractionResponse(
 		interaction.id,
 		interaction.token,
 		{
 			type: InteractionResponseType.UpdateMessage,
-			data: sanitizeMessageData(data),
+			data: sanitizeMessageData(data, userId),
 		},
 		files,
 	);
+}
+
+export async function showModal(
+	interaction: APIInteraction,
+	client: BotClient,
+	modalData: APIModalInteractionResponseCallbackData,
+): Promise<void> {
+	await client.rest.createInteractionResponse(
+		interaction.id,
+		interaction.token,
+		{
+			type: InteractionResponseType.Modal,
+			data: modalData,
+		} as unknown as APIInteractionResponse,
+	);
+}
+
+export function getModalColorValue(
+	interaction: APIInteraction,
+	customId: string,
+): number | null {
+	const top = interaction.data?.components ?? [];
+	for (const comp of top) {
+		const inner = comp.type === ComponentType.Label ? comp.component : comp;
+		if (
+			inner &&
+			inner.type === ComponentType.ColorPicker &&
+			inner.custom_id === customId
+		) {
+			return typeof inner.value === "number" ? inner.value : null;
+		}
+		if (Array.isArray(comp.components)) {
+			for (const child of comp.components) {
+				if (
+					child.type === ComponentType.ColorPicker &&
+					child.custom_id === customId
+				) {
+					return typeof child.value === "number" ? child.value : null;
+				}
+			}
+		}
+	}
+	return null;
 }
 
 export async function respondAutocomplete(

@@ -17,6 +17,7 @@ import {
 	Separator,
 	TextDisplay,
 	Thumbnail,
+	ThumbnailSize,
 } from "../../utils/components.js";
 import { popcatJson } from "../../utils/popcat.js";
 
@@ -83,7 +84,12 @@ const command: Command = {
 					? rawFlag
 					: null;
 			const children = flagUrl
-				? [baseSection([header, details], Thumbnail("flag", flagUrl))]
+				? [
+						baseSection(
+							[header, details],
+							Thumbnail("flag", flagUrl, ThumbnailSize.Medium),
+						),
+					]
 				: [header, Separator(), details];
 
 			await editReply(interaction, client, {

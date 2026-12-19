@@ -153,6 +153,29 @@ export enum ComponentType {
 	File = 13,
 	Separator = 14,
 	Container = 17,
+	Label = 18,
+	FileUpload = 19,
+	RadioGroup = 21,
+	CheckboxGroup = 22,
+	Checkbox = 23,
+	Collapsible = 24,
+	OverflowMenu = 25,
+	MenuActionItem = 26,
+	ColorPicker = 28,
+}
+
+export enum ThumbnailSize {
+	LargeResponsive = 0,
+	Large = 1,
+	MediumResponsive = 2,
+	Medium = 3,
+	Small = 4,
+}
+
+export enum MenuActionItemStyle {
+	Default = 1,
+	Danger = 2,
+	Link = 3,
 }
 
 export enum ButtonStyle {
@@ -239,6 +262,18 @@ export interface APIMediaGalleryItem {
 	spoiler?: boolean;
 }
 
+export interface APICollapsibleItem {
+	label: string;
+	description?: string;
+	expanded?: boolean;
+	components: APIMessageComponent[];
+}
+
+export interface APIOverflowMenuGroup {
+	label?: string;
+	components: APIMessageComponent[];
+}
+
 export interface APIMessageComponent {
 	type: number;
 	id?: number;
@@ -260,7 +295,12 @@ export interface APIMessageComponent {
 	media?: APIUnfurledMediaItem;
 	description?: string | null;
 	size?: number;
-	items?: APIMediaGalleryItem[];
+	items?: (APIMediaGalleryItem | APICollapsibleItem)[];
+	groups?: APIOverflowMenuGroup[];
+	component?: APIMessageComponent;
+	required?: boolean;
+	default?: number;
+	value?: number | string | boolean | null;
 	divider?: boolean;
 	spacing?: number;
 	channel_types?: number[];
@@ -451,6 +491,7 @@ export interface APIInteractionData {
 	custom_id?: string;
 	component_type?: number;
 	values?: string[];
+	components?: APIMessageComponent[];
 	target_id?: string;
 }
 

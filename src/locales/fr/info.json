@@ -11,8 +11,8 @@
 		"supportBtn": "Serveur de support"
 	},
 	"commands": {
-		"title": "Navigateur de commandes",
-		"subtitle": "Sélectionnez une catégorie pour afficher les commandes.",
+		"title": "Liste des commandes",
+		"subtitle": "**{commands}** commandes dans **{categories}** catégories",
 		"placeholder": "Sélectionner une catégorie",
 		"allLabel": "Toutes les commandes",
 		"empty": "Aucune commande trouvée dans cette catégorie.",
@@ -20,7 +20,24 @@
 		"first": "début",
 		"prev": "préc.",
 		"next": "suiv.",
-		"last": "fin"
+		"last": "fin",
+		"overviewOption": "Aperçu (toutes les catégories)",
+		"overviewDesc": "Déplier les {count} catégories ici",
+		"allDesc": "{count} commandes · Paginé",
+		"categoryCount": "{count} commandes",
+		"overviewBtn": "Aperçu",
+		"randomBtn": "Commande aléatoire",
+		"quickJumpGroup": "Accès rapide",
+		"moreGroup": "Plus",
+		"browseTitle": "Parcourir par catégorie",
+		"browseHint": "Dépliez une catégorie ci-dessous ou choisissez-en une au-dessus pour les options.",
+		"categoryItemLabel": "{category} · {count} commandes",
+		"moreCount": "+{count} de plus",
+		"spotlightTitle": "À la une · /{name}",
+		"categoryLabel": "Catégorie",
+		"optionsLabel": "Options et sous-commandes ({count})",
+		"rollAnother": "Tirer une autre",
+		"backOverview": "Retour à l'aperçu"
 	},
 	"botinfo": {
 		"title": "Ui — Infos du bot",

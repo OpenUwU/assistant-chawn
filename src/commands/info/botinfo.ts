@@ -16,6 +16,7 @@ import {
 	Separator,
 	TextDisplay,
 	Thumbnail,
+	ThumbnailSize,
 } from "../../utils/components.js";
 
 function formatUptime(ms: number): string {
@@ -54,7 +55,7 @@ const command: Command = {
 							TextDisplay(t(locale, "info.botinfo.what")),
 							TextDisplay(`>>> ${t(locale, "info.botinfo.desc")}`),
 						],
-						Thumbnail("Thumbnail", avatarUrl),
+						Thumbnail("Thumbnail", avatarUrl, ThumbnailSize.Medium),
 					),
 					Separator(),
 					TextDisplay(

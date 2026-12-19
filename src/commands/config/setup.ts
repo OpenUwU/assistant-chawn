@@ -6,6 +6,8 @@
  */
 
 import {
+	getUserBrandColor,
+	getUserErrorColor,
 	getUserLanguage,
 	isUserDmEnabled,
 	type SupportedLocale,
@@ -19,6 +21,7 @@ import type { BotClient } from "../../discord/client.js";
 import {
 	type APIInteraction,
 	ButtonStyle,
+	MenuActionItemStyle,
 	MessageFlags,
 } from "../../discord/types.js";
 import { LANGUAGE_NAMES, resolveLocale, t } from "../../lib/i18n.js";
@@ -31,10 +34,19 @@ import type { Command } from "../../types/index.js";
 import {
 	ActionRow,
 	baseContainer,
+	Collapsible,
+	getBrandColor,
+	getErrorColor,
 	linkButton,
+	MenuActionItem,
+	OverflowMenu,
 	Separator,
 	TextDisplay,
 } from "../../utils/components.js";
+
+function formatHex(color: number): string {
+	return `#${color.toString(16).padStart(6, "0").toUpperCase()}`;
+}
 
 export interface SetupNotice {
 	text: string;
@@ -49,6 +61,10 @@ export function buildSetupPanel(
 ) {
 	const savedLang = getUserLanguage(userId);
 	const dmEnabled = isUserDmEnabled(userId);
+	const customBrand = getUserBrandColor(userId);
+	const customError = getUserErrorColor(userId);
+	const activeBrand = customBrand ?? getBrandColor();
+	const activeError = customError ?? getErrorColor();
 
 	const langValue = savedLang
 		? LANGUAGE_NAMES[savedLang]
@@ -63,16 +79,24 @@ export function buildSetupPanel(
 		`### ${t(locale, "config.setup.title")}`,
 		`- ${t(locale, "config.setup.languageLabel")}: **${langValue}**`,
 		`- ${t(locale, "config.setup.dmLabel")}: **${dmValue}**`,
+		`- ${t(locale, "config.setup.brandColorLabel")}: \`${formatHex(activeBrand)}\`${customBrand === null ? ` (${t(locale, "config.setup.colorDefault")})` : ""}`,
+		`- ${t(locale, "config.setup.errorColorLabel")}: \`${formatHex(activeError)}\`${customError === null ? ` (${t(locale, "config.setup.colorDefault")})` : ""}`,
 	];
 
 	const items = [
 		TextDisplay(statusLines.join("\n")),
-		Separator(),
-		TextDisplay(t(locale, "config.setup.dmInstructions")),
+		Collapsible([
+			{
+				label: t(locale, "config.setup.dmGuideTitle"),
+				description: dmValue,
+				expanded: !dmEnabled,
+				components: [TextDisplay(t(locale, "config.setup.dmInstructions"))],
+			},
+		]),
 	];
 
 	if (notice) {
-		items.push(Separator(), TextDisplay(notice.text));
+		items.push(TextDisplay(notice.text), Separator());
 	}
 
 	const langSelect = stringSelectMenu(
@@ -123,6 +147,7 @@ export function buildSetupPanel(
 	);
 
 	const botProfileUrl = `https://discord.com/users/${applicationId}`;
+	const hasCustomColors = customBrand !== null || customError !== null;
 	const actionButtons = ActionRow([
 		linkButton(t(locale, "config.setup.openProfile"), botProfileUrl),
 		button(
@@ -130,9 +155,26 @@ export function buildSetupPanel(
 			t(locale, "config.setup.verifyDm"),
 			{ style: dmEnabled ? ButtonStyle.Secondary : ButtonStyle.Primary },
 		),
+		OverflowMenu([
+			{
+				label: t(locale, "config.setup.colorMenuGroup"),
+				components: [
+					MenuActionItem(t(locale, "config.setup.customizeColors"), {
+						customId: buildCustomId("setup_colors", userId),
+						description: t(locale, "config.setup.customizeColorsDesc"),
+					}),
+					MenuActionItem(t(locale, "config.setup.resetColors"), {
+						customId: buildCustomId("setup_colors_reset", userId),
+						style: MenuActionItemStyle.Danger,
+						description: t(locale, "config.setup.resetColorsDesc"),
+						disabled: !hasCustomColors,
+					}),
+				],
+			},
+		]),
 	]);
 
-	items.push(Separator(), ActionRow([langSelect]), actionButtons);
+	items.push(ActionRow([langSelect]), actionButtons);
 
 	return baseContainer(items);
 }

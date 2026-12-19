@@ -13,6 +13,7 @@ import { editReply } from "../../lib/interactions.js";
 import {
 	ActionRow,
 	baseContainer,
+	Collapsible,
 	linkButton,
 	Separator,
 	TextDisplay,
@@ -43,13 +44,19 @@ const command: Command = {
 						`**${t(locale, "info.help.whatTitle")}**\n` +
 							t(locale, "info.help.whatBody"),
 					),
-					TextDisplay(
-						`**${t(locale, "info.help.startTitle")}**\n` +
-							`- ${t(locale, "info.help.startLine1")}\n` +
-							`- ${t(locale, "info.help.startLine2")}\n` +
-							`- ${t(locale, "info.help.startLine3", { commands: commandsMention })}`,
-					),
-					Separator(),
+					Collapsible([
+						{
+							label: t(locale, "info.help.startTitle"),
+							expanded: true,
+							components: [
+								TextDisplay(
+									`- ${t(locale, "info.help.startLine1")}\n` +
+										`- ${t(locale, "info.help.startLine2")}\n` +
+										`- ${t(locale, "info.help.startLine3", { commands: commandsMention })}`,
+								),
+							],
+						},
+					]),
 					ActionRow([
 						linkButton(t(locale, "info.help.installBtn"), inviteUrl),
 						linkButton(t(locale, "info.help.supportBtn"), SUPPORT_URL),

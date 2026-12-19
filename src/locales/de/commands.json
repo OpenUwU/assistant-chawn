@@ -483,6 +483,26 @@
 		"utility.say": {
 			"name": "sagen",
 			"description": "Text ohne Pings wiederholen."
+		},
+		"tag.export": {
+			"name": "exportieren",
+			"description": "Exportiert deine Tags mit einem Einmal-Code"
+		},
+		"tag.import": {
+			"name": "importieren",
+			"description": "Importiert Tags aus einem Export-Code"
+		},
+		"utility.convert": {
+			"name": "umrechnen",
+			"description": "Rechnet Einheiten um oder sucht eine Discord-ID."
+		},
+		"utility.convert.unit": {
+			"name": "einheit",
+			"description": "Rechnet Temperatur, Länge, Gewicht oder Daten um"
+		},
+		"utility.convert.id2user": {
+			"name": "id2nutzer",
+			"description": "Sucht einen Discord-Nutzer per ID"
 		}
 	},
 	"options": {
@@ -713,6 +733,14 @@
 		"label": {
 			"name": "beschriftung",
 			"description": "Button-Text (max. 80 Zeichen)"
+		},
+		"code": {
+			"name": "code",
+			"description": "Einmaliger Export-Code"
+		},
+		"value": {
+			"name": "wert",
+			"description": "Umzurechnender Zahlenwert"
 		}
 	},
 	"choices": {
@@ -757,5 +785,11 @@
 		"luck": "Glück",
 		"rizz": "Rizz",
 		"vibe": "Vibe"
+	},
+	"subcommands": {
+		"config.color": {
+			"name": "farbe",
+			"description": "Passe die Akzentfarben für Bot und Fehler an."
+		}
 	}
 }

@@ -11,8 +11,8 @@
 		"supportBtn": "Support-Server"
 	},
 	"commands": {
-		"title": "Befehlsübersicht",
-		"subtitle": "Wähle eine Kategorie, um Befehle anzuzeigen.",
+		"title": "Befehlsliste",
+		"subtitle": "**{commands}** Befehle in **{categories}** Kategorien",
 		"placeholder": "Kategorie wählen",
 		"allLabel": "Alle Befehle",
 		"empty": "Keine Befehle in dieser Kategorie gefunden.",
@@ -20,7 +20,24 @@
 		"first": "erste",
 		"prev": "zurück",
 		"next": "weiter",
-		"last": "letzte"
+		"last": "letzte",
+		"overviewOption": "Übersicht (Alle Kategorien)",
+		"overviewDesc": "Alle {count} Kategorien direkt ausklappen",
+		"allDesc": "{count} Befehle · Seitenweise",
+		"categoryCount": "{count} Befehle",
+		"overviewBtn": "Übersicht",
+		"randomBtn": "Zufälliger Befehl",
+		"quickJumpGroup": "Schnellsprung",
+		"moreGroup": "Mehr",
+		"browseTitle": "Nach Kategorie durchsuchen",
+		"browseHint": "Klappe unten eine Kategorie aus oder wähle oben eine für Optionendetails.",
+		"categoryItemLabel": "{category} · {count} Befehle",
+		"moreCount": "+{count} weitere",
+		"spotlightTitle": "Spotlight · /{name}",
+		"categoryLabel": "Kategorie",
+		"optionsLabel": "Optionen & Unterbefehle ({count})",
+		"rollAnother": "Nochmal würfeln",
+		"backOverview": "Zurück zur Übersicht"
 	},
 	"botinfo": {
 		"title": "Ui — Bot-Info",

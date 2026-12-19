@@ -11,8 +11,8 @@
 		"supportBtn": "सपोर्ट सर्वर"
 	},
 	"commands": {
-		"title": "कमांड ब्राउज़र",
-		"subtitle": "कमांड देखने के लिए एक श्रेणी चुनें।",
+		"title": "कमांड सूची",
+		"subtitle": "**{categories}** श्रेणियों में **{commands}** कमांड",
 		"placeholder": "एक श्रेणी चुनें",
 		"allLabel": "सभी कमांड",
 		"empty": "इस श्रेणी में कोई कमांड नहीं मिला।",
@@ -20,7 +20,24 @@
 		"first": "पहला",
 		"prev": "पिछला",
 		"next": "अगला",
-		"last": "अंतिम"
+		"last": "अंतिम",
+		"overviewOption": "ओवरव्यू (सभी श्रेणियाँ)",
+		"overviewDesc": "सभी {count} श्रेणियाँ यहीं खोलें",
+		"allDesc": "{count} कमांड · पेज अनुसार",
+		"categoryCount": "{count} कमांड",
+		"overviewBtn": "ओवरव्यू",
+		"randomBtn": "रैंडम कमांड",
+		"quickJumpGroup": "त्वरित जंप",
+		"moreGroup": "अन्य",
+		"browseTitle": "श्रेणी के अनुसार देखें",
+		"browseHint": "नीचे किसी भी श्रेणी को खोलें या विकल्प देखने के लिए ऊपर से चुनें।",
+		"categoryItemLabel": "{category} · {count} कमांड",
+		"moreCount": "+{count} और",
+		"spotlightTitle": "स्पॉटलाइट · /{name}",
+		"categoryLabel": "श्रेणी",
+		"optionsLabel": "विकल्प और सब-कमांड ({count})",
+		"rollAnother": "एक और चुनें",
+		"backOverview": "ओवरव्यू पर वापस"
 	},
 	"botinfo": {
 		"title": "Ui — बॉट जानकारी",

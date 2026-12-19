@@ -483,6 +483,26 @@
 		"utility.say": {
 			"name": "bolo",
 			"description": "बिना किसी पिंग के टेक्स्ट दोहराएं।"
+		},
+		"tag.export": {
+			"name": "export",
+			"description": "वन-टाइम कोड के साथ अपने टैग एक्सपोर्ट करें"
+		},
+		"tag.import": {
+			"name": "import",
+			"description": "एक्सपोर्ट कोड से टैग इम्पोर्ट करें"
+		},
+		"utility.convert": {
+			"name": "convert",
+			"description": "यूनिट बदलें या Discord ID से यूज़र खोजें।"
+		},
+		"utility.convert.unit": {
+			"name": "unit",
+			"description": "तापमान, लंबाई, वज़न या डेटा बदलें"
+		},
+		"utility.convert.id2user": {
+			"name": "id2user",
+			"description": "ID से Discord यूज़र खोजें"
 		}
 	},
 	"options": {
@@ -713,6 +733,14 @@
 		"label": {
 			"name": "label",
 			"description": "बटन का टेक्स्ट (अधिकतम 80 अक्षर)"
+		},
+		"code": {
+			"name": "code",
+			"description": "वन-टाइम एक्सपोर्ट कोड"
+		},
+		"value": {
+			"name": "value",
+			"description": "बदलने के लिए संख्या"
 		}
 	},
 	"choices": {
@@ -757,5 +785,11 @@
 		"luck": "किस्मत",
 		"rizz": "रिज़",
 		"vibe": "वाइब"
+	},
+	"subcommands": {
+		"config.color": {
+			"name": "color",
+			"description": "अपने बॉट और त्रुटि के रंग कस्टमाइज़ करें।"
+		}
 	}
 }

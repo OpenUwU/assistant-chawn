@@ -25,6 +25,20 @@
 		"verifyDm": "DMを確認",
 		"dmTestMessage": "DMの確認に成功しました！Uiからダイレクトメッセージを受信できるようになりました。",
 		"dmVerifySuccess": "DMを確認して保存しました！今後、アカウントでDM機能が有効になります。",
-		"dmVerifyFailed": "まだDMを送信できませんでした。先にBotのプロフィールを開いてメッセージを送信してから、もう一度 **DMを確認** をクリックしてください。"
+		"dmVerifyFailed": "まだDMを送信できませんでした。先にBotのプロフィールを開いてメッセージを送信してから、もう一度 **DMを確認** をクリックしてください。",
+		"brandColorLabel": "ボットカラー",
+		"errorColorLabel": "エラーカラー",
+		"colorDefault": "デフォルト",
+		"dmGuideTitle": "ダイレクトメッセージを有効にする方法",
+		"colorMenuGroup": "外観",
+		"customizeColors": "カラーをカスタマイズ",
+		"customizeColorsDesc": "ボットとエラーのアクセントカラーを選択",
+		"resetColors": "カラーをリセット",
+		"resetColorsDesc": "デフォルトのカラーに戻す",
+		"colorModalTitle": "ボットカラーをカスタマイズ",
+		"brandColorDesc": "通常レスポンスのアクセントカラー（未選択でデフォルト）。",
+		"errorColorDesc": "エラーメッセージのアクセントカラー（未選択でデフォルト）。",
+		"colorsSaved": "カスタムカラーを保存しました！",
+		"colorsReset": "カラーをデフォルトにリセットしました。"
 	}
 }

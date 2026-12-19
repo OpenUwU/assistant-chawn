@@ -9,8 +9,11 @@ import type { SupportedLocale } from "../db/users.js";
 import {
 	actionRow,
 	button,
+	collapsible,
 	container,
 	linkButton as buildLinkButton,
+	menuActionItem,
+	overflowMenu,
 	section,
 	separator,
 	stringSelectMenu,
@@ -19,9 +22,12 @@ import {
 	userSelectMenu,
 } from "../discord/builders.js";
 import {
+	type APICollapsibleItem,
 	type APIMessageComponent,
+	type APIOverflowMenuGroup,
 	ButtonStyle,
 	SeparatorSpacingSize,
+	ThumbnailSize,
 } from "../discord/types.js";
 import { t } from "../lib/i18n.js";
 
@@ -88,9 +94,25 @@ export function TextDisplay(content: string): APIMessageComponent {
 export function Thumbnail(
 	description: string,
 	url: string,
+	size?: ThumbnailSize | number,
 ): APIMessageComponent {
-	return thumbnail(url, description ? { description } : undefined);
+	return thumbnail(url, {
+		...(description ? { description } : {}),
+		...(size !== undefined ? { size } : {}),
+	});
 }
+
+export function Collapsible(items: APICollapsibleItem[]): APIMessageComponent {
+	return collapsible(items);
+}
+
+export function OverflowMenu(
+	groups: APIOverflowMenuGroup[],
+): APIMessageComponent {
+	return overflowMenu(groups);
+}
+
+export { menuActionItem as MenuActionItem, ThumbnailSize };
 
 export function Separator(
 	divider = true,

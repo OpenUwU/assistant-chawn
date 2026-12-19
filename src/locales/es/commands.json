@@ -483,6 +483,26 @@
 		"utility.say": {
 			"name": "decir",
 			"description": "Repite texto sin hacer menciones."
+		},
+		"tag.export": {
+			"name": "exportar",
+			"description": "Exporta tus etiquetas con un código de un solo uso"
+		},
+		"tag.import": {
+			"name": "importar",
+			"description": "Importa etiquetas desde un código de exportación"
+		},
+		"utility.convert": {
+			"name": "convertir",
+			"description": "Convierte unidades o busca un usuario por ID."
+		},
+		"utility.convert.unit": {
+			"name": "unidad",
+			"description": "Convierte temperatura, longitud, peso o datos"
+		},
+		"utility.convert.id2user": {
+			"name": "id2usuario",
+			"description": "Busca un usuario de Discord por su ID"
 		}
 	},
 	"options": {
@@ -713,6 +733,14 @@
 		"label": {
 			"name": "etiqueta",
 			"description": "Texto del botón (máx. 80 caracteres)"
+		},
+		"code": {
+			"name": "codigo",
+			"description": "Código de exportación de un solo uso"
+		},
+		"value": {
+			"name": "valor",
+			"description": "Valor numérico a convertir"
 		}
 	},
 	"choices": {
@@ -757,5 +785,11 @@
 		"luck": "Suerte",
 		"rizz": "Rizz",
 		"vibe": "Vibra"
+	},
+	"subcommands": {
+		"config.color": {
+			"name": "color",
+			"description": "Personaliza los colores de acento del bot y de error."
+		}
 	}
 }

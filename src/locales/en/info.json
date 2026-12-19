@@ -11,8 +11,8 @@
 		"supportBtn": "Support Server"
 	},
 	"commands": {
-		"title": "Command Browser",
-		"subtitle": "Select a category to view commands.",
+		"title": "Command List",
+		"subtitle": "**{commands}** commands across **{categories}** categories",
 		"placeholder": "Select a category",
 		"allLabel": "All Commands",
 		"empty": "No commands found in this category.",
@@ -20,7 +20,24 @@
 		"first": "first",
 		"prev": "prev",
 		"next": "next",
-		"last": "last"
+		"last": "last",
+		"overviewOption": "Overview (All Categories)",
+		"overviewDesc": "Expand all {count} categories in place",
+		"allDesc": "{count} commands · Paginated",
+		"categoryCount": "{count} commands",
+		"overviewBtn": "Overview",
+		"randomBtn": "Random Command",
+		"quickJumpGroup": "Quick Jump",
+		"moreGroup": "More",
+		"browseTitle": "Browse by Category",
+		"browseHint": "Expand any category below, or pick one in the menu above for option details.",
+		"categoryItemLabel": "{category} · {count} commands",
+		"moreCount": "+{count} more",
+		"spotlightTitle": "Spotlight · /{name}",
+		"categoryLabel": "Category",
+		"optionsLabel": "Options & Subcommands ({count})",
+		"rollAnother": "Roll Another",
+		"backOverview": "Back to Overview"
 	},
 	"botinfo": {
 		"title": "Ui — Bot Info",

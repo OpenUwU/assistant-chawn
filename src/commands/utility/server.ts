@@ -30,11 +30,13 @@ import {
 	ActionRow,
 	baseContainer,
 	baseSection,
+	Collapsible,
 	errorContainer,
 	Separator,
 	secondaryButton,
 	TextDisplay,
 	Thumbnail,
+	ThumbnailSize,
 } from "../../utils/components.js";
 
 export const SERVER_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -191,8 +193,8 @@ function buildGuildBannerUrl(
 
 export function buildServerInfoContainer(
 	session: ServerSession,
-	userId: string,
-	sessionId: string,
+	_userId: string,
+	_sessionId: string,
 	locale: SupportedLocale = "en",
 ): APIMessageComponent {
 	const headerTexts = [
@@ -205,7 +207,11 @@ export function buildServerInfoContainer(
 		? [
 				baseSection(
 					headerTexts,
-					Thumbnail(t(locale, "utility.server.iconAlt"), session.iconUrl),
+					Thumbnail(
+						t(locale, "utility.server.iconAlt"),
+						session.iconUrl,
+						ThumbnailSize.Medium,
+					),
 				),
 			]
 		: headerTexts;
@@ -223,12 +229,14 @@ export function buildServerInfoContainer(
 
 	if (session.features.length > 0) {
 		children.push(
-			Separator(),
-			ActionRow([
-				secondaryButton(
-					t(locale, "utility.server.viewFeatures"),
-					buildCustomId("server_features", userId, sessionId),
-				),
+			Collapsible([
+				{
+					label: t(locale, "utility.server.viewFeatures"),
+					expanded: false,
+					components: [
+						TextDisplay(buildFeaturesText(session.features, locale)),
+					],
+				},
 			]),
 		);
 	}

@@ -32,6 +32,7 @@ import {
 	errorContainer,
 	TextDisplay,
 	Thumbnail,
+	ThumbnailSize,
 } from "../../utils/components.js";
 
 const DISCORD_EPOCH = 1420070400000;
@@ -160,7 +161,11 @@ const command: Command = {
 
 		const sectionComponent = baseSection(
 			[TextDisplay(identity), TextDisplay(details)],
-			Thumbnail(t(locale, "utility.user.avatarAlt"), getAvatarUrl(fullUser)),
+			Thumbnail(
+				t(locale, "utility.user.avatarAlt"),
+				getAvatarUrl(fullUser),
+				ThumbnailSize.Medium,
+			),
 		);
 
 		const children: APIMessageComponent[] = [sectionComponent];

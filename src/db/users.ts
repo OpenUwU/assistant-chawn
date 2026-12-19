@@ -23,6 +23,8 @@ export interface UserRecord {
 	language?: SupportedLocale;
 	dmEnabled?: boolean;
 	timezone?: string;
+	brandColor?: number;
+	errorColor?: number;
 }
 
 export const usersDb = new JsonDb<UserRecord>("users");
@@ -109,5 +111,55 @@ export function setUserTimezone(userId: string, timezone: string | null): void {
 		usersDb.markDirty();
 	} else {
 		usersDb.set(userId, { timezone });
+	}
+}
+
+function isValidRgbColor(color: unknown): color is number {
+	return (
+		typeof color === "number" &&
+		Number.isInteger(color) &&
+		color >= 0 &&
+		color <= 0xffffff
+	);
+}
+
+export function getUserBrandColor(userId: string): number | null {
+	const color = usersDb.get(userId)?.brandColor;
+	return isValidRgbColor(color) ? color : null;
+}
+
+export function getUserErrorColor(userId: string): number | null {
+	const color = usersDb.get(userId)?.errorColor;
+	return isValidRgbColor(color) ? color : null;
+}
+
+export function setUserColors(
+	userId: string,
+	colors: { brandColor?: number | null; errorColor?: number | null },
+): void {
+	const existing = usersDb.get(userId);
+	const record: UserRecord = existing ? existing : {};
+
+	if (colors.brandColor === null) {
+		delete record.brandColor;
+	} else if (isValidRgbColor(colors.brandColor)) {
+		record.brandColor = colors.brandColor;
+	}
+
+	if (colors.errorColor === null) {
+		delete record.errorColor;
+	} else if (isValidRgbColor(colors.errorColor)) {
+		record.errorColor = colors.errorColor;
+	}
+
+	if (Object.keys(record).length === 0) {
+		if (existing) usersDb.delete(userId);
+		return;
+	}
+
+	if (existing) {
+		usersDb.markDirty();
+	} else {
+		usersDb.set(userId, record);
 	}
 }

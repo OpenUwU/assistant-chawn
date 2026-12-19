@@ -9,11 +9,15 @@ import {
 	ApplicationIntegrationType,
 	ComponentType,
 	InteractionContextType,
+	MenuActionItemStyle,
+	ThumbnailSize,
 	type ApplicationCommandOption,
 	type ApplicationCommandOptionType,
 	type ApplicationCommandType,
+	type APICollapsibleItem,
 	type APIMediaGalleryItem,
 	type APIMessageComponent,
+	type APIOverflowMenuGroup,
 	type RESTPostAPIApplicationCommandsJSONBody,
 } from "./types.js";
 
@@ -346,7 +350,7 @@ export function thumbnail(
 	config?: {
 		description?: string | null;
 		spoiler?: boolean;
-		size?: number;
+		size?: ThumbnailSize | number;
 	},
 ): APIMessageComponent {
 	const result: APIMessageComponent = {
@@ -594,4 +598,117 @@ export function actionRow(
 		type: 1,
 		components: components.slice(0, 5),
 	};
+}
+
+export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
+	return {
+		type: ComponentType.Collapsible,
+		items: items.slice(0, 10).map((item) => {
+			const mapped: APICollapsibleItem = {
+				label: nonEmptyText(item.label, 100),
+				components: item.components,
+			};
+			if (item.description && item.description.length > 0) {
+				mapped.description = truncate(item.description, 100);
+			}
+			if (item.expanded !== undefined) {
+				mapped.expanded = item.expanded;
+			}
+			return mapped;
+		}),
+	};
+}
+
+export function menuActionItem(
+	label: string,
+	config?: {
+		customId?: string;
+		style?: MenuActionItemStyle | number;
+		description?: string;
+		url?: string;
+		emoji?: { id?: string; name?: string; animated?: boolean };
+		disabled?: boolean;
+	},
+): APIMessageComponent {
+	const style = config?.style ?? MenuActionItemStyle.Default;
+	const result: APIMessageComponent = {
+		type: ComponentType.MenuActionItem,
+		label: nonEmptyText(label, 80),
+		style,
+	};
+	if (style === MenuActionItemStyle.Link) {
+		if (config?.url) result.url = config.url.slice(0, 512);
+	} else if (config?.customId) {
+		result.custom_id = config.customId.slice(0, 100);
+	}
+	if (config?.description && config.description.length > 0) {
+		result.description = truncate(config.description, 100);
+	}
+	if (config?.emoji !== undefined) result.emoji = config.emoji;
+	if (config?.disabled !== undefined) result.disabled = config.disabled;
+	return result;
+}
+
+export function overflowMenu(
+	groups: APIOverflowMenuGroup[],
+): APIMessageComponent {
+	let remainingItems = 8;
+	const builtGroups: APIOverflowMenuGroup[] = [];
+
+	for (const group of groups.slice(0, 8)) {
+		if (remainingItems <= 0) break;
+		const items = group.components.slice(0, remainingItems);
+		if (items.length === 0) continue;
+		remainingItems -= items.length;
+
+		const mapped: APIOverflowMenuGroup = { components: items };
+		if (group.label && group.label.length > 0) {
+			mapped.label = truncate(group.label, 80);
+		}
+		builtGroups.push(mapped);
+	}
+
+	return {
+		type: ComponentType.OverflowMenu,
+		groups: builtGroups,
+	};
+}
+
+export function labelComponent(
+	label: string,
+	component: APIMessageComponent,
+	description?: string,
+): APIMessageComponent {
+	const result: APIMessageComponent = {
+		type: ComponentType.Label,
+		label: nonEmptyText(label, 45),
+		component,
+	};
+	if (description && description.length > 0) {
+		result.description = truncate(description, 100);
+	}
+	return result;
+}
+
+export function colorPicker(
+	customId: string,
+	config?: {
+		required?: boolean;
+		defaultColor?: number;
+	},
+): APIMessageComponent {
+	const result: APIMessageComponent = {
+		type: ComponentType.ColorPicker,
+		custom_id: customId.slice(0, 100),
+	};
+	if (config?.required !== undefined) result.required = config.required;
+	if (
+		config?.defaultColor !== undefined &&
+		Number.isInteger(config.defaultColor) &&
+		config.defaultColor >= 0 &&
+		config.defaultColor <= 0xffffff
+	) {
+		result.default = config.defaultColor;
+	}
+	return result;
 }

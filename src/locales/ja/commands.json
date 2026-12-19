@@ -483,6 +483,26 @@
 		"utility.say": {
 			"name": "発言",
 			"description": "メンションなしでテキストをそのまま送信します。"
+		},
+		"tag.export": {
+			"name": "export",
+			"description": "ワンタイムコードでタグをエクスポート"
+		},
+		"tag.import": {
+			"name": "import",
+			"description": "エクスポートコードからタグをインポート"
+		},
+		"utility.convert": {
+			"name": "変換",
+			"description": "単位の変換やDiscord IDからユーザー検索。"
+		},
+		"utility.convert.unit": {
+			"name": "単位",
+			"description": "温度・長さ・重さ・データ容量を変換"
+		},
+		"utility.convert.id2user": {
+			"name": "id2user",
+			"description": "Discord IDからユーザーを検索"
 		}
 	},
 	"options": {
@@ -713,6 +733,14 @@
 		"label": {
 			"name": "ラベル",
 			"description": "ボタンのテキスト（最大80文字）"
+		},
+		"code": {
+			"name": "code",
+			"description": "ワンタイムエクスポートコード"
+		},
+		"value": {
+			"name": "value",
+			"description": "変換する数値"
 		}
 	},
 	"choices": {
@@ -757,5 +785,11 @@
 		"luck": "運勢",
 		"rizz": "魅力",
 		"vibe": "雰囲気"
+	},
+	"subcommands": {
+		"config.color": {
+			"name": "color",
+			"description": "ボットとエラーのアクセントカラーをカスタマイズします。"
+		}
 	}
 }

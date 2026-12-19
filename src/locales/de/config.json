@@ -25,6 +25,20 @@
 		"verifyDm": "DM verifizieren",
 		"dmTestMessage": "DM-Prüfung erfolgreich! Du kannst jetzt Direktnachrichten von Ui empfangen.",
 		"dmVerifySuccess": "DM verifiziert und gespeichert! Zukünftige DM-Funktionen sind jetzt für dein Konto aktiviert.",
-		"dmVerifyFailed": "Konnte dir noch keine DM senden. Öffne das Bot-Profil, sende zuerst eine Nachricht und klicke dann erneut auf **DM verifizieren**."
+		"dmVerifyFailed": "Konnte dir noch keine DM senden. Öffne das Bot-Profil, sende zuerst eine Nachricht und klicke dann erneut auf **DM verifizieren**.",
+		"brandColorLabel": "Bot-Farbe",
+		"errorColorLabel": "Fehlerfarbe",
+		"colorDefault": "Standard",
+		"dmGuideTitle": "Direktnachrichten aktivieren",
+		"colorMenuGroup": "Darstellung",
+		"customizeColors": "Farben anpassen",
+		"customizeColorsDesc": "Bot- und Fehler-Akzentfarben wählen",
+		"resetColors": "Farben zurücksetzen",
+		"resetColorsDesc": "Standardfarben wiederherstellen",
+		"colorModalTitle": "Bot-Farben anpassen",
+		"brandColorDesc": "Akzentfarbe für normale Antworten (leer lassen für Standard).",
+		"errorColorDesc": "Akzentfarbe für Fehlermeldungen (leer lassen für Standard).",
+		"colorsSaved": "Deine benutzerdefinierten Farben wurden gespeichert!",
+		"colorsReset": "Deine Farben wurden auf Standard zurückgesetzt."
 	}
 }

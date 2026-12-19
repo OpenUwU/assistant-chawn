@@ -338,6 +338,7 @@ const command: Command = {
 				],
 				flags: MessageFlags.IsComponentsV2,
 			});
+			return;
 		}
 	},
 };

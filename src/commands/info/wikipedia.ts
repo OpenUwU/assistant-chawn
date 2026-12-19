@@ -19,6 +19,7 @@ import {
 	Separator,
 	TextDisplay,
 	Thumbnail,
+	ThumbnailSize,
 } from "../../utils/components.js";
 
 interface WikiSummary {
@@ -90,7 +91,10 @@ const command: Command = {
 					: null;
 			const children = [
 				thumb
-					? baseSection([header, body], Thumbnail("article", thumb))
+					? baseSection(
+							[header, body],
+							Thumbnail("article", thumb, ThumbnailSize.Medium),
+						)
 					: header,
 				...(!thumb ? [Separator(), body] : []),
 				...(pageUrl

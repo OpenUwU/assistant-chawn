@@ -6,7 +6,7 @@
  */
 
 import { slashCommand, stringOption } from "../../discord/builders.js";
-import { MessageFlags } from "../../discord/types.js";
+import { MenuActionItemStyle, MessageFlags } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";
 import { editReply, getStringOption } from "../../lib/interactions.js";
 import type { Command } from "../../types/index.js";
@@ -15,6 +15,8 @@ import {
 	baseContainer,
 	errorContainer,
 	linkButton,
+	MenuActionItem,
+	OverflowMenu,
 	TextDisplay,
 } from "../../utils/components.js";
 
@@ -56,17 +58,36 @@ const command: Command = {
 					),
 					ActionRow([
 						linkButton(
-							t(locale, "utility.emoji.view", { size: "512x512" }),
-							`${url}size=512`,
-						),
-						linkButton(
-							t(locale, "utility.emoji.view", { size: "1024x1024" }),
-							`${url}size=1024`,
-						),
-						linkButton(
 							t(locale, "utility.emoji.view", { size: "2048x2048" }),
 							`${url}size=2048`,
 						),
+						OverflowMenu([
+							{
+								components: [
+									MenuActionItem(
+										t(locale, "utility.emoji.view", { size: "512x512" }),
+										{
+											style: MenuActionItemStyle.Link,
+											url: `${url}size=512`,
+										},
+									),
+									MenuActionItem(
+										t(locale, "utility.emoji.view", { size: "1024x1024" }),
+										{
+											style: MenuActionItemStyle.Link,
+											url: `${url}size=1024`,
+										},
+									),
+									MenuActionItem(
+										t(locale, "utility.emoji.view", { size: "2048x2048" }),
+										{
+											style: MenuActionItemStyle.Link,
+											url: `${url}size=2048`,
+										},
+									),
+								],
+							},
+						]),
 					]),
 				]),
 			],
