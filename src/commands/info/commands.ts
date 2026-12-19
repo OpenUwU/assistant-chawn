@@ -341,11 +341,11 @@ export function buildCommandsView(
 			ActionRow([
 				primaryButton(
 					t(locale, "info.commands.rollAnother"),
-					buildCustomId("cmd_random", userId),
+					buildCustomId("cmd_random", userId, "again"),
 				),
 				secondaryButton(
 					t(locale, "info.commands.backOverview"),
-					buildCustomId("cmd_overview", userId),
+					buildCustomId("cmd_overview", userId, "back"),
 				),
 			]),
 		);
