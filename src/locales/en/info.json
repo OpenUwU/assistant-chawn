@@ -184,7 +184,10 @@
 		"title": "Changelog · v{version}",
 		"footer": "Version {page} of {total}",
 		"selectPlaceholder": "Jump to a version...",
-		"empty": "No changelog entries found."
+		"empty": "No changelog entries found.",
+		"repoBtn": "GitHub Repo",
+		"releasesBtn": "All Releases",
+		"thisReleaseBtn": "Release v{version}"
 	},
 	"anime": {
 		"missingQuery": "Please provide an anime or manga title.",

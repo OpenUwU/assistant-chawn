@@ -184,7 +184,10 @@
 		"title": "चेंजलॉग · v{version}",
 		"footer": "संस्करण {page} / {total}",
 		"selectPlaceholder": "किसी संस्करण पर जाएँ...",
-		"empty": "कोई चेंजलॉग प्रविष्टि नहीं मिली।"
+		"empty": "कोई चेंजलॉग प्रविष्टि नहीं मिली।",
+		"repoBtn": "GitHub रिपॉजिटरी",
+		"releasesBtn": "सभी रिलीज़",
+		"thisReleaseBtn": "रिलीज़ v{version}"
 	},
 	"anime": {
 		"missingQuery": "कृपया एनीमे या मंगा का शीर्षक दें।",

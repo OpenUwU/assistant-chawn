@@ -13,6 +13,7 @@ import type { BotClient } from "../../discord/client.js";
 import {
 	type APIInteraction,
 	type APIMessageComponent,
+	MenuActionItemStyle,
 	MessageFlags,
 } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";
@@ -26,12 +27,16 @@ import {
 	ActionRow,
 	baseContainer,
 	errorContainer,
+	MenuActionItem,
+	OverflowMenu,
 	SelectMenu,
 	type SelectOption,
 	Separator,
 	secondaryButton,
 	TextDisplay,
 } from "../../utils/components.js";
+
+const REPO_URL = "https://github.com/OpenUwU/assistant-chawn";
 
 export interface ChangelogEntry {
 	version: string;
@@ -125,14 +130,33 @@ export function buildChangelogView(
 		);
 	}
 
+	const overflow = OverflowMenu([
+		{
+			components: [
+				MenuActionItem(
+					t(locale, "info.changelog.thisReleaseBtn", {
+						version: entry.version,
+					}),
+					{
+						style: MenuActionItemStyle.Link,
+						url: `${REPO_URL}/releases/tag/v${entry.version}`,
+					},
+				),
+				MenuActionItem(t(locale, "info.changelog.releasesBtn"), {
+					style: MenuActionItemStyle.Link,
+					url: `${REPO_URL}/releases`,
+				}),
+				MenuActionItem(t(locale, "info.changelog.repoBtn"), {
+					style: MenuActionItemStyle.Link,
+					url: REPO_URL,
+				}),
+			],
+		},
+	]);
+
 	if (total > 1) {
 		children.push(
 			ActionRow([
-				secondaryButton(
-					t(locale, "info.commands.first").slice(0, 80),
-					buildCustomId("cl_nav", userId, "0:first"),
-					safePage <= 0,
-				),
 				secondaryButton(
 					t(locale, "info.commands.prev").slice(0, 80),
 					buildCustomId("cl_nav", userId, `${Math.max(0, safePage - 1)}:prev`),
@@ -152,13 +176,11 @@ export function buildChangelogView(
 					),
 					safePage >= total - 1,
 				),
-				secondaryButton(
-					t(locale, "info.commands.last").slice(0, 80),
-					buildCustomId("cl_nav", userId, `${total - 1}:last`),
-					safePage >= total - 1,
-				),
+				overflow,
 			]),
 		);
+	} else {
+		children.push(ActionRow([overflow]));
 	}
 
 	return [baseContainer(children)];

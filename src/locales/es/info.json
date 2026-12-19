@@ -184,7 +184,10 @@
 		"title": "Registro de cambios · v{version}",
 		"footer": "Versión {page} de {total}",
 		"selectPlaceholder": "Ir a una versión...",
-		"empty": "No se encontraron entradas en el registro."
+		"empty": "No se encontraron entradas en el registro.",
+		"repoBtn": "Repositorio GitHub",
+		"releasesBtn": "Todas las versiones",
+		"thisReleaseBtn": "Versión v{version}"
 	},
 	"anime": {
 		"missingQuery": "Por favor, escribe el título de un anime o manga.",

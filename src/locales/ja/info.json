@@ -184,7 +184,10 @@
 		"title": "更新履歴 · v{version}",
 		"footer": "バージョン {page} / {total}",
 		"selectPlaceholder": "バージョンを選択...",
-		"empty": "更新履歴が見つかりませんでした。"
+		"empty": "更新履歴が見つかりませんでした。",
+		"repoBtn": "GitHub リポジトリ",
+		"releasesBtn": "すべてのリリース",
+		"thisReleaseBtn": "リリース v{version}"
 	},
 	"anime": {
 		"missingQuery": "アニメまたはマンガのタイトルを入力してください。",

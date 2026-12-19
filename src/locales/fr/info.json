@@ -184,7 +184,10 @@
 		"title": "Nouveautés · v{version}",
 		"footer": "Version {page} sur {total}",
 		"selectPlaceholder": "Aller à une version...",
-		"empty": "Aucune note de version trouvée."
+		"empty": "Aucune note de version trouvée.",
+		"repoBtn": "Dépôt GitHub",
+		"releasesBtn": "Toutes les versions",
+		"thisReleaseBtn": "Version v{version}"
 	},
 	"anime": {
 		"missingQuery": "Veuillez indiquer un titre d'anime ou de manga.",

@@ -184,7 +184,10 @@
 		"title": "Änderungsprotokoll · v{version}",
 		"footer": "Version {page} von {total}",
 		"selectPlaceholder": "Zu einer Version springen...",
-		"empty": "Keine Changelog-Einträge gefunden."
+		"empty": "Keine Changelog-Einträge gefunden.",
+		"repoBtn": "GitHub-Repo",
+		"releasesBtn": "Alle Releases",
+		"thisReleaseBtn": "Release v{version}"
 	},
 	"anime": {
 		"missingQuery": "Bitte gib einen Anime- oder Manga-Titel an.",
