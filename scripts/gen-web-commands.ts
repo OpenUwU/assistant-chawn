@@ -12,12 +12,12 @@ import { loadCommands } from "../src/commands/index.js";
 import { buildDeployPayload } from "../src/discord/commandTree.js";
 import type { ApplicationCommandOption } from "../src/discord/types.js";
 import { commandCatalog } from "../src/generated/meta.js";
-import esCommands from "../src/locales/es/commands.json" with { type: "json" };
-import frCommands from "../src/locales/fr/commands.json" with { type: "json" };
-import ptCommands from "../src/locales/pt/commands.json" with { type: "json" };
-import deCommands from "../src/locales/de/commands.json" with { type: "json" };
-import jaCommands from "../src/locales/ja/commands.json" with { type: "json" };
-import hiCommands from "../src/locales/hi/commands.json" with { type: "json" };
+import esCommands from "../locales/es/commands.json" with { type: "json" };
+import frCommands from "../locales/fr/commands.json" with { type: "json" };
+import ptCommands from "../locales/pt/commands.json" with { type: "json" };
+import deCommands from "../locales/de/commands.json" with { type: "json" };
+import jaCommands from "../locales/ja/commands.json" with { type: "json" };
+import hiCommands from "../locales/hi/commands.json" with { type: "json" };
 
 const TYPE_LABELS: Record<number, string> = {
 	3: "text",

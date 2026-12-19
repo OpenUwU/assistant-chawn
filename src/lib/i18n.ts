@@ -17,9 +17,9 @@ const VAR_RE = /\{([a-zA-Z0-9_]+)\}/g;
 type LocaleTree = Record<string, unknown>;
 
 export const LOCALES_DIR = (() => {
-	const adjacent = fileURLToPath(new URL("../locales", import.meta.url));
+	const adjacent = fileURLToPath(new URL("../../locales", import.meta.url));
 	if (existsSync(adjacent)) return adjacent;
-	return fileURLToPath(new URL("../../src/locales", import.meta.url));
+	return fileURLToPath(new URL("../../../locales", import.meta.url));
 })();
 
 const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
