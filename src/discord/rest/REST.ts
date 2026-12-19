@@ -5,6 +5,7 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { readFileSync } from "node:fs";
 import type {
 	APIApplicationCommand,
 	RESTPostAPIApplicationCommandsJSONBody,
@@ -26,8 +27,19 @@ import { DiscordAPIError, HTTPError } from "./errors.js";
 import { getRouteKey, LRUMap } from "./routes.js";
 
 const DEFAULT_API_VERSION = 10;
-const DEFAULT_USER_AGENT =
-	"DiscordBot (https://github.com/openUwU/assistant-chawn, 2.5.1)";
+function getPackageVersion(): string {
+	try {
+		const pkgUrl = new URL("../../../package.json", import.meta.url);
+		const pkg = JSON.parse(readFileSync(pkgUrl, "utf8")) as {
+			version?: string;
+		};
+		if (pkg.version) return pkg.version;
+	} catch {
+		// Fallback when packaged standalone without package.json
+	}
+	return "2.6.0";
+}
+const DEFAULT_USER_AGENT = `DiscordBot (https://github.com/OpenUwU/assistant-chawn, ${getPackageVersion()})`;
 const GLOBAL_RATE_LIMIT = 45;
 const GLOBAL_WINDOW_MS = 1000;
 const DEFAULT_MAX_RETRIES = 3;
