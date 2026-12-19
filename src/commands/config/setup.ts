@@ -117,7 +117,6 @@ const command: Command = {
 		["config", "setup"],
 		"Configure language and verify Direct Messages.",
 	),
-	ephemeral: true,
 	cooldown: 5_000,
 
 	execute: async (interaction: APIInteraction, client: BotClient) => {
