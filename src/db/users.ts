@@ -12,6 +12,7 @@ export type SupportedLocale = "en" | "es";
 export interface UserRecord {
 	language?: SupportedLocale;
 	dmEnabled?: boolean;
+	timezone?: string;
 }
 
 export const usersDb = new JsonDb<UserRecord>("users");
@@ -69,5 +70,32 @@ export function setUserLanguage(
 		usersDb.markDirty();
 	} else {
 		usersDb.set(userId, { language });
+	}
+}
+
+export function getUserTimezone(userId: string): string | null {
+	const tz = usersDb.get(userId)?.timezone;
+	return typeof tz === "string" && tz.length > 0 ? tz : null;
+}
+
+export function setUserTimezone(userId: string, timezone: string | null): void {
+	if (!timezone) {
+		const existing = usersDb.get(userId);
+		if (!existing) return;
+		delete existing.timezone;
+		if (Object.keys(existing).length === 0) {
+			usersDb.delete(userId);
+		} else {
+			usersDb.markDirty();
+		}
+		return;
+	}
+
+	const existing = usersDb.get(userId);
+	if (existing) {
+		existing.timezone = timezone;
+		usersDb.markDirty();
+	} else {
+		usersDb.set(userId, { timezone });
 	}
 }

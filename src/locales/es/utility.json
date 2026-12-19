@@ -305,5 +305,32 @@
 		"cleared": "Se cancelaron {count} recordatorio(s).",
 		"dmTitle": "Recordatorio",
 		"dmSetAt": "Creado {time}"
+	},
+	"define": {
+		"emptyWord": "Por favor indica una palabra en inglés válida (máx. 80 caracteres).",
+		"notFound": "No se encontró definición en inglés para `{word}`."
+	},
+	"timezone": {
+		"cleared": "Se eliminó tu zona horaria guardada.",
+		"invalid": "`{zone}` no es una zona horaria IANA válida (ej. `America/Mexico_City`, `UTC`, `Europe/Madrid`).",
+		"saved": "Zona horaria guardada como **{zone}**.",
+		"timeLabel": "Hora",
+		"dateLabel": "Fecha",
+		"notSetSelf": "Aún no has configurado tu zona horaria. Usa `/utility timezone set`.",
+		"notSetOther": "**{user}** aún no ha configurado su zona horaria."
+	},
+	"banner": {
+		"title": "Banner de {user}",
+		"openLink": "Abrir Banner",
+		"noBanner": "**{user}** no tiene un banner de perfil.",
+		"noBannerWithAccent": "**{user}** no tiene un banner de perfil (Color de acento: `{color}`).",
+		"failed": "No se pudo obtener el banner de ese usuario."
+	},
+	"button": {
+		"invalidLabel": "La etiqueta del botón debe tener entre 1 y 80 caracteres.",
+		"invalidUrl": "Por favor proporciona una URL `http://` o `https://` válida (máx. 512 caracteres)."
+	},
+	"say": {
+		"emptyText": "Por favor proporciona texto no vacío para enviar."
 	}
 }

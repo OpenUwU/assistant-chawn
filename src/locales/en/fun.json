@@ -81,5 +81,18 @@
 		"notFound": "Could not find any anime matching \"{anime}\".",
 		"characterNotFound": "No quotes found for \"{character}\" in {anime}.",
 		"characterNotFoundGlobal": "No quotes found for character \"{character}\"."
+	},
+	"rate": {
+		"emptyThing": "Please provide something or someone to rate.",
+		"title": "{category} Rating",
+		"result": "**{thing}** -> **{score}**",
+		"cat_overall": "Overall",
+		"cat_iq": "IQ",
+		"cat_luck": "Luck",
+		"cat_rizz": "Rizz",
+		"cat_vibe": "Vibe"
+	},
+	"asciify": {
+		"invalidText": "Please provide 1-16 characters of text."
 	}
 }

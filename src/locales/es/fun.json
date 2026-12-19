@@ -81,5 +81,18 @@
 		"notFound": "No se encontró ningún anime que coincida con \"{anime}\".",
 		"characterNotFound": "No se encontraron citas para \"{character}\" en {anime}.",
 		"characterNotFoundGlobal": "No se encontraron citas para el personaje \"{character}\"."
+	},
+	"rate": {
+		"emptyThing": "Por favor indica algo o alguien para calificar.",
+		"title": "Calificación de {category}",
+		"result": "**{thing}** -> **{score}**",
+		"cat_overall": "General",
+		"cat_iq": "IQ",
+		"cat_luck": "Suerte",
+		"cat_rizz": "Rizz",
+		"cat_vibe": "Vibra"
+	},
+	"asciify": {
+		"invalidText": "Por favor indica entre 1 y 16 caracteres de texto."
 	}
 }

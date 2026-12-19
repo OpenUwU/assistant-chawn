@@ -138,5 +138,11 @@
 		"missingTopic": "Por favor, indica un tema.",
 		"readBtn": "Leer en Wikipedia",
 		"notFound": "No se encontro ningun articulo de Wikipedia para `{topic}`."
+	},
+	"cover": {
+		"emptyQuery": "Por favor indica el nombre de una canción o álbum.",
+		"notFound": "No se encontró portada para `{query}`.",
+		"openLink": "Abrir en Apple Music",
+		"failed": "No se pudo buscar la portada en este momento."
 	}
 }

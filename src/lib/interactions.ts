@@ -92,9 +92,10 @@ function sanitizeMessageData<
 		content?: string | null;
 		components?: APIMessageComponent[] | null;
 		flags?: number;
+		allowed_mentions?: unknown;
 	},
 >(data: T): T {
-	let next = data;
+	let next: T = { ...data, allowed_mentions: { parse: [] } };
 	if (
 		typeof data.content === "string" &&
 		data.content.length > MESSAGE_CONTENT_MAX

@@ -443,6 +443,46 @@
 		"reminder.clear": {
 			"name": "vaciar",
 			"description": "Cancela todos tus recordatorios activos"
+		},
+		"fun.rate": {
+			"name": "calificar",
+			"description": "Califica a alguien o algo."
+		},
+		"fun.asciify": {
+			"name": "ascii",
+			"description": "Convierte texto en arte ASCII."
+		},
+		"info.cover": {
+			"name": "portada",
+			"description": "Busca la portada en alta resolución de una canción o álbum."
+		},
+		"utility.define": {
+			"name": "definir",
+			"description": "Busca la definición en inglés de una palabra."
+		},
+		"utility.timezone": {
+			"name": "zonahoraria",
+			"description": "Guarda tu zona horaria y consulta horas locales."
+		},
+		"utility.timezone.set": {
+			"name": "establecer",
+			"description": "Guarda o borra tu zona horaria"
+		},
+		"utility.timezone.view": {
+			"name": "ver",
+			"description": "Ver la hora actual de una zona horaria o usuario"
+		},
+		"utility.banner": {
+			"name": "banner",
+			"description": "Muestra el banner de Discord de un usuario."
+		},
+		"utility.button": {
+			"name": "boton",
+			"description": "Crea un botón con enlace clicable."
+		},
+		"utility.say": {
+			"name": "decir",
+			"description": "Repite texto sin hacer menciones."
 		}
 	},
 	"options": {
@@ -653,6 +693,26 @@
 		"message": {
 			"name": "mensaje",
 			"description": "Mensaje del recordatorio"
+		},
+		"thing": {
+			"name": "objetivo",
+			"description": "Persona o cosa a calificar"
+		},
+		"category": {
+			"name": "categoria",
+			"description": "Qué calificar"
+		},
+		"query": {
+			"name": "busqueda",
+			"description": "Nombre de canción o álbum"
+		},
+		"zone": {
+			"name": "zona",
+			"description": "Zona horaria IANA (ej. Europe/Madrid, UTC)"
+		},
+		"label": {
+			"name": "etiqueta",
+			"description": "Texto del botón (máx. 80 caracteres)"
 		}
 	},
 	"choices": {
@@ -686,6 +746,11 @@
 		"happysad": "Feliz / Triste (2 textos)",
 		"rock": "Piedra",
 		"paper": "Papel",
-		"scissors": "Tijeras"
+		"scissors": "Tijeras",
+		"overall": "General",
+		"iq": "IQ",
+		"luck": "Suerte",
+		"rizz": "Rizz",
+		"vibe": "Vibra"
 	}
 }

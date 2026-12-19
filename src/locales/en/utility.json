@@ -305,5 +305,32 @@
 		"cleared": "Cancelled {count} reminder(s).",
 		"dmTitle": "Reminder",
 		"dmSetAt": "Set {time}"
+	},
+	"define": {
+		"emptyWord": "Please provide a valid English word (max 80 chars).",
+		"notFound": "No English definition found for `{word}`."
+	},
+	"timezone": {
+		"cleared": "Cleared your saved timezone.",
+		"invalid": "`{zone}` is not a valid IANA timezone (e.g. `Asia/Kolkata`, `UTC`, `America/New_York`).",
+		"saved": "Saved your timezone as **{zone}**.",
+		"timeLabel": "Time",
+		"dateLabel": "Date",
+		"notSetSelf": "You haven't set a timezone yet. Use `/utility timezone set`.",
+		"notSetOther": "**{user}** hasn't set a timezone yet."
+	},
+	"banner": {
+		"title": "{user}'s Banner",
+		"openLink": "Open Banner",
+		"noBanner": "**{user}** does not have a profile banner.",
+		"noBannerWithAccent": "**{user}** does not have a profile banner (Accent color: `{color}`).",
+		"failed": "Failed to fetch that user's banner."
+	},
+	"button": {
+		"invalidLabel": "Button label must be 1-80 characters.",
+		"invalidUrl": "Please provide a valid `http://` or `https://` URL (max 512 chars)."
+	},
+	"say": {
+		"emptyText": "Please provide non-empty text to send."
 	}
 }

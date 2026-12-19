@@ -138,5 +138,11 @@
 		"missingTopic": "Please provide a topic.",
 		"readBtn": "Read on Wikipedia",
 		"notFound": "No Wikipedia article found for `{topic}`."
+	},
+	"cover": {
+		"emptyQuery": "Please provide a song or album name.",
+		"notFound": "No cover art found for `{query}`.",
+		"openLink": "Open on Apple Music",
+		"failed": "Failed to search cover art right now."
 	}
 }
