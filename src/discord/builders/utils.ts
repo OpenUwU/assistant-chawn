@@ -23,7 +23,9 @@ export function nonEmptyText(
 export function clampCommandName(name: string, lowercase = true): string {
 	const base = (lowercase ? name.toLowerCase() : name).trim();
 	const cleaned = lowercase
-		? base.replace(/\s+/g, "-").replace(/[^-_\p{L}\p{N}]/gu, "")
+		? base
+				.replace(/\s+/g, "-")
+				.replace(/[^-_\u02BC\p{L}\p{N}\p{M}\p{sc=Deva}\p{sc=Thai}]/gu, "")
 		: base;
 	const clamped = truncate(cleaned, 32);
 	return clamped.length > 0 ? clamped : "command";

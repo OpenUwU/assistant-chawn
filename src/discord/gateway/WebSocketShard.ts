@@ -52,7 +52,7 @@ export interface WebSocketShardOptions {
 }
 
 const FATAL_CLOSE_CODES = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
-const RESET_SESSION_CLOSE_CODES = new Set([4007, 4009]);
+const RESET_SESSION_CLOSE_CODES = new Set([4003, 4007, 4009]);
 const HELLO_TIMEOUT_MS = 15_000;
 const OUTBOUND_LIMIT = 115;
 const OUTBOUND_WINDOW_MS = 60_000;
@@ -374,9 +374,18 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			1000 * 2 ** (this.invalidSessionAttempts - 1),
 		);
 		const jitter = Math.floor(Math.random() * 4000);
-		setTimeout(() => {
-			if (this.shouldReconnect && this.ws?.readyState === WebSocket.OPEN) {
-				this.identify();
+		// Per Discord Gateway spec, disconnect before opening a fresh connection to Identify
+		this.cleanupSocket();
+		if (this.reconnectTimer) {
+			clearTimeout(this.reconnectTimer);
+		}
+		this.reconnectTimer = setTimeout(() => {
+			this.reconnectTimer = null;
+			if (this.shouldReconnect) {
+				this.connect().catch((err) => {
+					this.errFn("Identify reconnect failed:", err);
+					this.scheduleReconnect(false);
+				});
 			}
 		}, baseWait + jitter);
 	}
@@ -431,7 +440,10 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			if (!this.shouldReconnect) return;
 
 			if (this.resumeGatewayUrl) {
-				this.openWebSocket(buildGatewayUrl(this.resumeGatewayUrl));
+				const resumeUrl = this.resumeGatewayUrl;
+				// Clear resumeGatewayUrl so a failed resume attempt falls back to getGatewayUrl()
+				this.resumeGatewayUrl = null;
+				this.openWebSocket(buildGatewayUrl(resumeUrl));
 			} else {
 				this.connect().catch((err) => {
 					this.errFn("Reconnect failed:", err);
@@ -511,7 +523,8 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 				old.readyState === WebSocket.CONNECTING
 			) {
 				try {
-					old.close(1000, "Cleanup");
+					// Use non-1000/1001 code so Discord preserves the session for Resume
+					old.close(4000, "Reconnect");
 				} catch {
 					// ignore
 				}

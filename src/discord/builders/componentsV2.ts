@@ -138,14 +138,19 @@ export function separator(
 export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
 	return {
 		type: ComponentType.Collapsible,
-		items: items.slice(0, 10).map((item) => ({
-			label: nonEmptyText(item.label, "Details", 100),
-			...(item.description !== undefined
-				? { description: truncate(item.description, 100) }
-				: {}),
-			...(item.expanded !== undefined ? { expanded: item.expanded } : {}),
-			components: item.components.slice(0, 10),
-		})),
+		items: items
+			.filter((item) => item.components.length > 0)
+			.slice(0, 10)
+			.map((item) => ({
+				label: nonEmptyText(item.label, "Details", 100),
+				...(item.description && item.description.trim().length > 0
+					? { description: truncate(item.description, 100) }
+					: {}),
+				...(item.expanded !== undefined ? { expanded: item.expanded } : {}),
+				components: item.components.filter(
+					(c) => c.type !== ComponentType.Collapsible,
+				),
+			})),
 	};
 }
 
@@ -184,13 +189,20 @@ export function menuActionItem(
 export function overflowMenu(
 	groups: APIOverflowMenuGroup[],
 ): APIMessageComponent {
+	let remainingItems = 8;
+	const cappedGroups: APIOverflowMenuGroup[] = [];
+	for (const group of groups.slice(0, 8)) {
+		if (remainingItems <= 0 || group.components.length === 0) continue;
+		const items = group.components.slice(0, remainingItems);
+		remainingItems -= items.length;
+		const label = group.label?.trim();
+		cappedGroups.push({
+			...(label ? { label: truncate(label, 80) } : {}),
+			components: items,
+		});
+	}
 	return {
 		type: ComponentType.OverflowMenu,
-		groups: groups.slice(0, 5).map((group) => ({
-			...(group.label !== undefined
-				? { label: truncate(group.label, 80) }
-				: {}),
-			components: group.components.slice(0, 10),
-		})),
+		groups: cappedGroups,
 	};
 }

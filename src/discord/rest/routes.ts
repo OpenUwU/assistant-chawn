@@ -27,7 +27,7 @@ export function getRouteKey(method: string, path: string): string {
 		if ((prev2 === "webhooks" || prev2 === "interactions") && seg.length > 20) {
 			normalized.push(":token");
 		} else if (/^\d{15,25}$/.test(seg)) {
-			if (prev && MAJOR_RESOURCES.has(prev)) {
+			if (prev && (MAJOR_RESOURCES.has(prev) || prev === "interactions")) {
 				normalized.push(seg);
 			} else {
 				normalized.push(":id");

@@ -48,6 +48,7 @@ export interface ApplicationCommandOption {
 	min_length?: number;
 	max_length?: number;
 	channel_types?: number[];
+	file_types?: string[];
 }
 
 export enum ApplicationIntegrationType {

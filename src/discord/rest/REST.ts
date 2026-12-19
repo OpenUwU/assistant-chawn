@@ -325,11 +325,14 @@ export class DiscordREST {
 			}
 
 			const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
+			const isInteractionRoute = options?.auth === false;
 			let attempt = 0;
 
 			while (true) {
 				await this.waitForBucket(routeKey, options?.signal);
-				await this.acquireGlobalSlot(options?.signal);
+				if (!isInteractionRoute) {
+					await this.acquireGlobalSlot(options?.signal);
+				}
 
 				const timeoutSignal = AbortSignal.timeout(timeoutMs);
 				const signal = options?.signal
@@ -360,7 +363,9 @@ export class DiscordREST {
 					const retryMs = parseRetryAfterMs(
 						response.headers.get("Retry-After"),
 					);
+					const scope = response.headers.get("X-RateLimit-Scope");
 					const isGlobal =
+						scope === "global" ||
 						response.headers.get("X-RateLimit-Global") === "true";
 
 					let waitMs = retryMs + 50;
@@ -374,7 +379,7 @@ export class DiscordREST {
 						}
 						if (isGlobal || errData.global) {
 							this.globalBlockedUntil = Date.now() + waitMs;
-						} else {
+						} else if (scope !== "shared") {
 							const bucketId = this.routeToBucket.get(routeKey);
 							if (bucketId) {
 								this.buckets.set(bucketId, {
@@ -452,10 +457,16 @@ export class DiscordREST {
 		const payload: Record<string, unknown> =
 			body && typeof body === "object" ? { ...(body as object) } : {};
 
-		payload.attachments = files.map((file, index) => ({
+		const existing = Array.isArray(payload.attachments)
+			? (payload.attachments as Array<Record<string, unknown>>)
+			: [];
+		const fileAttachments = files.map((file, index) => ({
+			...existing[index],
 			id: index,
 			filename: file.name,
 		}));
+		const extraExisting = existing.slice(files.length);
+		payload.attachments = [...fileAttachments, ...extraExisting];
 
 		formData.append(
 			"payload_json",

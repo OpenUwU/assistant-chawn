@@ -27,6 +27,18 @@ export function getCommandPath(
 	return commandPaths.get(data) ?? [clampCommandName(data.name, true)];
 }
 
+function sortOptionsRequiredFirst(
+	options: ApplicationCommandOption[],
+): ApplicationCommandOption[] {
+	const required: ApplicationCommandOption[] = [];
+	const optional: ApplicationCommandOption[] = [];
+	for (const opt of options) {
+		if (opt.required) required.push(opt);
+		else optional.push(opt);
+	}
+	return [...required, ...optional];
+}
+
 export function slashCommand(
 	name: string | string[],
 	description: string,
@@ -72,7 +84,7 @@ export function slashCommand(
 		result.default_member_permissions = config.defaultMemberPermissions;
 	}
 	if (isChatInput && options !== undefined) {
-		result.options = options.slice(0, 25);
+		result.options = sortOptionsRequiredFirst(options).slice(0, 25);
 	}
 
 	commandPaths.set(result, normalizedPath);
@@ -135,10 +147,16 @@ export function integerOption(
 		opt.choices = clampChoices(config.choices);
 	}
 	if (config?.minValue !== undefined) {
-		opt.min_value = Math.trunc(config.minValue);
+		opt.min_value = Math.max(
+			Number.MIN_SAFE_INTEGER,
+			Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(config.minValue)),
+		);
 	}
 	if (config?.maxValue !== undefined) {
-		const maxVal = Math.trunc(config.maxValue);
+		const maxVal = Math.max(
+			Number.MIN_SAFE_INTEGER,
+			Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(config.maxValue)),
+		);
 		opt.max_value =
 			opt.min_value !== undefined ? Math.max(opt.min_value, maxVal) : maxVal;
 	}
@@ -249,13 +267,18 @@ export function attachmentOption(
 	name: string,
 	description: string,
 	required = false,
+	fileTypes?: string[],
 ): ApplicationCommandOption {
-	return {
+	const opt: ApplicationCommandOption = {
 		type: ApplicationCommandOptionType.Attachment,
 		name: clampCommandName(name),
 		description: nonEmptyText(description, "Option", 100),
 		required,
 	};
+	if (fileTypes && fileTypes.length > 0) {
+		opt.file_types = fileTypes.slice(0, 10);
+	}
+	return opt;
 }
 
 export function subcommand(
@@ -272,7 +295,9 @@ export function subcommand(
 		type: ApplicationCommandOptionType.SubCommand,
 		name: clampCommandName(name),
 		description: nonEmptyText(description, "Subcommand", 100),
-		options: filtered?.slice(0, 25),
+		options: filtered
+			? sortOptionsRequiredFirst(filtered).slice(0, 25)
+			: undefined,
 	};
 }
 

@@ -172,6 +172,7 @@ export interface APIMessageComponent {
 	divider?: boolean;
 	spacing?: number;
 	channel_types?: number[];
+	file_types?: string[];
 	default_values?: APISelectDefaultValue[];
 	min_length?: number;
 	max_length?: number;

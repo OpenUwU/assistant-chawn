@@ -45,22 +45,23 @@ export function buildDeployPayload(
 	const grouped = new Map<string, Command[]>();
 
 	for (const cmd of commands) {
-		const isChatInput =
-			(cmd.data.type ?? ApplicationCommandType.ChatInput) ===
-			ApplicationCommandType.ChatInput;
+		const cmdType = cmd.data.type ?? ApplicationCommandType.ChatInput;
+		const isChatInput = cmdType === ApplicationCommandType.ChatInput;
 		const path = getCommandPath(cmd.data);
 		const root = normalizeSegment(path[0], isChatInput || path.length > 1);
-		const list = grouped.get(root);
+		const groupKey = `${cmdType}:${root}`;
+		const list = grouped.get(groupKey);
 		if (list) {
 			list.push(cmd);
 		} else {
-			grouped.set(root, [cmd]);
+			grouped.set(groupKey, [cmd]);
 		}
 	}
 
 	const payload: RESTPostAPIApplicationCommandsJSONBody[] = [];
 
-	for (const [root, cmds] of grouped.entries()) {
+	for (const [groupKey, cmds] of grouped.entries()) {
+		const root = groupKey.slice(groupKey.indexOf(":") + 1);
 		if (cmds.length === 1 && getCommandPath(cmds[0].data).length === 1) {
 			payload.push(structuredClone(cmds[0].data));
 			continue;

@@ -235,13 +235,9 @@ const SINGLE_ITEM_ROW_TYPES = new Set<number>([
 export function actionRow(
 	components: APIMessageComponent[],
 ): APIMessageComponent {
-	const hasSingleItemComp = components.some((c) =>
-		SINGLE_ITEM_ROW_TYPES.has(c.type),
-	);
+	const singleItem = components.find((c) => SINGLE_ITEM_ROW_TYPES.has(c.type));
 	return {
 		type: ComponentType.ActionRow,
-		components: hasSingleItemComp
-			? components.slice(0, 1)
-			: components.slice(0, 5),
+		components: singleItem ? [singleItem] : components.slice(0, 5),
 	};
 }

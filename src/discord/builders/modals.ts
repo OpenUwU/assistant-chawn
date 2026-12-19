@@ -35,7 +35,7 @@ export function labelComponent(
 		label: nonEmptyText(label, "Field", 45),
 		component,
 	};
-	if (description !== undefined) {
+	if (description !== undefined && description.trim().length > 0) {
 		comp.description = truncate(description, 100);
 	}
 	return comp;
@@ -107,20 +107,96 @@ export function fileUpload(
 		minValues?: number;
 		maxValues?: number;
 		required?: boolean;
+		fileTypes?: string[];
 	},
 ): APIMessageComponent {
 	const comp: APIMessageComponent = {
 		type: ComponentType.FileUpload,
 		custom_id: truncate(customId, 100),
 	};
+	const minFloor = config?.required === false ? 0 : 1;
 	if (config?.minValues !== undefined) {
-		comp.min_values = Math.max(0, Math.min(10, Math.trunc(config.minValues)));
+		comp.min_values = Math.max(
+			minFloor,
+			Math.min(10, Math.trunc(config.minValues)),
+		);
+	}
+	if (config?.maxValues !== undefined) {
+		const minV = comp.min_values ?? minFloor;
+		comp.max_values = Math.max(
+			minV,
+			Math.min(10, Math.trunc(config.maxValues)),
+		);
+	}
+	if (config?.required !== undefined) comp.required = config.required;
+	if (config?.fileTypes && config.fileTypes.length > 0) {
+		comp.file_types = config.fileTypes.slice(0, 10);
+	}
+	return comp;
+}
+
+export interface GroupOptionConfig {
+	label: string;
+	value: string;
+	description?: string;
+	default?: boolean;
+}
+
+export function radioGroup(
+	customId: string,
+	options: GroupOptionConfig[],
+	required?: boolean,
+): APIMessageComponent {
+	const comp: APIMessageComponent = {
+		type: ComponentType.RadioGroup,
+		custom_id: truncate(customId, 100),
+		options: options.slice(0, 10).map((opt, idx) => ({
+			label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
+			value: truncate(opt.value || `option_${idx}`, 100),
+			...(opt.description && opt.description.trim().length > 0
+				? { description: truncate(opt.description, 100) }
+				: {}),
+			...(opt.default !== undefined ? { default: opt.default } : {}),
+		})),
+	};
+	if (required !== undefined) comp.required = required;
+	return comp;
+}
+
+export function checkboxGroup(
+	customId: string,
+	options: GroupOptionConfig[],
+	config?: {
+		minValues?: number;
+		maxValues?: number;
+		required?: boolean;
+	},
+): APIMessageComponent {
+	const mapped = options.slice(0, 10).map((opt, idx) => ({
+		label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
+		value: truncate(opt.value || `option_${idx}`, 100),
+		...(opt.description && opt.description.trim().length > 0
+			? { description: truncate(opt.description, 100) }
+			: {}),
+		...(opt.default !== undefined ? { default: opt.default } : {}),
+	}));
+	const comp: APIMessageComponent = {
+		type: ComponentType.CheckboxGroup,
+		custom_id: truncate(customId, 100),
+		options: mapped,
+	};
+	const maxCap = Math.max(1, mapped.length);
+	if (config?.minValues !== undefined) {
+		comp.min_values = Math.max(
+			0,
+			Math.min(maxCap, Math.trunc(config.minValues)),
+		);
 	}
 	if (config?.maxValues !== undefined) {
 		const minV = comp.min_values ?? 1;
 		comp.max_values = Math.max(
 			minV,
-			Math.min(10, Math.trunc(config.maxValues)),
+			Math.min(maxCap, Math.trunc(config.maxValues)),
 		);
 	}
 	if (config?.required !== undefined) comp.required = config.required;
