@@ -1,5 +1,17 @@
 [
 	{
+		"version": "2.6.0",
+		"date": "2026-12-20",
+		"title": "Modular Discord Client Architecture & Full Audit",
+		"changes": [
+			"Reorganized `src/discord/` into modular `core/`, `types/`, `rest/`, `gateway/`, `client/`, and `builders/` layers ready for standalone reuse and sharding",
+			"Upgraded `DiscordREST` with per-route async queues, LRU bucket eviction, interaction route normalization, `User-Agent`, `AbortSignal` support, 5xx/429 backoff, and structured `DiscordAPIError`",
+			"Upgraded `WebSocketShard` & added `ShardManager` (`max_concurrency` pacing, Hello timeout, Op 1/7/9 fixes, `4007`/`4009` session reset, 120/60s outbound limiter)",
+			"Separated `DiscordClient` (pure protocol + typed `EventEmitter`) from `BotClient` and added full Discord v10 spec guards in `builders/` and `commandTree`",
+			"Completed full-bot & 7-locale audit: fixed `/info commands` spotlight button IDs, reminder concurrency, DB corruption backup, and 100% locale key parity"
+		]
+	},
+	{
 		"version": "2.5.1",
 		"date": "2026-12-20",
 		"title": "Command Categories Split & NASA APOD Fix",

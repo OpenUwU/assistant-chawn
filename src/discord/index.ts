@@ -5,8 +5,10 @@
  * github.com/openUwU/assistant-chawn
  */
 
-export * from "./types.js";
-export * from "./rest.js";
-export * from "./gateway.js";
-export * from "./builders.js";
-export * from "./client.js";
+export * from "./builders/index.js";
+export * from "./client/index.js";
+export * from "./commandTree.js";
+export { type EventListener, TypedEventEmitter } from "./core/EventEmitter.js";
+export * from "./gateway/index.js";
+export * from "./rest/index.js";
+export * from "./types/index.js";
