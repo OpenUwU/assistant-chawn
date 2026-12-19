@@ -74,6 +74,10 @@ export class JsonDb<T> {
 		return Object.hasOwn(this.data, key) ? this.data[key] : undefined;
 	}
 
+	values(): T[] {
+		return Object.values(this.data);
+	}
+
 	set(key: string, value: T): void {
 		this.data[key] = value;
 		this.dirty = true;

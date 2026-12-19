@@ -288,5 +288,22 @@
 		"lengthLabel": "Length",
 		"createdLabel": "Created",
 		"updatedLabel": "Updated"
+	},
+	"reminder": {
+		"dmRequired": "Direct Messages must be verified before setting reminders. Run `/config setup` first, open the bot profile, send it a message, and click **Verify DM**.",
+		"invalidDuration": "Invalid duration. Examples: `5m`, `1h30m`, `2d`, `1w`.",
+		"tooShort": "Reminders must be at least **3 minutes** from now.",
+		"tooLong": "Reminders cannot be more than **365 days** in the future.",
+		"invalidText": "Reminder message must be 1-{max} characters.",
+		"limitReached": "You reached the limit of {max} active reminders. Delete one first.",
+		"setTitle": "Reminder Scheduled",
+		"setBody": "- ID: `{id}`\n- Due: {time}\n- Message: {message}",
+		"empty": "You don't have any active reminders.",
+		"listTitle": "Your Reminders ({count}/{max})",
+		"notFound": "Reminder `{id}` was not found.",
+		"deleted": "Cancelled reminder `{id}` ({count}/{max}).",
+		"cleared": "Cancelled {count} reminder(s).",
+		"dmTitle": "Reminder",
+		"dmSetAt": "Set {time}"
 	}
 }

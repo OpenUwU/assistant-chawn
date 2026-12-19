@@ -423,6 +423,26 @@
 		"tag.clear": {
 			"name": "vaciar",
 			"description": "Elimina todas tus etiquetas guardadas"
+		},
+		"reminder": {
+			"name": "recordatorio",
+			"description": "Configura y gestiona recordatorios personales por DM."
+		},
+		"reminder.set": {
+			"name": "crear",
+			"description": "Crea un recordatorio (mínimo 3 minutos, requiere DM verificado)"
+		},
+		"reminder.list": {
+			"name": "lista",
+			"description": "Lista tus recordatorios activos"
+		},
+		"reminder.delete": {
+			"name": "eliminar",
+			"description": "Cancela un recordatorio activo"
+		},
+		"reminder.clear": {
+			"name": "vaciar",
+			"description": "Cancela todos tus recordatorios activos"
 		}
 	},
 	"options": {
@@ -625,6 +645,14 @@
 		"new_name": {
 			"name": "nuevo_nombre",
 			"description": "Nuevo nombre de la etiqueta"
+		},
+		"in": {
+			"name": "en",
+			"description": "Tiempo desde ahora (ej. 5m, 1h30m, 2d)"
+		},
+		"message": {
+			"name": "mensaje",
+			"description": "Mensaje del recordatorio"
 		}
 	},
 	"choices": {

@@ -8,6 +8,7 @@
 import type { BotClient } from "../discord/client.js";
 import type { APIReadyDispatch } from "../discord/types.js";
 import type { BotEvent } from "../types/index.js";
+import { startReminderScheduler } from "../lib/reminders.js";
 import { logger } from "../utils/logger.js";
 
 const event: BotEvent<"READY"> = {
@@ -21,6 +22,7 @@ const event: BotEvent<"READY"> = {
 		}
 
 		logger.info(`Logged in as ${data.user.username}`);
+		startReminderScheduler(client);
 
 		client.gateway.setPresence({
 			activities: [{ name: "lund lele", type: 2 }],

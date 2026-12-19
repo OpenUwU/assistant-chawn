@@ -288,5 +288,22 @@
 		"lengthLabel": "Longitud",
 		"createdLabel": "Creada",
 		"updatedLabel": "Actualizada"
+	},
+	"reminder": {
+		"dmRequired": "Debes verificar los Mensajes Directos antes de crear recordatorios. Ejecuta `/config setup` primero, abre el perfil del bot, envíale un mensaje y pulsa **Verificar DM**.",
+		"invalidDuration": "Duración inválida. Ejemplos: `5m`, `1h30m`, `2d`, `1w`.",
+		"tooShort": "Los recordatorios deben ser de al menos **3 minutos**.",
+		"tooLong": "Los recordatorios no pueden superar los **365 días**.",
+		"invalidText": "El mensaje del recordatorio debe tener entre 1 y {max} caracteres.",
+		"limitReached": "Alcanzaste el límite de {max} recordatorios activos. Elimina uno primero.",
+		"setTitle": "Recordatorio Programado",
+		"setBody": "- ID: `{id}`\n- Fecha: {time}\n- Mensaje: {message}",
+		"empty": "No tienes recordatorios activos.",
+		"listTitle": "Tus Recordatorios ({count}/{max})",
+		"notFound": "No se encontró el recordatorio `{id}`.",
+		"deleted": "Recordatorio `{id}` cancelado ({count}/{max}).",
+		"cleared": "Se cancelaron {count} recordatorio(s).",
+		"dmTitle": "Recordatorio",
+		"dmSetAt": "Creado {time}"
 	}
 }

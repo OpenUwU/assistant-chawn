@@ -21,17 +21,147 @@ import type {
 
 const API_BASE = "https://discord.com/api/v10";
 const MAX_RETRIES = 3;
+const GLOBAL_RATE_LIMIT = 45;
+const GLOBAL_WINDOW_MS = 1_000;
+const MAX_BUCKET_CACHE = 512;
+
+interface BucketState {
+	remaining: number;
+	resetAt: number;
+}
+
+function getRouteKey(method: string, path: string): string {
+	const clean = path.split("?")[0];
+	const parts = clean.split("/");
+	// Keep major parameters (channels/:id, guilds/:id, webhooks/:id/:token)
+	const normalized: string[] = [];
+	for (let i = 0; i < parts.length; i++) {
+		const seg = parts[i];
+		if (!seg) continue;
+		const prev = parts[i - 1];
+		if (
+			/^\d{15,22}$/.test(seg) &&
+			prev !== "channels" &&
+			prev !== "guilds" &&
+			prev !== "webhooks"
+		) {
+			normalized.push(":id");
+		} else if (parts[i - 2] === "webhooks" && seg.length > 20) {
+			normalized.push(":token");
+		} else {
+			normalized.push(seg);
+		}
+	}
+	return `${method}:${normalized.join("/")}`;
+}
 
 /**
  * Discord REST API client using global fetch
- * Supports JSON payloads, multipart/form-data with attachments, and 429 retry handling
+ * Supports JSON payloads, multipart/form-data, global 45 req/s + per-route rate limiting, and 429 retries
  */
 export class DiscordREST {
 	private token: string;
 	private keepAliveTimer: NodeJS.Timeout | null = null;
+	private globalTimestamps: number[] = [];
+	private globalBlockedUntil = 0;
+	private slotLock: Promise<void> = Promise.resolve();
+	private routeToBucket = new Map<string, string>();
+	private buckets = new Map<string, BucketState>();
 
 	constructor(token: string) {
 		this.token = token;
+	}
+
+	private async acquireRateLimitSlot(routeKey: string): Promise<void> {
+		let release!: () => void;
+		const prev = this.slotLock;
+		this.slotLock = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await prev;
+
+		try {
+			while (true) {
+				const now = Date.now();
+				if (this.globalBlockedUntil > now) {
+					await new Promise((r) =>
+						setTimeout(r, this.globalBlockedUntil - now),
+					);
+					continue;
+				}
+
+				const bucketId = this.routeToBucket.get(routeKey);
+				if (bucketId) {
+					const state = this.buckets.get(bucketId);
+					if (state) {
+						if (state.resetAt <= now) {
+							this.buckets.delete(bucketId);
+						} else if (state.remaining <= 0) {
+							await new Promise((r) => setTimeout(r, state.resetAt - now));
+							continue;
+						}
+					}
+				}
+
+				const cutoff = now - GLOBAL_WINDOW_MS;
+				while (
+					this.globalTimestamps.length > 0 &&
+					this.globalTimestamps[0] <= cutoff
+				) {
+					this.globalTimestamps.shift();
+				}
+
+				if (this.globalTimestamps.length >= GLOBAL_RATE_LIMIT) {
+					const waitMs = Math.max(
+						1,
+						this.globalTimestamps[0] + GLOBAL_WINDOW_MS - now,
+					);
+					await new Promise((r) => setTimeout(r, waitMs));
+					continue;
+				}
+
+				this.globalTimestamps.push(now);
+				if (bucketId) {
+					const state = this.buckets.get(bucketId);
+					if (state && state.remaining > 0) {
+						state.remaining -= 1;
+					}
+				}
+				return;
+			}
+		} finally {
+			release();
+		}
+	}
+
+	private updateBucketFromHeaders(routeKey: string, headers: Headers): void {
+		const bucketId = headers.get("X-RateLimit-Bucket");
+		const remRaw = headers.get("X-RateLimit-Remaining");
+		const resetRaw = headers.get("X-RateLimit-Reset-After");
+		if (!bucketId || remRaw === null || resetRaw === null) return;
+
+		const remaining = Number.parseInt(remRaw, 10);
+		const resetAfterSec = Number.parseFloat(resetRaw);
+		if (!Number.isFinite(remaining) || !Number.isFinite(resetAfterSec)) return;
+
+		if (this.routeToBucket.size >= MAX_BUCKET_CACHE) {
+			this.routeToBucket.clear();
+		}
+		if (this.buckets.size >= MAX_BUCKET_CACHE) {
+			const now = Date.now();
+			for (const [k, v] of this.buckets) {
+				if (v.resetAt <= now) this.buckets.delete(k);
+			}
+			if (this.buckets.size >= MAX_BUCKET_CACHE) {
+				this.buckets.clear();
+			}
+		}
+
+		this.routeToBucket.set(routeKey, bucketId);
+		this.buckets.set(bucketId, {
+			remaining,
+			resetAt: Date.now() + Math.max(0, resetAfterSec * 1000),
+		});
 	}
 
 	/**
@@ -81,12 +211,17 @@ export class DiscordREST {
 			requestBody = JSON.stringify(body);
 		}
 
+		const routeKey = getRouteKey(method, path);
+		await this.acquireRateLimitSlot(routeKey);
+
 		const response = await fetch(url, {
 			method,
 			headers,
 			body: requestBody,
 			signal: AbortSignal.timeout(30_000),
 		});
+
+		this.updateBucketFromHeaders(routeKey, response.headers);
 
 		if (response.status === 429) {
 			if (retryCount >= MAX_RETRIES) {
@@ -104,6 +239,13 @@ export class DiscordREST {
 				Number.isFinite(parsedRetry) && parsedRetry >= 0
 					? parsedRetry * 1000
 					: 1000;
+
+			if (response.headers.get("X-RateLimit-Global") === "true") {
+				this.globalBlockedUntil = Math.max(
+					this.globalBlockedUntil,
+					Date.now() + waitMs,
+				);
+			}
 
 			await response.body?.cancel().catch(() => {});
 

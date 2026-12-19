@@ -11,6 +11,7 @@ import { BotClient } from "./discord/client.js";
 import { loadEvents } from "./events/index.js";
 import { loadInteractionHandlers } from "./interactions/index.js";
 import { flushAllDbs } from "./lib/db.js";
+import { stopReminderScheduler } from "./lib/reminders.js";
 import { logger } from "./utils/logger.js";
 
 let activeClient: BotClient | null = null;
@@ -67,6 +68,7 @@ async function bootstrap(): Promise<void> {
 
 function shutdown(signal: string): void {
 	logger.info(`Received ${signal}, shutting down…`);
+	stopReminderScheduler();
 	activeClient?.close();
 	flushAllDbs();
 	process.exit(0);
