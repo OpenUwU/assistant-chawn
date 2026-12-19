@@ -1,5 +1,15 @@
 [
 	{
+		"version": "2.5.1",
+		"date": "2026-12-20",
+		"title": "Command Categories Split & NASA APOD Fix",
+		"changes": [
+			"Split `/info` and `/utility` into `/dev` and `/media` so all 10 root commands stay within Discord's 25-option limit",
+			"Added a guard in `commandTree` to warn if any root command exceeds 25 options",
+			"Fixed `/media apod` by falling back to NASA's Image of the Day RSS feed when `api.nasa.gov` returns 503"
+		]
+	},
+	{
 		"version": "2.5.0",
 		"date": "2026-12-20",
 		"title": "Lorem, Slugify, NASA APOD & iTunes",
