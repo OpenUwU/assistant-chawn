@@ -10,23 +10,20 @@
   <img src="https://img.shields.io/github/issues/openUwU/assistant-chawn?style=for-the-badge" alt="Issues"/>
 </p>
 
-# Ui (`assistant-chawn`)
+# Ui 
 
-A zero-dependency Discord bot written in TypeScript for **Node.js**. Designed as a **User-Install ONLY** application (`ApplicationIntegrationType.UserInstall`) scoped exclusively to **Bot DMs and Private Channels** (no servers/guilds).
+A  Discord bot written in TypeScript for **Node.js**. Designed as a **User-Install ONLY** application (`ApplicationIntegrationType.UserInstall`) scoped exclusively to **Bot DMs and Private Channels** (no servers/guilds).
 
 ## Features
 
 - **User-Install ONLY:** Works in Bot DMs and Private Channels without joining any Discord servers.
-- **Zero Runtime Dependencies:** Custom Discord Gateway WebSocket, REST client, Component V2 builders, math parser, QR encoder/decoder, PNG/GIF encoders, and TTL `MemoryCache`.
 - **85 Slash Commands:** Organized across `crypto`, `fun`, `info`, `roleplay`, and `utility`.
-- **Dynamic Auto-Loading:** Commands, button/menu/modal interaction handlers, and Gateway events are auto-discovered and loaded via dynamic `import()`.
 - **Full EN & ES Localization:** Bilingual responses, UI components, and Discord slash command/option/choice localizations (`es-ES`, `es-419`), persisted per user via atomic multi-file JSON (`data/db/users.json`).
-- **Disk-Backed Anime Quotes:** Indexes 832 anime titles and 2,374 characters (`data/animequotes/`) while reading individual quote files on demand.
-- **Static Website (`web/`):** Ready to host on GitHub Pages, Cloudflare Pages, or Vercel with zero build step.
+- **Static Website (`web/`)
 
 ## Prerequisites
 
-- **Node.js** `>= 22.0.0` (built-in `WebSocket`, `fetch`, `AbortSignal.timeout`)
+- **Node.js** `>= 22.0.0` 
 - A Discord application/token ([Discord Developer Portal](https://discord.com/developers/applications)) with **User Install** enabled
 
 ## Setup
