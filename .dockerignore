@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+dist
+data/db
+web
+systemd
+.env
+*.log
+.prettierignore
+.prettierrc
+eslint.config.mjs
+README.md

@@ -4,13 +4,11 @@
  * Project: Assistant Chawn
  * github.com/openUwU/assistant-chawn
  */
-
-import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
+import { slashCommand } from "../../discord/builders.js";
+import type { BotClient } from "../../discord/client.js";
+import { type APIInteraction, MessageFlags } from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import { editReply } from "../../lib/interactions.js";
 import type { Command } from "../../types/index.js";
 import {
 	baseContainer,
@@ -29,56 +27,41 @@ function formatUptime(ms: number): string {
 	return `${days}d ${hours}h ${minutes}m ${seconds}s`;
 }
 
+const FALLBACK_AVATAR =
+	"https://i.ibb.co/tpCGpJMs/c352f0bbe49e7326e92872669b5e9447.png";
+
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("botinfo")
-		.setDescription("Show information about the bot.")
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
+	data: slashCommand(["info", "bot"], "Show information about the bot."),
 
-	execute: async (interaction, client) => {
-		const uptime = client.uptime ? formatUptime(client.uptime) : "unknown";
-		const memoryMb = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
+	execute: async (interaction: APIInteraction, client: BotClient) => {
+		const locale = resolveLocale(interaction);
+		const uptime = client.uptime
+			? formatUptime(client.uptime)
+			: t(locale, "info.botinfo.unknown");
 
-		await interaction.editReply({
+		const avatarUrl = client.user?.avatar
+			? `https://cdn.discordapp.com/avatars/${client.user.id}/${client.user.avatar}.${client.user.avatar.startsWith("a_") ? "gif" : "png"}`
+			: FALLBACK_AVATAR;
+
+		await editReply(interaction, client, {
 			components: [
-				baseContainer()
-					.addTextDisplayComponents(TextDisplay("### Bot Info"))
-					.addSeparatorComponents(Separator())
-					.addSectionComponents(
-						baseSection()
-							.addTextDisplayComponents(
-								TextDisplay("What is this?"),
-								TextDisplay(
-									">>> Assistant Chawn is a discord user installable app with some niche utility commands and features.",
-								),
-							)
-							.setThumbnailAccessory(
-								Thumbnail(
-									"Thumbnail",
-									client.user?.displayAvatarURL() ||
-										"https://i.ibb.co/tpCGpJMs/c352f0bbe49e7326e92872669b5e9447.png",
-								),
-							),
-					)
-					.addSeparatorComponents(Separator())
-					.addTextDisplayComponents(
-						TextDisplay(
-							`- Commands: ${client.commands.size}\n` +
-								`- Uptime: ${uptime}\n` +
-								`- Memory: ${memoryMb} MB\n` +
-								`- Websocket: ${client.ws.ping}ms\n` +
-								`- Node: ${process.version}`,
-						),
-						TextDisplay("-# Assistant Chawn — by The OpenUwU Project"),
+				baseContainer([
+					TextDisplay(`### ${t(locale, "info.botinfo.title")}`),
+					Separator(),
+					baseSection(
+						[
+							TextDisplay(t(locale, "info.botinfo.what")),
+							TextDisplay(`>>> ${t(locale, "info.botinfo.desc")}`),
+						],
+						Thumbnail("Thumbnail", avatarUrl),
 					),
+					Separator(),
+					TextDisplay(
+						`- ${t(locale, "info.botinfo.commands")}: ${client.commands.size}\n` +
+							`- ${t(locale, "info.botinfo.uptime")}: ${uptime}\n`,
+					),
+					TextDisplay(`-# ${t(locale, "info.botinfo.footer")}`),
+				]),
 			],
 			flags: MessageFlags.IsComponentsV2,
 		});

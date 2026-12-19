@@ -5,43 +5,34 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
+import { slashCommand, stringOption } from "../../discord/builders.js";
+import { MessageFlags } from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import { editReply, getStringOption } from "../../lib/interactions.js";
 import type { Command } from "../../types/index.js";
 import {
 	ActionRow,
+	baseContainer,
 	errorContainer,
 	linkButton,
+	TextDisplay,
 } from "../../utils/components.js";
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("emoji")
-		.setDescription("get the CDN URL of a Discord emoji")
-		.addStringOption((opt) =>
-			opt.setName("emoji").setDescription("the emoji").setRequired(true),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
-	execute: async (interaction) => {
-		const input = interaction.options.getString("emoji", true);
+	data: slashCommand(
+		["utility", "emoji"],
+		"get the CDN URL of a Discord emoji",
+		[stringOption("emoji", "the emoji", true)],
+	),
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const input = getStringOption(interaction, "emoji") ?? "";
 		const match = input.match(/<(?<animated>a)?:(?<name>\w+):(?<id>\d+)>/);
 
 		if (!match?.groups) {
-			await interaction.editReply({
+			await editReply(interaction, client, {
 				components: [
-					errorContainer("That doesn't look like a custom emoji."),
+					errorContainer(t(locale, "utility.emoji.invalid"), locale),
 				],
 				flags: MessageFlags.IsComponentsV2,
 			});
@@ -51,15 +42,34 @@ const command: Command = {
 		const { animated, name, id } = match.groups;
 		const ext = animated ? "gif" : "png";
 		const url = `https://cdn.discordapp.com/emojis/${id}.${ext}?quality=lossless&`;
-		await interaction.editReply({
-			content: `Name: ${name}, ${animated ? "is" : "is not"} animated`,
+
+		await editReply(interaction, client, {
 			components: [
-				ActionRow().addComponents(
-					linkButton("View(512x512)", `${url}size=512`),
-					linkButton("View(1024x1024)", `${url}size=1024`),
-					linkButton("View(2048x2048)", `${url}size=2048`),
-				),
+				baseContainer([
+					TextDisplay(
+						t(
+							locale,
+							animated ? "utility.emoji.animated" : "utility.emoji.notAnimated",
+							{ name: name.slice(0, 64) },
+						),
+					),
+					ActionRow([
+						linkButton(
+							t(locale, "utility.emoji.view", { size: "512x512" }),
+							`${url}size=512`,
+						),
+						linkButton(
+							t(locale, "utility.emoji.view", { size: "1024x1024" }),
+							`${url}size=1024`,
+						),
+						linkButton(
+							t(locale, "utility.emoji.view", { size: "2048x2048" }),
+							`${url}size=2048`,
+						),
+					]),
+				]),
 			],
+			flags: MessageFlags.IsComponentsV2,
 		});
 	},
 };

@@ -2,9 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/discord.js-5865F2.svg?style=for-the-badge&logo=discorddotjs&logoColor=white" alt="discord.js"/>
   <img src="https://img.shields.io/badge/Node.js-339933.svg?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js"/>
-  <img src="https://img.shields.io/badge/Biome-60A5FA.svg?style=for-the-badge&logo=biome&logoColor=white" alt="Biome"/>
 </p>
 
 <p align="center">
@@ -12,28 +10,24 @@
   <img src="https://img.shields.io/github/issues/openUwU/assistant-chawn?style=for-the-badge" alt="Issues"/>
 </p>
 
-# Assistant Chawn
+# Ui (`assistant-chawn`)
 
-A lightweight, Discord bot built with discord.js and TypeScript. Designed to run as a personal/utility install (works in servers, DMs, and group chats via Discord's user-install) .
+A zero-dependency Discord bot written in TypeScript for **Node.js**. Designed as a **User-Install ONLY** application (`ApplicationIntegrationType.UserInstall`) scoped exclusively to **Bot DMs and Private Channels** (no servers/guilds).
 
 ## Features
 
-- **User-installable** — works in guilds, DMs, and group DMs via Discord's user-app integration.
-- **Owner & access control** — owner-only commands, plus an optional restrictive mode where the owner grants/revokes per-user access (`/allow`).
-
-## Tech Stack
-
-- **[discord.js](https://discord.js.org/)** — Discord API library
-- **TypeScript** (compiled with `tsc`, dev via `tsx watch`)
-- **[Biome](https://biomejs.dev/)** — linting & formatting
-- **Husky + lint-staged + commitlint + commitizen** — git hooks and conventional commits
-- **[Postgres](https://www.postgresql.org/)** — database
-- **[Redis](https://redis.io/)** — cache
+- **User-Install ONLY:** Works in Bot DMs and Private Channels without joining any Discord servers.
+- **Zero Runtime Dependencies:** Custom Discord Gateway WebSocket, REST client, Component V2 builders, math parser, QR encoder/decoder, PNG/GIF encoders, and TTL `MemoryCache`.
+- **85 Slash Commands:** Organized across `crypto`, `fun`, `info`, `roleplay`, and `utility`.
+- **Dynamic Auto-Loading:** Commands, button/menu/modal interaction handlers, and Gateway events are auto-discovered and loaded via dynamic `import()`.
+- **Full EN & ES Localization:** Bilingual responses, UI components, and Discord slash command/option/choice localizations (`es-ES`, `es-419`), persisted per user via atomic multi-file JSON (`data/db/users.json`).
+- **Disk-Backed Anime Quotes:** Indexes 832 anime titles and 2,374 characters (`data/animequotes/`) while reading individual quote files on demand.
+- **Static Website (`web/`):** Ready to host on GitHub Pages, Cloudflare Pages, or Vercel with zero build step.
 
 ## Prerequisites
 
-- Node.js `>=18.17.0`
-- A Discord bot application/token ([create one](https://discord.com/developers/applications))
+- **Node.js** `>= 22.0.0` (built-in `WebSocket`, `fetch`, `AbortSignal.timeout`)
+- A Discord application/token ([Discord Developer Portal](https://discord.com/developers/applications)) with **User Install** enabled
 
 ## Setup
 
@@ -43,59 +37,54 @@ cd assistant-chawn
 npm install
 ```
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root (see `.env.example`):
 
 ```env
 DISCORD_TOKEN=
 OWNER_IDS=
-DATABASE_URL=
-REDIS_URL=
 
 # Optional
-RESTRICTIVE_MODE=false
-BRAND_COLOR=
-ERROR_COLOR=
+BRAND_COLOR=0xe4e4e7
+ERROR_COLOR=0xed4245
 DEBUG=false
-NVIDIA_API_KEY=
-GROQ_API_KEY=
-OWNER_GUILDS=
 ```
 
-| Variable            | Description                                       | Required |
-|----------------------|----------------------------------------------------|----------|
-| `DISCORD_TOKEN`      | Discord bot token                                  | Yes      |
-| DATABASE_URL         | Postgres connection string | Yes |
-| REDIS_URL            | Redis connection string | Yes |
-| `OWNER_IDS`          | Comma-separated user IDs treated as bot owners      | Yes      |
-| `RESTRICTIVE_MODE`   | When `true`, owner-managed access gates commands flagged `restrictive` | No |
-| `BRAND_COLOR`        | Hex int used for default embed/container accent     | No       |
-| `ERROR_COLOR`        | Hex int used for error embed/container accent        | No       |
-| `DEBUG`              | When `true`, enables debug-level logs               | No       |
-| `NVIDIA_API_KEY`     | API key for NVIDIA API (ai chats)                            | No       |
-| `GROQ_API_KEY`       | API key for GROQ API (ai chats)                              | No       |
-| `OWNER_GUILDS`       | Comma-separated guild IDs where dev commands are deployed | No |
+| Variable        | Description                                    | Required |
+| --------------- | ---------------------------------------------- | -------- |
+| `DISCORD_TOKEN` | Discord bot token                              | Yes      |
+| `OWNER_IDS`     | Comma-separated user IDs treated as bot owners | No       |
+| `BRAND_COLOR`   | Hex int used for default container accent      | No       |
+| `ERROR_COLOR`   | Hex int used for error container accent        | No       |
+| `DEBUG`         | When `true`, enables debug-level logs          | No       |
 
 ## Running
 
 ```bash
-npm run dev     # hot-reload via tsx
-npm run build   # compile to dist/
-npm start        # run compiled output
+npm run dev          # hot-reload via tsx
+npm run build        # format, lint, generate meta & web data, compile tsc to dist/
+npm start            # run compiled Node.js build (node dist/index.js)
+npm run start:lowram # run with V8 heap capped (--max-old-space-size=64 --max-semi-space-size=2)
+npm run build:web    # regenerate web/commands-data.js only
 ```
 
-## Access Control
+## Docker Compose
 
-When `RESTRICTIVE_MODE=true`, owners can manage who else may run commands flagged as `restrictive`:
-
-```
-/allow grant <user>
-/allow revoke <user>
-/allow list
+```bash
+docker compose up -d --build
+docker compose logs -f
 ```
 
-## Contributing
+## systemd Service
 
-Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the commit convention, code style, and PR workflow.
+```bash
+sudo useradd --system --no-create-home ui
+sudo mkdir -p /opt/assistant-chawn
+sudo cp -r dist data package.json .env /opt/assistant-chawn/
+sudo chown -R ui:ui /opt/assistant-chawn
+sudo cp systemd/ui-bot.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now ui-bot
+```
 
 ## License
 
@@ -106,5 +95,5 @@ See [LICENSE](./LICENSE). Hosting a public instance of this bot without permissi
 Maintained by [The OpenUwU Project](https://github.com/OpenUwU), created by [bre4d777](https://github.com/bre4d777) and collaborators.
 
 <p align="center">
-  <a href="https://discord.gg/nEbRPnxWtT">Support Server</a>
+  <a href="https://discord.gg/Ez4gCJQDxB">Support Server</a>
 </p>

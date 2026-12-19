@@ -5,16 +5,28 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import type { SupportedLocale } from "../../db/users.js";
 import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	MediaGalleryBuilder,
+	mediaGallery,
+	slashCommand,
+	stringOption,
+	userOption,
+} from "../../discord/builders.js";
+import type { Command } from "../../discord/client.js";
+import {
+	type APIMessageComponent,
+	type APIUser,
 	MessageFlags,
-	SlashCommandBuilder,
-	type User,
-} from "discord.js";
-import type { Command } from "../../types/index.js";
+} from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
 import {
+	editReply,
+	getInteractionUser,
+	getStringOption,
+	getUserOption,
+} from "../../lib/interactions.js";
+import {
+	BRAND_COLOR,
 	baseContainer,
 	baseSection,
 	errorContainer,
@@ -22,103 +34,155 @@ import {
 	Thumbnail,
 } from "../../utils/components.js";
 
-const FLAG_NAMES: Record<string, string> = {
-	Staff: "Discord Staff",
-	Partner: "Partnered Server Owner",
-	Hypesquad: "HypeSquad Events",
-	BugHunterLevel1: "Bug Hunter",
-	BugHunterLevel2: "Bug Hunter (Gold)",
-	HypeSquadOnlineHouse1: "House Bravery",
-	HypeSquadOnlineHouse2: "House Brilliance",
-	HypeSquadOnlineHouse3: "House Balance",
-	PremiumEarlySupporter: "Early Supporter",
-	TeamPseudoUser: "Team User",
-	VerifiedBot: "Verified Bot",
-	VerifiedDeveloper: "Early Verified Bot Developer",
-	CertifiedModerator: "Moderator Programs Alumni",
-	ActiveDeveloper: "Active Developer",
-	BotHTTPInteractions: "HTTP Interactions Bot",
-};
+const DISCORD_EPOCH = 1420070400000;
+
+const USER_FLAGS: Array<[number, string]> = [
+	[1 << 0, "staff"],
+	[1 << 1, "partner"],
+	[1 << 2, "hypesquad"],
+	[1 << 3, "bugHunter"],
+	[1 << 6, "bravery"],
+	[1 << 7, "brilliance"],
+	[1 << 8, "balance"],
+	[1 << 9, "earlySupporter"],
+	[1 << 10, "teamUser"],
+	[1 << 14, "bugHunterGold"],
+	[1 << 16, "verifiedBot"],
+	[1 << 17, "earlyVerifiedBotDev"],
+	[1 << 18, "modAlumni"],
+	[1 << 19, "httpBot"],
+	[1 << 22, "activeDev"],
+];
+
+function getBadges(publicFlags = 0, locale: SupportedLocale = "en"): string {
+	const badges = USER_FLAGS.filter(([bit]) => (publicFlags & bit) !== 0).map(
+		([, key]) => t(locale, `utility.user.badges.${key}`),
+	);
+	return badges.join(", ") || t(locale, "utility.user.none");
+}
+
+function getAvatarUrl(user: APIUser): string {
+	if (user.avatar) {
+		const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+		return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=1024`;
+	}
+	const defaultIndex =
+		user.discriminator && user.discriminator !== "0"
+			? Number(user.discriminator) % 5
+			: Number((BigInt(user.id) >> 22n) % 6n);
+	return `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
+}
+
+function getBannerUrl(user: APIUser): string | null {
+	if (!user.banner) {
+		return null;
+	}
+	const ext = user.banner.startsWith("a_") ? "gif" : "png";
+	return `https://cdn.discordapp.com/banners/${user.id}/${user.banner}.${ext}?size=1024`;
+}
+
+const SNOWFLAKE_RE = /^\d{17,20}$/;
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("user")
-		.setDescription("view a Discord user's profile")
-		.addUserOption((opt) =>
-			opt.setName("user").setDescription("the user to look up"),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
-	execute: async (interaction) => {
-		const target = interaction.options.getUser("user") ?? interaction.user;
-		let fullUser: User;
-		try {
-			fullUser = await interaction.client.users.fetch(target.id, {
-				force: true,
-			});
-		} catch {
-			await interaction.editReply({
-				components: [errorContainer("Could not fetch that user.")],
+	data: slashCommand(["utility", "user"], "view a Discord user's profile", [
+		userOption("user", "the user to look up"),
+		stringOption("id", "user ID to look up (works for any Discord user)"),
+	]),
+	cooldown: 8_000,
+
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const rawId = getStringOption(interaction, "id")?.trim();
+		if (rawId !== undefined && !SNOWFLAKE_RE.test(rawId)) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.user.invalidId"), locale),
+				],
 				flags: MessageFlags.IsComponentsV2,
 			});
 			return;
 		}
 
-		const flags = fullUser.flags?.toArray() ?? [];
-		const badges = flags.map((f) => FLAG_NAMES[f] ?? f).join(", ") || "None";
-		const primaryGuild = fullUser.primaryGuild;
+		const targetId =
+			rawId ??
+			getUserOption(interaction, "user")?.id ??
+			getInteractionUser(interaction).id;
 
+		let fullUser: APIUser;
+		try {
+			fullUser = await client.rest.getUser(targetId);
+		} catch {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.user.fetchError"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2,
+			});
+			return;
+		}
+
+		const badges = getBadges(fullUser.public_flags, locale);
+		const primaryGuild = fullUser.primary_guild;
+		const tag =
+			fullUser.discriminator && fullUser.discriminator !== "0"
+				? `${fullUser.username}#${fullUser.discriminator}`
+				: fullUser.username;
+		const createdSec = Math.floor(
+			(Number(BigInt(fullUser.id) >> 22n) + DISCORD_EPOCH) / 1000,
+		);
+
+		const yes = t(locale, "utility.user.yes");
+		const no = t(locale, "utility.user.no");
 		const identity = [
-			`### ${fullUser.globalName ?? fullUser.username}`,
-			fullUser.globalName ? `**Username:** ${fullUser.username}` : null,
-			`**ID:** \`${fullUser.id}\``,
-			`**Tag:** ${fullUser.tag}`,
-			`**Bot:** ${fullUser.bot ? "Yes" : "No"}`,
-			fullUser.system ? "**System:** Yes" : null,
+			`### ${fullUser.global_name ?? fullUser.username}`,
+			fullUser.global_name
+				? `**${t(locale, "utility.user.fields.username")}:** ${fullUser.username}`
+				: null,
+			`**${t(locale, "utility.user.fields.id")}:** \`${fullUser.id}\``,
+			`**${t(locale, "utility.user.fields.tag")}:** ${tag}`,
+			`**${t(locale, "utility.user.fields.bot")}:** ${fullUser.bot ? yes : no}`,
+			fullUser.system
+				? `**${t(locale, "utility.user.fields.system")}:** ${yes}`
+				: null,
 		]
 			.filter(Boolean)
 			.join("\n");
 
 		const details = [
-			`> **Created:** <t:${Math.floor(fullUser.createdTimestamp / 1000)}:R> (<t:${Math.floor(fullUser.createdTimestamp / 1000)}:D>)`,
+			`> **${t(locale, "utility.user.fields.created")}:** <t:${createdSec}:R> (<t:${createdSec}:D>)`,
 			primaryGuild?.tag
-				? `> **Server Tag:** ${primaryGuild.tag}${primaryGuild.identityGuildId ? ` (\`${primaryGuild.identityGuildId}\`)` : ""}`
+				? `> **${t(locale, "utility.user.fields.serverTag")}:** ${primaryGuild.tag}${primaryGuild.identity_guild_id ? ` (\`${primaryGuild.identity_guild_id}\`)` : ""}`
 				: null,
-			`> **Badges:** ${badges}`,
+			`> **${t(locale, "utility.user.fields.badges")}:** ${badges}`,
 		]
 			.filter(Boolean)
 			.join("\n");
-		const container = baseContainer().addSectionComponents(
-			baseSection()
-				.addTextDisplayComponents(TextDisplay(identity))
-				.setThumbnailAccessory(
-					Thumbnail(
-						"user's avatar",
-						fullUser.displayAvatarURL() ?? fullUser.defaultAvatarURL,
-					),
-				)
-				.addTextDisplayComponents(TextDisplay(details)),
+
+		const sectionComponent = baseSection(
+			[TextDisplay(identity), TextDisplay(details)],
+			Thumbnail(t(locale, "utility.user.avatarAlt"), getAvatarUrl(fullUser)),
 		);
 
-		const banner = fullUser.bannerURL({ size: 1024 });
-		if (banner)
-			container.addMediaGalleryComponents(
-				new MediaGalleryBuilder().addItems((media) =>
-					media.setDescription("user's banner").setURL(banner),
-				),
+		const children: APIMessageComponent[] = [sectionComponent];
+		const banner = getBannerUrl(fullUser);
+		if (banner) {
+			children.push(
+				mediaGallery([
+					{
+						media: { url: banner },
+						description: t(locale, "utility.user.bannerAlt"),
+					},
+				]),
 			);
+		}
 
-		if (fullUser.accentColor) container.setAccentColor(fullUser.accentColor);
+		const resultContainer = baseContainer(
+			children,
+			fullUser.accent_color ?? BRAND_COLOR,
+		);
 
-		await interaction.editReply({
-			components: [container],
+		await editReply(interaction, client, {
+			components: [resultContainer],
 			flags: MessageFlags.IsComponentsV2,
 		});
 	},

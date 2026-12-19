@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="home.pageTitle">Ui - Discord App</title>
+		<meta
+			name="description"
+			content="Ui is a user-install Discord bot for Bot DMs and private channels with 85 utility, crypto, info, fun, and roleplay commands."
+		/>
+		<link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand" href="index.html">
+					<img class="brand-avatar" src="assets/avatar.jpg" alt="Ui" />
+					<span>Ui</span>
+				</a>
+				<nav class="nav-links" aria-label="Main navigation">
+					<a class="nav-link active" href="index.html" aria-current="page" data-i18n="nav.home">Home</a>
+					<a class="nav-link" href="commands.html" data-i18n="nav.commands">Commands</a>
+					<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+				</nav>
+				<div class="header-actions">
+					<button id="lang-toggle" class="icon-btn mono" type="button" aria-label="Switch language">
+						EN
+					</button>
+					<button
+						id="theme-toggle"
+						class="icon-btn"
+						type="button"
+						aria-label="Toggle theme"
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="12" cy="12" r="4" />
+							<path d="M12 2v2" />
+							<path d="M12 20v2" />
+							<path d="m4.93 4.93 1.41 1.41" />
+							<path d="m17.66 17.66 1.41 1.41" />
+							<path d="M2 12h2" />
+							<path d="M20 12h2" />
+							<path d="m6.34 17.66-1.41 1.41" />
+							<path d="m19.07 4.93-1.41 1.41" />
+						</svg>
+					</button>
+					<a
+						class="btn btn-primary btn-sm"
+						href="https://discord.com/oauth2/authorize?client_id=1517819999723720704&integration_type=1&scope=applications.commands"
+						target="_blank"
+						rel="noreferrer"
+						data-i18n="nav.install"
+					>
+						Install app
+					</a>
+					<button
+						id="mobile-menu-btn"
+						class="icon-btn mobile-menu-btn"
+						type="button"
+						aria-label="Open menu"
+						aria-expanded="false"
+						aria-controls="mobile-drawer"
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<line x1="4" y1="6" x2="20" y2="6" />
+							<line x1="4" y1="12" x2="20" y2="12" />
+							<line x1="4" y1="18" x2="20" y2="18" />
+						</svg>
+					</button>
+				</div>
+			</div>
+			<nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+				<a class="nav-link active" href="index.html" aria-current="page" data-i18n="nav.home">Home</a>
+				<a class="nav-link" href="commands.html" data-i18n="nav.commands">Commands</a>
+				<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+			</nav>
+		</header>
+
+		<main id="main">
+			<section class="hero">
+				<div class="container hero-grid">
+					<div>
+						<h1 data-i18n="home.title">Your personal Discord app for DMs and private chats</h1>
+						<p class="hero-sub" data-i18n="home.sub">
+							85 slash commands for crypto, lyrics, utilities, anime quotes, and roleplay in English and Spanish.
+						</p>
+						<div class="hero-actions">
+							<a
+								class="btn btn-primary"
+								href="https://discord.com/oauth2/authorize?client_id=1517819999723720704&integration_type=1&scope=applications.commands"
+								target="_blank"
+								rel="noreferrer"
+								data-i18n="home.addBtn"
+							>
+								Add to Discord
+							</a>
+							<a class="btn btn-secondary" href="commands.html" data-i18n="home.browseBtn">Browse commands</a>
+							<a
+								class="btn btn-secondary"
+								href="https://discord.gg/Ez4gCJQDxB"
+								target="_blank"
+								rel="noreferrer"
+								data-i18n="home.ctaSupport"
+							>
+								Support server
+							</a>
+						</div>
+						<form id="hero-search-form" class="hero-search-form" action="commands.html" method="get">
+							<svg class="cmd-search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="11" cy="11" r="8" />
+								<path d="m21 21-4.3-4.3" />
+							</svg>
+							<input
+								class="cmd-search hero-search-input"
+								type="search"
+								name="q"
+								placeholder="Search 85 commands (e.g. crypto, lyrics, qr)"
+								data-i18n-placeholder="home.searchPlaceholder"
+								aria-label="Search commands"
+							/>
+						</form>
+					</div>
+					<div class="hero-visual">
+						<div class="avatar-showcase">
+							<img class="avatar-showcase-img" src="assets/avatar.jpg" alt="Ui" />
+							<div class="avatar-showcase-meta">
+								<strong>Ui</strong>
+								<span data-i18n="home.openSource">Open source on GitHub</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="container">
+					<div class="section-head">
+						<div>
+							<h2 data-i18n="home.showcaseTitle">What it brings to your DMs</h2>
+							<p data-i18n="home.showcaseSub">Fast answers right where you chat</p>
+						</div>
+					</div>
+					<div class="grid-2">
+						<a class="card card-link" href="commands.html?cat=crypto">
+							<div class="card-head">
+								<span class="card-icon" aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+										<circle cx="12" cy="12" r="9" />
+										<path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-4v3h4.5a1.5 1.5 0 0 0 0-3" />
+										<path d="M11 7v2.5" />
+										<path d="M11 15.5V17" />
+									</svg>
+								</span>
+								<h3 data-i18n="home.s1Title">Live crypto prices and wallet balances</h3>
+							</div>
+							<p data-i18n="home.s1Desc">
+								Check CoinGecko prices with currency conversion, run quick coin math, and look up wallet balances automatically.
+							</p>
+							<span class="card-cmd mono">/crypto price &middot; /crypto wallet</span>
+						</a>
+						<a class="card card-link" href="commands.html?q=animequote">
+							<div class="card-head">
+								<span class="card-icon" aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+										<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+									</svg>
+								</span>
+								<h3 data-i18n="home.s2Title">Offline anime quotes</h3>
+							</div>
+							<p data-i18n="home.s2Desc">
+								Search 832 anime titles with autocomplete or filter by 2,374 characters anywhere in the dataset.
+							</p>
+							<span class="card-cmd mono">/fun animequote</span>
+						</a>
+						<a class="card card-link" href="commands.html?cat=utility">
+							<div class="card-head">
+								<span class="card-icon" aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+										<rect x="3" y="3" width="7" height="7" rx="1" />
+										<rect x="14" y="3" width="7" height="7" rx="1" />
+										<rect x="3" y="14" width="7" height="7" rx="1" />
+										<path d="M14 14h3v3h-3z" />
+										<path d="M20 14v7h-6" />
+									</svg>
+								</span>
+								<h3 data-i18n="home.s3Title">QR tools, math, and lyrics</h3>
+							</div>
+							<p data-i18n="home.s3Desc">
+								Generate or scan QR codes, evaluate math expressions, fetch song lyrics, and inspect Discord users or invites.
+							</p>
+							<span class="card-cmd mono">/utility qr &middot; /utility calc &middot; /utility lyrics</span>
+						</a>
+						<a class="card card-link" href="commands.html?q=language">
+							<div class="card-head">
+								<span class="card-icon" aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+										<circle cx="12" cy="12" r="9" />
+										<path d="M3.6 9h16.8" />
+										<path d="M3.6 15h16.8" />
+										<path d="M12 3a13 13 0 0 0 0 18" />
+										<path d="M12 3a13 13 0 0 1 0 18" />
+									</svg>
+								</span>
+								<h3 data-i18n="home.s4Title">Built for English and Spanish</h3>
+							</div>
+							<p data-i18n="home.s4Desc">
+								Slash commands, options, choices, and responses adapt to your Discord language or your saved preference.
+							</p>
+							<span class="card-cmd mono">/utility language</span>
+						</a>
+					</div>
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="container">
+					<div class="section-head">
+						<div>
+							<h2 data-i18n="home.catTitle">Explore by category</h2>
+							<p data-i18n="home.catSub">Jump straight into any of the 85 commands</p>
+						</div>
+						<a class="btn btn-secondary btn-sm" href="commands.html" data-i18n="home.simAll">All 85 commands</a>
+					</div>
+					<div class="cat-grid">
+						<a class="cat-card" href="commands.html?cat=crypto">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.crypto">Crypto</h3>
+								<span class="cat-count">2</span>
+							</div>
+							<p data-i18n="home.catCrypto">Live prices and wallet balances</p>
+						</a>
+						<a class="cat-card" href="commands.html?cat=utility">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.utility">Utility</h3>
+								<span class="cat-count">26</span>
+							</div>
+							<p data-i18n="home.catUtility">QR, calc, lyrics, currency, lookups</p>
+						</a>
+						<a class="cat-card" href="commands.html?cat=fun">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.fun">Fun</h3>
+								<span class="cat-count">16</span>
+							</div>
+							<p data-i18n="home.catFun">Anime quotes, trivia, games, memes</p>
+						</a>
+						<a class="cat-card" href="commands.html?cat=info">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.info">Info</h3>
+								<span class="cat-count">16</span>
+							</div>
+							<p data-i18n="home.catInfo">Weather, Wikipedia, Steam, IMDb</p>
+						</a>
+						<a class="cat-card" href="commands.html?cat=roleplay">
+							<div class="cat-card-top">
+								<h3 data-i18n="commands.cats.roleplay">Roleplay</h3>
+								<span class="cat-count">25</span>
+							</div>
+							<p data-i18n="home.catRoleplay">Expressive GIFs with reroll</p>
+						</a>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="container footer-inner">
+				<span data-i18n="footer.copy">Ui · Open source by The OpenUwU Project</span>
+				<div class="footer-links">
+					<a href="commands.html" data-i18n="footer.commands">Commands</a>
+					<a href="team.html" data-i18n="footer.team">Team</a>
+					<a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
+					<a href="terms.html" data-i18n="footer.terms">Terms</a>
+					<a href="https://discord.gg/Ez4gCJQDxB" target="_blank" rel="noreferrer" data-i18n="footer.support">Support</a>
+					<a href="https://github.com/openUwU/assistant-chawn" target="_blank" rel="noreferrer" data-i18n="footer.github">GitHub</a>
+				</div>
+			</div>
+		</footer>
+
+		<script src="i18n.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

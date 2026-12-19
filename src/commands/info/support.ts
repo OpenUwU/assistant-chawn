@@ -5,35 +5,26 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
-import type { Command } from "../../types/index.js";
+import { slashCommand } from "../../discord/builders.js";
+import type { Command } from "../../discord/client.js";
+import { MessageFlags } from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import { editReply } from "../../lib/interactions.js";
 import { ActionRow, linkButton } from "../../utils/components.js";
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("support")
-		.setDescription("Get a link to the support server.")
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
+	data: slashCommand(["info", "support"], "Get a link to the support server."),
 
-	execute: async (interaction) => {
-		await interaction.editReply({
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		await editReply(interaction, client, {
 			components: [
-				ActionRow().addComponents(
-					linkButton("Support Server", "https://discord.gg/nEbRPnxWtT"),
-				),
+				ActionRow([
+					linkButton(
+						t(locale, "info.support.serverBtn"),
+						"https://discord.gg/Ez4gCJQDxB",
+					),
+				]),
 			],
 			flags: MessageFlags.IsComponentsV2,
 		});

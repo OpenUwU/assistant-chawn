@@ -5,26 +5,19 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { getRedis } from "../db/redis.js";
+import { Cooldown } from "../lib/cooldown.js";
 
-const COOLDOWN_MS = 5000;
-export async function getRemainingCooldown(userId: string): Promise<number> {
-	const raw = await getRedis().get(`cooldown:${userId}`);
-	if (!raw) return 0;
+export const DEFAULT_COOLDOWN_MS = 5000;
+const cooldowns = new Cooldown();
 
-	const expiresAt = Number(raw);
-	if (Number.isNaN(expiresAt)) return 0;
-
-	const remaining = expiresAt - Date.now();
-	return remaining > 0 ? remaining : 0;
+export async function getRemainingCooldown(key: string): Promise<number> {
+	return cooldowns.getCooldown(key);
 }
 
-export async function applyCooldown(userId: string): Promise<"OK"> {
-	const expiresAt = Date.now() + COOLDOWN_MS;
-	return await getRedis().set(
-		`cooldown:${userId}`,
-		String(expiresAt),
-		"PX",
-		COOLDOWN_MS,
-	);
+export async function applyCooldown(
+	key: string,
+	durationMs = DEFAULT_COOLDOWN_MS,
+): Promise<void> {
+	if (durationMs <= 0) return;
+	cooldowns.applyCooldown(key, durationMs);
 }

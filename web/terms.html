@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="terms.pageTitle">Terms of Service: Ui</title>
+		<meta
+			name="description"
+			content="Terms of Service for Ui Discord application."
+		/>
+		<link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand" href="index.html">
+					<img class="brand-avatar" src="assets/avatar.jpg" alt="Ui" />
+					<span>Ui</span>
+				</a>
+				<nav class="nav-links" aria-label="Main navigation">
+					<a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+					<a class="nav-link" href="commands.html" data-i18n="nav.commands">Commands</a>
+					<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+				</nav>
+				<div class="header-actions">
+					<button id="lang-toggle" class="icon-btn mono" type="button" aria-label="Switch language">
+						EN
+					</button>
+					<button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="4" />
+							<path d="M12 2v2" />
+							<path d="M12 20v2" />
+							<path d="m4.93 4.93 1.41 1.41" />
+							<path d="m17.66 17.66 1.41 1.41" />
+							<path d="M2 12h2" />
+							<path d="M20 12h2" />
+							<path d="m6.34 17.66-1.41 1.41" />
+							<path d="m19.07 4.93-1.41 1.41" />
+						</svg>
+					</button>
+					<a
+						class="btn btn-primary btn-sm"
+						href="https://discord.com/oauth2/authorize?client_id=1517819999723720704&integration_type=1&scope=applications.commands"
+						target="_blank"
+						rel="noreferrer"
+						data-i18n="nav.install"
+					>
+						Install app
+					</a>
+					<button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="4" y1="6" x2="20" y2="6" />
+							<line x1="4" y1="12" x2="20" y2="12" />
+							<line x1="4" y1="18" x2="20" y2="18" />
+						</svg>
+					</button>
+				</div>
+			</div>
+			<nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+				<a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+				<a class="nav-link" href="commands.html" data-i18n="nav.commands">Commands</a>
+				<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+			</nav>
+		</header>
+
+		<main id="main">
+			<section class="page-head">
+				<div class="container">
+					<h1 data-i18n="terms.title">Terms of Service</h1>
+					<p data-i18n="terms.updated">Last updated: December 19, 2026</p>
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="container prose">
+					<h2 data-i18n="terms.h1">1. Acceptance of terms</h2>
+					<p data-i18n="terms.p1">
+						By installing or using Ui on Discord, you agree to these Terms of Service and Discord's Terms of Service and Community Guidelines.
+					</p>
+
+					<h2 data-i18n="terms.h2">2. Acceptable use</h2>
+					<ul>
+						<li data-i18n="terms.l2a">Do not automate, spam, or attempt to bypass per-command cooldowns or rate limits.</li>
+						<li data-i18n="terms.l2b">Do not use utility, paste, or URL-shortening commands to distribute malware, phishing links, or illegal content.</li>
+					</ul>
+
+					<h2 data-i18n="terms.h3">3. Informational data disclaimer</h2>
+					<p data-i18n="terms.p3">
+						Cryptocurrency prices, wallet balances, currency conversions, weather, and lookup results are fetched from public third-party APIs and blockchain RPCs. They are provided as-is for informational purposes only and do not constitute financial or legal advice.
+					</p>
+
+					<h2 data-i18n="terms.h4">4. Availability and changes</h2>
+					<p data-i18n="terms.p4">
+						Ui is provided without uptime guarantees. Commands, rate limits, and these terms may be updated as the project evolves.
+					</p>
+
+					<h2 data-i18n="terms.h5">5. Contact</h2>
+					<p data-i18n="terms.p5">
+						Questions or issues can be reported in the Discord support server or on the GitHub repository.
+					</p>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="container footer-inner">
+				<span data-i18n="footer.copy">Ui · Open source by The OpenUwU Project</span>
+				<div class="footer-links">
+					<a href="commands.html" data-i18n="footer.commands">Commands</a>
+					<a href="team.html" data-i18n="footer.team">Team</a>
+					<a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
+					<a href="terms.html" data-i18n="footer.terms">Terms</a>
+					<a href="https://discord.gg/Ez4gCJQDxB" target="_blank" rel="noreferrer" data-i18n="footer.support">Support</a>
+					<a href="https://github.com/openUwU/assistant-chawn" target="_blank" rel="noreferrer" data-i18n="footer.github">GitHub</a>
+				</div>
+			</div>
+		</footer>
+
+		<script src="i18n.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

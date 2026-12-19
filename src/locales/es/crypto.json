@@ -1,0 +1,29 @@
+{
+	"price": {
+		"emptyCoin": "Por favor indica el nombre o símbolo de una moneda.",
+		"unsupportedCurrency": "Moneda de destino \"{currency}\" desconocida o no compatible.",
+		"notFound": "No se encontró ninguna criptomoneda que coincida con \"{coin}\".",
+		"rateLimit": "Se alcanzó el límite de solicitudes de CoinGecko. Inténtalo de nuevo en un momento.",
+		"fetchFailed": "No se pudieron obtener los datos en vivo de CoinGecko.",
+		"noPriceData": "No hay datos de precio en vivo disponibles para {name} ({symbol}).",
+		"usdPrice": "Precio en USD",
+		"currencyPrice": "Precio en {currency}",
+		"calculator": "Calculadora",
+		"marketCap": "Cap. de mercado",
+		"volume24h": "Vol. 24h",
+		"poweredBy": "Datos de CoinGecko"
+	},
+	"wallet": {
+		"title": "Billetera de {chain}",
+		"network": "Red",
+		"address": "Direccion",
+		"balance": "Saldo",
+		"spotPrice": "Precio actual",
+		"note": "Nota",
+		"unrecognizedAddress": "Formato de dirección de billetera no reconocido. Redes compatibles: SUI, ETH, BTC, LTC, DOGE, BCH, ADA, TRX, XRP, TON, XLM, SOL.",
+		"fetchFailed": "No se pudieron obtener los datos de la billetera de {chain}. El RPC de la red puede no estar disponible temporalmente.",
+		"trxUnactivated": "Cuenta sin activar (sin saldo en la cadena)",
+		"xrpUnactivated": "Cuenta no activada en XRP Ledger",
+		"xlmUnfunded": "Cuenta sin fondos en Stellar"
+	}
+}

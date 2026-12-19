@@ -1,0 +1,29 @@
+{
+	"price": {
+		"emptyCoin": "Please provide a coin name or ticker.",
+		"unsupportedCurrency": "Unsupported or unknown target currency \"{currency}\".",
+		"notFound": "Could not find any cryptocurrency matching \"{coin}\".",
+		"rateLimit": "CoinGecko rate limit reached. Please try again in a moment.",
+		"fetchFailed": "Failed to fetch live cryptocurrency data from CoinGecko.",
+		"noPriceData": "No live price data available for {name} ({symbol}).",
+		"usdPrice": "USD Price",
+		"currencyPrice": "{currency} Price",
+		"calculator": "Calculator",
+		"marketCap": "Market Cap",
+		"volume24h": "24h Vol",
+		"poweredBy": "Powered by CoinGecko"
+	},
+	"wallet": {
+		"title": "{chain} Wallet",
+		"network": "Network",
+		"address": "Address",
+		"balance": "Balance",
+		"spotPrice": "Spot Price",
+		"note": "Note",
+		"unrecognizedAddress": "Unrecognized wallet address format. Supported chains: SUI, ETH, BTC, LTC, DOGE, BCH, ADA, TRX, XRP, TON, XLM, SOL.",
+		"fetchFailed": "Failed to fetch {chain} wallet data. The network RPC may be temporarily unavailable.",
+		"trxUnactivated": "Unactivated account (no on-chain balance)",
+		"xrpUnactivated": "Account not activated on XRP Ledger",
+		"xlmUnfunded": "Account not funded on Stellar"
+	}
+}

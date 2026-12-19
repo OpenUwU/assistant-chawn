@@ -1,0 +1,46 @@
+/**
+ * Credits: The OpenUwU Project
+ * Author:  @bre4d777 and collaborators
+ * Project: Assistant Chawn
+ * github.com/openUwU/assistant-chawn
+ */
+
+import { JsonDb } from "../lib/db.js";
+
+export type SupportedLocale = "en" | "es";
+
+export interface UserRecord {
+	language?: SupportedLocale;
+}
+
+export const usersDb = new JsonDb<UserRecord>("users");
+
+export function getUserLanguage(userId: string): SupportedLocale | null {
+	const lang = usersDb.get(userId)?.language;
+	return lang === "en" || lang === "es" ? lang : null;
+}
+
+export function setUserLanguage(
+	userId: string,
+	language: SupportedLocale | "auto",
+): void {
+	if (language === "auto") {
+		const existing = usersDb.get(userId);
+		if (!existing) return;
+		delete existing.language;
+		if (Object.keys(existing).length === 0) {
+			usersDb.delete(userId);
+		} else {
+			usersDb.markDirty();
+		}
+		return;
+	}
+
+	const existing = usersDb.get(userId);
+	if (existing) {
+		existing.language = language;
+		usersDb.markDirty();
+	} else {
+		usersDb.set(userId, { language });
+	}
+}

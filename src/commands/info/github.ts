@@ -5,39 +5,35 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	SlashCommandBuilder,
-} from "discord.js";
-import type { Command } from "../../types/index.js";
+import { slashCommand } from "../../discord/builders.js";
+import type { Command } from "../../discord/client.js";
+import { MessageFlags } from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import { editReply } from "../../lib/interactions.js";
 import { ActionRow, linkButton } from "../../utils/components.js";
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("github")
-		.setDescription("Get a link to the github repository of bot source code.")
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
+	data: slashCommand(
+		["info", "github"],
+		"Get a link to the github repository of bot source code.",
+	),
 
-	execute: async (interaction) => {
-		await interaction.editReply({
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		await editReply(interaction, client, {
 			components: [
-				ActionRow().addComponents(
-					linkButton("OpenUwU", "https://github.com/openUwU/"),
+				ActionRow([
 					linkButton(
-						"Assistant Chawn",
+						t(locale, "info.github.orgBtn"),
+						"https://github.com/openUwU/",
+					),
+					linkButton(
+						t(locale, "info.github.repoBtn"),
 						"https://github.com/openUwU/assistant-chawn",
 					),
-				),
+				]),
 			],
+			flags: MessageFlags.IsComponentsV2,
 		});
 	},
 };

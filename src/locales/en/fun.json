@@ -1,0 +1,85 @@
+{
+	"eightBall": {
+		"question": "Question",
+		"answer": "Answer",
+		"empty": "Please provide a question."
+	},
+	"roll": {
+		"title": "Dice Roll",
+		"coin": "**Coin Flip:** {side}",
+		"heads": "Heads",
+		"tails": "Tails",
+		"single": "**Rolled `{dice}`:** **{total}**",
+		"multi": "**Rolled `{dice}`:** {rolls}\n**Total:** **{total}**",
+		"invalidFormat": "Invalid dice format. Use `1d6`, `2d20`, or `coin`.",
+		"outOfRange": "Dice count must be 1-25 and sides must be 2-1000."
+	},
+	"avatarfx": {
+		"unknown": "Unknown avatar effect.",
+		"failed": "Failed to apply avatar effect."
+	},
+	"car": {
+		"failed": "Could not fetch a car image right now."
+	},
+	"fact": {
+		"failed": "Could not fetch a fact right now."
+	},
+	"joke": {
+		"failed": "Could not fetch a joke right now."
+	},
+	"meme": {
+		"upvotes": "{count} upvotes",
+		"fallbackTitle": "Random Meme",
+		"openPost": "Open Post",
+		"failed": "Could not fetch a meme right now."
+	},
+	"memeimg": {
+		"emptyText": "Please provide text for the meme.",
+		"requiresTwo": "Template `{template}` requires both `text` and `text2`.",
+		"unknownTemplate": "Unknown meme template.",
+		"failed": "Failed to generate meme image."
+	},
+	"mock": {
+		"emptyText": "Please provide text to mock.",
+		"failed": "Failed to mock that text."
+	},
+	"showerthought": {
+		"by": "by {author}",
+		"failed": "Could not fetch a showerthought right now."
+	},
+	"wyr": {
+		"title": "Would You Rather",
+		"failed": "Could not fetch a question right now."
+	},
+	"roleplay": {
+		"unknownAction": "Unknown roleplay action. Pick one from autocomplete.",
+		"reroll": "Reroll gif"
+	},
+	"rps": {
+		"moves": {
+			"rock": "Rock",
+			"paper": "Paper",
+			"scissors": "Scissors"
+		},
+		"win": "You chose **{player}**, I chose **{bot}** — you win!",
+		"lose": "You chose **{player}**, I chose **{bot}** — I win!",
+		"tie": "We both chose **{player}** — it's a tie!"
+	},
+	"coinflip": {
+		"multi": "Flipped **{count}** coins ({heads} Heads, {tails} Tails): {results}"
+	},
+	"quote": {
+		"failed": "Failed to fetch a quote right now."
+	},
+	"trivia": {
+		"title": "Trivia Question",
+		"answer": "Answer",
+		"failed": "Failed to fetch a trivia question right now."
+	},
+	"animequote": {
+		"unavailable": "Anime quote dataset is not available.",
+		"notFound": "Could not find any anime matching \"{anime}\".",
+		"characterNotFound": "No quotes found for \"{character}\" in {anime}.",
+		"characterNotFoundGlobal": "No quotes found for character \"{character}\"."
+	}
+}

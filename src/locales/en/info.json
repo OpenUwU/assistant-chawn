@@ -1,0 +1,142 @@
+{
+	"help": {
+		"title": "Assistant Chawn — Help",
+		"whatTitle": "What is this?",
+		"whatBody": "Assistant Chawn is a lightweight, user-installable Discord bot built for **Bot DMs** and **Private Channels** (DMs & Group DMs).",
+		"startTitle": "Getting Started",
+		"startLine1": "Click **Install** below to authorize the app on your Discord account.",
+		"startLine2": "Use slash commands directly in your DMs with the bot or in any private/group DM.",
+		"startLine3": "Run {commands} to browse all available commands by category.",
+		"installBtn": "Install",
+		"supportBtn": "Support Server"
+	},
+	"commands": {
+		"title": "Command Browser",
+		"subtitle": "Select a category to view commands.",
+		"placeholder": "Select a category",
+		"allLabel": "All Commands",
+		"empty": "No commands found in this category.",
+		"footer": "Page {page} of {total} • {count} commands",
+		"first": "first",
+		"prev": "prev",
+		"next": "next",
+		"last": "last"
+	},
+	"botinfo": {
+		"title": "Bot Info",
+		"what": "What is this?",
+		"desc": "Assistant Chawn is a discord user installable app with some niche utility commands and features.",
+		"commands": "Commands",
+		"uptime": "Uptime",
+		"unknown": "unknown",
+		"memory": "Memory",
+		"memoryValue": "{rss} MB RSS ({heap} MB heap)",
+		"loc": "Lines of Code",
+		"deps": "Dependencies",
+		"websocket": "Websocket",
+		"runtime": "Runtime",
+		"measuring": "Measuring...",
+		"footer": "Assistant Chawn — by The OpenUwU Project"
+	},
+	"github": {
+		"btn": "GitHub Repository",
+		"orgBtn": "OpenUwU",
+		"repoBtn": "Assistant Chawn"
+	},
+	"install": {
+		"installBtn": "Install"
+	},
+	"support": {
+		"serverBtn": "Support Server"
+	},
+	"color": {
+		"invalidHex": "Invalid hex color. Use 6 hex digits like `ffcc99`.",
+		"defaultName": "Color",
+		"hex": "Hex",
+		"rgb": "RGB",
+		"hsl": "HSL",
+		"brightened": "Brightened",
+		"na": "N/A",
+		"fetchError": "Failed to fetch color info."
+	},
+	"country": {
+		"missingName": "Please provide a country name.",
+		"unknown": "Unknown",
+		"capital": "Capital",
+		"region": "Region",
+		"population": "Population",
+		"area": "Area",
+		"currency": "Currency",
+		"callingCode": "Calling Code",
+		"tld": "TLD",
+		"notFound": "Country `{name}` not found."
+	},
+	"element": {
+		"missingQuery": "Please provide an element.",
+		"atomicNumber": "Atomic Number",
+		"atomicMass": "Atomic Mass",
+		"period": "Period",
+		"phase": "Phase",
+		"discoveredBy": "Discovered By",
+		"notFound": "Element `{query}` not found."
+	},
+	"githubuser": {
+		"missingUsername": "Please provide a GitHub username.",
+		"defaultType": "User",
+		"type": "Type",
+		"repos": "Repos",
+		"gists": "Gists",
+		"followers": "Followers",
+		"following": "Following",
+		"company": "Company",
+		"location": "Location",
+		"openProfile": "Open Profile",
+		"notFound": "GitHub user `{username}` not found."
+	},
+	"imdb": {
+		"missingTitle": "Please provide a movie or show title.",
+		"na": "N/A",
+		"rated": "Rated",
+		"runtime": "Runtime",
+		"genres": "Genres",
+		"director": "Director",
+		"ratings": "Ratings",
+		"imdbBtn": "IMDb",
+		"notFound": "No IMDb results for `{title}`."
+	},
+	"npm": {
+		"missingPackage": "Please provide a package name.",
+		"unknown": "unknown",
+		"version": "Version",
+		"author": "Author",
+		"downloads1y": "Downloads (1y)",
+		"keywords": "Keywords",
+		"npmBtn": "npm",
+		"notFound": "npm package `{pkg}` not found."
+	},
+	"steam": {
+		"missingGame": "Please provide a game title.",
+		"price": "Price",
+		"freeOrUnknown": "Free / Unknown",
+		"developers": "Developers",
+		"publishers": "Publishers",
+		"websiteBtn": "Website",
+		"notFound": "Steam game `{game}` not found."
+	},
+	"weather": {
+		"missingLocation": "Please provide a location.",
+		"title": "Weather — {location}",
+		"unknown": "Unknown",
+		"condition": "Condition",
+		"temperature": "Temperature",
+		"feelsLike": "(Feels like {feels}°{deg})",
+		"humidity": "Humidity",
+		"wind": "Wind",
+		"notFound": "Could not find weather for `{location}`."
+	},
+	"wikipedia": {
+		"missingTopic": "Please provide a topic.",
+		"readBtn": "Read on Wikipedia",
+		"notFound": "No Wikipedia article found for `{topic}`."
+	}
+}

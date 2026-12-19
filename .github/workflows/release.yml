@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - package.json
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check package.json version change
+        id: version
+        run: |
+          NEW_VER=$(node -p "require('./package.json').version")
+          OLD_VER=$(git show HEAD~1:package.json 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).version||'')}catch{}})")
+          echo "new=$NEW_VER" >> "$GITHUB_OUTPUT"
+          echo "old=$OLD_VER" >> "$GITHUB_OUTPUT"
+          if [ -n "$NEW_VER" ] && [ "$NEW_VER" != "$OLD_VER" ] && ! git rev-parse -q --verify "refs/tags/v$NEW_VER" >/dev/null; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.should_release == 'true'
+        with:
+          node-version: 22
+
+      - name: Install & Build
+        if: steps.version.outputs.should_release == 'true'
+        run: |
+          npm install
+          npm run build
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.version.outputs.new }}"
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --generate-notes \
+            --target "${{ github.sha }}"

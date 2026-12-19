@@ -5,13 +5,23 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { randomBytes } from "node:crypto";
+import type { SupportedLocale } from "../../db/users.js";
+import { slashCommand, stringOption } from "../../discord/builders.js";
+import type { BotClient } from "../../discord/client.js";
 import {
-	ApplicationIntegrationType,
-	ComponentType,
-	InteractionContextType,
+	type APIInteraction,
+	type APIMessageComponent,
 	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
+} from "../../discord/types.js";
+import { MemoryCache } from "../../lib/cache.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import {
+	buildCustomId,
+	editReply,
+	getInteractionUser,
+	getStringOption,
+} from "../../lib/interactions.js";
 import type { Command } from "../../types/index.js";
 import {
 	ActionRow,
@@ -31,8 +41,9 @@ import {
 	syncedToPlain,
 } from "../../utils/lyrics.js";
 
-const COLLECTOR_TIMEOUT_MS = 5 * 60 * 1000;
+export const LYRICS_CACHE_TTL_MS = 5 * 60 * 1000;
 const LINES_PER_PAGE = 12;
+const MAX_PAGE_CHARS = 1800;
 const SATISFACTORY_SCORE = 75;
 const SOURCE_ORDER: LyricsSource[] = [
 	"lrclib",
@@ -41,124 +52,283 @@ const SOURCE_ORDER: LyricsSource[] = [
 	"genius",
 ];
 
-interface LyricsMeta {
+export interface LyricsMeta {
 	title: string;
 	artist: string;
 	source: string;
+	synced: boolean;
 }
 
-function paginateLyrics(text: string): string[] {
-	const lines = text
+export interface LyricsSession {
+	song: string;
+	artist: string;
+	targetSeconds: number | null;
+	scored?: ScoredCandidate[];
+	pages?: string[];
+	meta?: LyricsMeta;
+	triedForMoreSources?: LyricsSource[];
+}
+
+export const lyricsCache = new MemoryCache<LyricsSession>(60_000);
+
+export function paginateLyrics(
+	text: string,
+	locale: SupportedLocale = "en",
+): string[] {
+	const rawLines = text
 		.split("\n")
 		.filter((l, i, arr) => l.trim() !== "" || (i > 0 && i < arr.length - 1));
-	const pages: string[] = [];
-
-	for (let i = 0; i < lines.length; i += LINES_PER_PAGE) {
-		pages.push(lines.slice(i, i + LINES_PER_PAGE).join("\n"));
+	const lines: string[] = [];
+	for (const line of rawLines) {
+		if (line.length <= MAX_PAGE_CHARS) {
+			lines.push(line);
+		} else {
+			for (let i = 0; i < line.length; i += MAX_PAGE_CHARS) {
+				lines.push(line.slice(i, i + MAX_PAGE_CHARS));
+			}
+		}
 	}
-	return pages.length ? pages : ["*No lyrics text returned.*"];
-}
 
-function buildLyricsContainer(
-	pages: string[],
-	index: number,
-	meta: LyricsMeta,
-) {
-	return baseContainer()
-		.addTextDisplayComponents(
-			TextDisplay(`**${meta.title} — ${meta.artist}**`),
-		)
-		.addSeparatorComponents(Separator())
-		.addTextDisplayComponents(TextDisplay(`>>> ${pages[index]}`))
-		.addTextDisplayComponents(TextDisplay(`-# Source: ${meta.source}`));
-}
+	const pages: string[] = [];
+	let current: string[] = [];
+	let currentLen = 0;
 
-function buildPageButtons(index: number, total: number, disableAll = false) {
-	const prev = secondaryButton(
-		"prev",
-		"lyrics_prev",
-		disableAll || index === 0,
-	);
-	const page = secondaryButton(`${index + 1}/${total}`, "lyrics_page", true);
-	const next = secondaryButton(
-		"next",
-		"lyrics_next",
-		disableAll || index === total - 1,
-	);
-	return ActionRow().addComponents(prev, page, next);
+	for (const line of lines) {
+		const addedLen = (current.length > 0 ? 1 : 0) + line.length;
+		if (
+			current.length > 0 &&
+			(current.length >= LINES_PER_PAGE ||
+				currentLen + addedLen > MAX_PAGE_CHARS)
+		) {
+			pages.push(current.join("\n"));
+			current = [line];
+			currentLen = line.length;
+		} else {
+			current.push(line);
+			currentLen += addedLen;
+		}
+	}
+
+	if (current.length > 0) {
+		pages.push(current.join("\n"));
+	}
+	return pages.length ? pages : [t(locale, "utility.lyrics.noText")];
 }
 
 function truncateLabel(text: string, max = 75): string {
 	return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-function buildPickerRows(
-	candidates: ScoredCandidate[],
+export function buildLyricsViewContainer(
+	pages: string[],
+	index: number,
+	meta: LyricsMeta,
+	userId: string,
+	sessionId: string,
+	hasMoreSources: boolean,
+	locale: SupportedLocale = "en",
+): APIMessageComponent {
+	const total = pages.length;
+	const safeIndex = Math.max(0, Math.min(total - 1, index));
+	const header = `**${truncateLabel(meta.title, 150)} — ${truncateLabel(meta.artist, 150)}**`;
+	const components: APIMessageComponent[] = [
+		TextDisplay(header),
+		Separator(),
+		TextDisplay(`>>> ${pages[safeIndex]}`),
+		TextDisplay(t(locale, "utility.lyrics.source", { source: meta.source })),
+	];
+
+	if (total > 1) {
+		const prev = secondaryButton(
+			t(locale, "utility.lyrics.prev"),
+			buildCustomId("lyrics_prev", userId, `${sessionId}:${safeIndex}`),
+			safeIndex === 0,
+		);
+		const page = secondaryButton(
+			`${safeIndex + 1}/${total}`,
+			buildCustomId("lyrics_page", userId, `${sessionId}:${safeIndex}`),
+			true,
+		);
+		const next = secondaryButton(
+			t(locale, "utility.lyrics.next"),
+			buildCustomId("lyrics_next", userId, `${sessionId}:${safeIndex}`),
+			safeIndex === total - 1,
+		);
+		components.push(ActionRow([prev, page, next]));
+	}
+
+	if (hasMoreSources) {
+		components.push(
+			ActionRow([
+				secondaryButton(
+					t(locale, "utility.lyrics.tryNextSource"),
+					buildCustomId("lyrics_next_src", userId, sessionId),
+				),
+			]),
+		);
+	}
+
+	return baseContainer(components);
+}
+
+export function buildLyricsPickerContainer(
+	song: string,
+	scored: ScoredCandidate[],
 	targetSeconds: number | null,
-	disableAll = false,
-) {
-	const pickRows = candidates.slice(0, 4).map((c, i) => {
+	userId: string,
+	sessionId: string,
+	locale: SupportedLocale = "en",
+): APIMessageComponent {
+	const safeSong = truncateLabel(song, 150);
+	const intro =
+		targetSeconds !== null
+			? t(locale, "utility.lyrics.pickerIntroWithDuration", {
+					song: safeSong,
+					duration: formatSeconds(targetSeconds),
+				})
+			: t(locale, "utility.lyrics.pickerIntro", { song: safeSong });
+
+	const pickRows = scored.slice(0, 4).map((c, i) => {
 		const dur = c.duration !== null ? formatSeconds(c.duration) : "?:??";
-		const scoreText =
-			targetSeconds !== null ? ` ${Math.round(c.score)}%` : "";
+		const scoreText = targetSeconds !== null ? ` ${Math.round(c.score)}%` : "";
 		const label = `${i + 1}. ${c.trackName} — ${c.artistName} [${dur}]${scoreText}`;
 
-		return ActionRow().addComponents(
-			primaryButton(truncateLabel(label), `lyrics_pick_${i}`, disableAll),
-		);
+		return ActionRow([
+			primaryButton(
+				truncateLabel(label),
+				buildCustomId("lyrics_pick", userId, `${sessionId}:${i}`),
+			),
+		]);
 	});
 
-	const otherRow = ActionRow().addComponents(
+	const otherRow = ActionRow([
 		secondaryButton(
-			"Search other sources",
-			"lyrics_other_sources",
-			disableAll,
+			t(locale, "utility.lyrics.searchOtherSources"),
+			buildCustomId("lyrics_other", userId, sessionId),
 		),
+	]);
+
+	return baseContainer([
+		TextDisplay(intro),
+		Separator(),
+		...pickRows,
+		otherRow,
+	]);
+}
+
+export async function runOtherSourcesFlow(
+	interaction: APIInteraction,
+	client: BotClient,
+	session: LyricsSession,
+	sessionId: string,
+	userId: string,
+	tried: LyricsSource[],
+): Promise<void> {
+	const locale = resolveLocale(interaction);
+	const fetcher = new LyricsFetcher();
+	const result = await fetcher.getLyricsSkipping(
+		session.artist,
+		session.song,
+		tried,
 	);
-	return [...pickRows, otherRow];
+
+	if (!result?.plain && !result?.synced) {
+		const remaining = SOURCE_ORDER.filter((s) => !tried.includes(s));
+		await editReply(interaction, client, {
+			components: [
+				errorContainer(
+					remaining.length
+						? t(locale, "utility.lyrics.noLyricsRemaining", {
+								sources: remaining.join(", "),
+							})
+						: t(locale, "utility.lyrics.noLyricsAny"),
+					locale,
+				),
+			],
+			flags: MessageFlags.IsComponentsV2,
+		});
+		return;
+	}
+
+	const plain = result.synced ? syncedToPlain(result.synced) : result.plain;
+	const nextTried = [...tried, result.source];
+	const sourcesLeft = SOURCE_ORDER.filter((s) => !nextTried.includes(s));
+	const pages = paginateLyrics(
+		plain ?? t(locale, "utility.lyrics.noText"),
+		locale,
+	);
+	const meta: LyricsMeta = {
+		title: session.song,
+		artist: session.artist || t(locale, "utility.lyrics.unknownArtist"),
+		source: result.source,
+		synced: Boolean(result.synced),
+	};
+	const triedForMoreSources = sourcesLeft.length ? nextTried : undefined;
+
+	if (pages.length > 1 || triedForMoreSources) {
+		lyricsCache.set(
+			sessionId,
+			{
+				...session,
+				pages,
+				meta,
+				triedForMoreSources,
+			},
+			LYRICS_CACHE_TTL_MS,
+		);
+	}
+
+	await editReply(interaction, client, {
+		components: [
+			buildLyricsViewContainer(
+				pages,
+				0,
+				meta,
+				userId,
+				sessionId,
+				Boolean(triedForMoreSources),
+				locale,
+			),
+		],
+		flags: MessageFlags.IsComponentsV2,
+	});
 }
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("lyrics")
-		.setDescription("Fetch lyrics for a song.")
-		.addStringOption((opt) =>
-			opt.setName("song").setDescription("Song name").setRequired(true),
-		)
-		.addStringOption((opt) =>
-			opt.setName("artist").setDescription("Artist name").setRequired(false),
-		)
-		.addStringOption((opt) =>
-			opt
-				.setName("duration")
-				.setDescription(
-					"Track duration as mm:ss, used to auto-match the right version",
-				)
-				.setRequired(false),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
+	data: slashCommand(["utility", "lyrics"], "Fetch lyrics for a song.", [
+		stringOption("song", "Song name", true),
+		stringOption("artist", "Artist name", false),
+		stringOption(
+			"duration",
+			"Track duration as mm:ss, used to auto-match the right version",
+			false,
 		),
-	execute: async (interaction) => {
-		const song = interaction.options.getString("song", true);
-		const artist = interaction.options.getString("artist") ?? "";
-		const durationRaw = interaction.options.getString("duration");
+	]),
+	cooldown: 10_000,
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const song = (getStringOption(interaction, "song") ?? "").trim();
+		const artist = (getStringOption(interaction, "artist") ?? "").trim();
+		const durationRaw = getStringOption(interaction, "duration");
+		const userId = getInteractionUser(interaction).id;
+
+		if (!song) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.lyrics.emptySong"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2,
+			});
+			return;
+		}
 
 		let targetSeconds: number | null = null;
 		if (durationRaw) {
 			targetSeconds = parseDurationToSeconds(durationRaw);
 			if (targetSeconds === null) {
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer(
-							"Invalid duration format — use `mm:ss`, e.g. `3:42`.",
-						),
+						errorContainer(t(locale, "utility.lyrics.invalidDuration"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});
@@ -167,15 +337,21 @@ const command: Command = {
 		}
 
 		const fetcher = new LyricsFetcher();
+		const sessionId = randomBytes(6).toString("hex");
+		const baseSession: LyricsSession = { song, artist, targetSeconds };
 
 		try {
-			const candidates = await fetcher.searchLrclib(
-				song,
-				artist || undefined,
-			);
+			const candidates = await fetcher.searchLrclib(song, artist || undefined);
 
 			if (!candidates.length) {
-				await runOtherSourcesFlow(["lrclib"]);
+				await runOtherSourcesFlow(
+					interaction,
+					client,
+					baseSession,
+					sessionId,
+					userId,
+					["lrclib"],
+				);
 				return;
 			}
 
@@ -188,101 +364,47 @@ const command: Command = {
 					: candidates.length === 1;
 
 			if (autoAccept) {
-				await showLyricsFromCandidate(best);
-				return;
-			}
-
-			await showPicker(scored);
-		} catch {
-			await interaction.editReply({
-				components: [
-					errorContainer(
-						"Something went wrong fetching lyrics. Try again shortly.",
-					),
-				],
-				flags: MessageFlags.IsComponentsV2,
-			});
-		}
-
-		async function showLyricsFromCandidate(c: ScoredCandidate) {
-			const plain = c.syncedLyrics
-				? syncedToPlain(c.syncedLyrics)
-				: c.plainLyrics;
-			if (!plain) {
-				await runOtherSourcesFlow(["lrclib"]);
-				return;
-			}
-			await runPaginatedView(plain, {
-				title: c.trackName,
-				artist: c.artistName,
-				source: "lrclib",
-				synced: Boolean(c.syncedLyrics),
-			});
-		}
-
-		async function showPicker(scored: ScoredCandidate[]) {
-			const intro =
-				targetSeconds !== null
-					? `No confident duration match for "${song}" (target \`${formatSeconds(targetSeconds)}\`). Pick one:`
-					: `Multiple results for "${song}". Pick one:`;
-
-			const response = await interaction.editReply({
-				content: intro,
-				embeds: [],
-				components: buildPickerRows(scored, targetSeconds),
-			});
-
-			const collector = response.createMessageComponentCollector({
-				componentType: ComponentType.Button,
-				filter: (i) => i.user.id === interaction.user.id,
-				time: COLLECTOR_TIMEOUT_MS,
-			});
-
-			collector.on("collect", async (i) => {
-				if (i.customId === "lyrics_other_sources") {
-					collector.stop("other_sources");
-					await i.deferUpdate();
-					await runOtherSourcesFlow(["lrclib"]);
+				const plain = best.syncedLyrics
+					? syncedToPlain(best.syncedLyrics)
+					: best.plainLyrics;
+				if (!plain) {
+					await runOtherSourcesFlow(
+						interaction,
+						client,
+						baseSession,
+						sessionId,
+						userId,
+						["lrclib"],
+					);
 					return;
 				}
 
-				const match = /^lyrics_pick_(\d)$/.exec(i.customId);
-				if (match) {
-					collector.stop("picked");
-					await i.deferUpdate();
-					const idx = Number(match[1]);
-					await showLyricsFromCandidate(scored[idx]);
+				const pages = paginateLyrics(plain, locale);
+				const meta: LyricsMeta = {
+					title: best.trackName,
+					artist: best.artistName,
+					source: "lrclib",
+					synced: Boolean(best.syncedLyrics),
+				};
+
+				if (pages.length > 1) {
+					lyricsCache.set(
+						sessionId,
+						{ ...baseSession, pages, meta },
+						LYRICS_CACHE_TTL_MS,
+					);
 				}
-			});
 
-			collector.on("end", async (_collected, reason) => {
-				if (reason === "picked" || reason === "other_sources") return;
-				try {
-					await interaction.editReply({
-						components: buildPickerRows(scored, targetSeconds, true),
-					});
-				} catch {
-					/* message may be gone */
-				}
-			});
-		}
-
-		async function runOtherSourcesFlow(tried: LyricsSource[]) {
-			const effectiveArtist = artist || song;
-			const result = await fetcher.getLyricsSkipping(
-				effectiveArtist,
-				song,
-				tried,
-			);
-
-			if (!result?.plain && !result?.synced) {
-				const remaining = SOURCE_ORDER.filter((s) => !tried.includes(s));
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer(
-							remaining.length
-								? `No lyrics found from remaining sources (${remaining.join(", ")}).`
-								: "No lyrics found from any source.",
+						buildLyricsViewContainer(
+							pages,
+							0,
+							meta,
+							userId,
+							sessionId,
+							false,
+							locale,
 						),
 					],
 					flags: MessageFlags.IsComponentsV2,
@@ -290,107 +412,31 @@ const command: Command = {
 				return;
 			}
 
-			const plain = result.synced
-				? syncedToPlain(result.synced)
-				: result.plain;
-			const nextTried = [...tried, result.source];
-			const sourcesLeft = SOURCE_ORDER.filter((s) => !nextTried.includes(s));
-
-			await runPaginatedView(
-				plain ?? "*No lyrics text returned.*",
-				{
-					title: song,
-					artist: artist || "Unknown",
-					source: result.source,
-					synced: Boolean(result.synced),
-				},
-				sourcesLeft.length ? nextTried : undefined,
+			lyricsCache.set(
+				sessionId,
+				{ ...baseSession, scored },
+				LYRICS_CACHE_TTL_MS,
 			);
-		}
 
-		async function runPaginatedView(
-			text: string,
-			meta: {
-				title: string;
-				artist: string;
-				source: string;
-				synced: boolean;
-			},
-			triedForMoreSources?: LyricsSource[],
-		) {
-			const pages = paginateLyrics(text);
-			let index = 0;
-			const tryNextSourceRow = triedForMoreSources
-				? ActionRow().addComponents(
-						secondaryButton("Try next source", "lyrics_try_next_source"),
-					)
-				: null;
-
-			function buildComponents(currentIndex: number, disableAll = false) {
-				const container = buildLyricsContainer(pages, currentIndex, meta);
-
-				if (pages.length > 1) {
-					container.addActionRowComponents(
-						buildPageButtons(currentIndex, pages.length, disableAll),
-					);
-				}
-
-				if (tryNextSourceRow) {
-					container.addActionRowComponents(tryNextSourceRow);
-				}
-
-				return [container];
-			}
-
-			const response = await interaction.editReply({
-				content: "",
-				embeds: [],
-				components: buildComponents(index),
+			await editReply(interaction, client, {
+				components: [
+					buildLyricsPickerContainer(
+						song,
+						scored,
+						targetSeconds,
+						userId,
+						sessionId,
+						locale,
+					),
+				],
 				flags: MessageFlags.IsComponentsV2,
 			});
-
-			if (pages.length === 1 && !triedForMoreSources) return;
-
-			const collector = response.createMessageComponentCollector({
-				componentType: ComponentType.Button,
-				filter: (i) => i.user.id === interaction.user.id,
-				time: COLLECTOR_TIMEOUT_MS,
-			});
-
-			collector.on("collect", async (i) => {
-				if (
-					i.customId === "lyrics_try_next_source" &&
-					triedForMoreSources
-				) {
-					collector.stop("next_source");
-					await i.deferUpdate();
-					await runOtherSourcesFlow(triedForMoreSources);
-					return;
-				}
-
-				if (i.customId === "lyrics_prev") index = Math.max(0, index - 1);
-				else if (i.customId === "lyrics_next")
-					index = Math.min(pages.length - 1, index + 1);
-				else return;
-
-				await i.update({
-					content: "",
-					embeds: [],
-					components: buildComponents(index),
-					flags: MessageFlags.IsComponentsV2,
-				});
-			});
-
-			collector.on("end", async (_collected, reason) => {
-				if (reason === "next_source") return;
-				try {
-					await interaction.editReply({
-						components: buildComponents(index, true),
-						flags: MessageFlags.IsComponentsV2,
-					});
-				} catch {
-					/* message may be gone */
-				}
+		} catch {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.lyrics.fetchError"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2,
 			});
 		}
 	},

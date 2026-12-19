@@ -5,7 +5,21 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { MediaGalleryBuilder } from "discord.js";
+import { mediaGallery } from "../discord/builders.js";
+import type { BotClient } from "../discord/client.js";
+import {
+	type APIInteraction,
+	type APIMessageComponent,
+	MessageFlags,
+} from "../discord/types.js";
+import { resolveLocale, t } from "../lib/i18n.js";
+import {
+	buildCustomId,
+	editReply,
+	getInteractionUser,
+	getSubcommand,
+	getUserOption,
+} from "../lib/interactions.js";
 import {
 	ActionRow,
 	baseContainer,
@@ -177,6 +191,7 @@ export const ACTION_STRINGS: Record<string, { solo: string; at: string }> = {
 
 export const allCategoryKeys = Object.keys(CATEGORIES);
 export function randomNum(category: string, exclude?: number): number {
+	if (!Object.hasOwn(CATEGORIES, category)) return 0;
 	const count = CATEGORIES[category];
 
 	if (!count || count <= 0) return 0;
@@ -199,20 +214,63 @@ export function buildContainer(
 	text: string,
 	action: string,
 	num: number,
+	customId = "reroll",
 	disabled = false,
-) {
-	return baseContainer()
-		.addTextDisplayComponents(TextDisplay(text))
-		.addSeparatorComponents(Separator())
-		.addMediaGalleryComponents(
-			new MediaGalleryBuilder().addItems((media) =>
-				media.setURL(`${BASE_URL}/${action}/${num}.gif`),
+	rerollLabel = "Reroll gif",
+): APIMessageComponent {
+	return baseContainer([
+		TextDisplay(text),
+		Separator(),
+		mediaGallery([{ media: { url: `${BASE_URL}/${action}/${num}.gif` } }]),
+		Separator(),
+		ActionRow([secondaryButton(rerollLabel, customId, disabled)]),
+	]);
+}
+
+export async function executeRoleplay(
+	interaction: APIInteraction,
+	client: BotClient,
+	actionOverride?: string,
+): Promise<void> {
+	const action = actionOverride ?? getSubcommand(interaction);
+	if (!action || !Object.hasOwn(ACTION_STRINGS, action)) {
+		return;
+	}
+
+	const target =
+		getUserOption(interaction, "target") ?? getUserOption(interaction, "user");
+	const user = getInteractionUser(interaction);
+	const strings = ACTION_STRINGS[action];
+	const authorName = user.global_name ?? user.username;
+	const author = `**${authorName}**`;
+
+	let text: string;
+	if (target) {
+		const targetName = target.global_name ?? target.username;
+		text = `${author} ${strings.at.replace("{target}", `**${targetName}**`)}`;
+	} else {
+		text = `${author} ${strings.solo}`;
+	}
+
+	const locale = resolveLocale(interaction);
+	const currentNum = randomNum(action);
+	const customId = buildCustomId(
+		"rp_reroll",
+		user.id,
+		JSON.stringify({ text, action, num: currentNum }),
+	);
+
+	await editReply(interaction, client, {
+		components: [
+			buildContainer(
+				text,
+				action,
+				currentNum,
+				customId,
+				false,
+				t(locale, "fun.roleplay.reroll"),
 			),
-		)
-		.addSeparatorComponents(Separator())
-		.addActionRowComponents(
-			ActionRow().addComponents(
-				secondaryButton("Reroll gif", "reroll", disabled),
-			),
-		);
+		],
+		flags: MessageFlags.IsComponentsV2,
+	});
 }

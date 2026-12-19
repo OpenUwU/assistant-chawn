@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="privacy.pageTitle">Privacy Policy: Ui</title>
+		<meta
+			name="description"
+			content="Privacy Policy for Ui Discord application."
+		/>
+		<link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand" href="index.html">
+					<img class="brand-avatar" src="assets/avatar.jpg" alt="Ui" />
+					<span>Ui</span>
+				</a>
+				<nav class="nav-links" aria-label="Main navigation">
+					<a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+					<a class="nav-link" href="commands.html" data-i18n="nav.commands">Commands</a>
+					<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+				</nav>
+				<div class="header-actions">
+					<button id="lang-toggle" class="icon-btn mono" type="button" aria-label="Switch language">
+						EN
+					</button>
+					<button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="4" />
+							<path d="M12 2v2" />
+							<path d="M12 20v2" />
+							<path d="m4.93 4.93 1.41 1.41" />
+							<path d="m17.66 17.66 1.41 1.41" />
+							<path d="M2 12h2" />
+							<path d="M20 12h2" />
+							<path d="m6.34 17.66-1.41 1.41" />
+							<path d="m19.07 4.93-1.41 1.41" />
+						</svg>
+					</button>
+					<a
+						class="btn btn-primary btn-sm"
+						href="https://discord.com/oauth2/authorize?client_id=1517819999723720704&integration_type=1&scope=applications.commands"
+						target="_blank"
+						rel="noreferrer"
+						data-i18n="nav.install"
+					>
+						Install app
+					</a>
+					<button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="4" y1="6" x2="20" y2="6" />
+							<line x1="4" y1="12" x2="20" y2="12" />
+							<line x1="4" y1="18" x2="20" y2="18" />
+						</svg>
+					</button>
+				</div>
+			</div>
+			<nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+				<a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+				<a class="nav-link" href="commands.html" data-i18n="nav.commands">Commands</a>
+				<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+			</nav>
+		</header>
+
+		<main id="main">
+			<section class="page-head">
+				<div class="container">
+					<h1 data-i18n="privacy.title">Privacy Policy</h1>
+					<p data-i18n="privacy.updated">Last updated: December 19, 2026</p>
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="container prose">
+					<h2 data-i18n="privacy.h1">1. Scope and contexts</h2>
+					<p data-i18n="privacy.p1">
+						Ui is a user-installable Discord application scoped exclusively to Bot DMs and Private Channels. It does not join Discord servers and does not request or read message content outside slash command interactions you invoke.
+					</p>
+
+					<h2 data-i18n="privacy.h2">2. Data we store persistently</h2>
+					<p data-i18n="privacy.p2">
+						Persistent storage is limited to your chosen bot language preference when you explicitly run /utility language:
+					</p>
+					<ul>
+						<li data-i18n="privacy.l2a">Discord User ID and selected locale code (en or es) in a local JSON table.</li>
+						<li data-i18n="privacy.l2b">Selecting auto deletes your stored row immediately.</li>
+					</ul>
+
+					<h2 data-i18n="privacy.h3">3. Ephemeral in-memory data</h2>
+					<p data-i18n="privacy.p3">
+						Short-lived caches live strictly in RAM with automatic TTL expiration for command cooldowns, pagination sessions (lyrics, Urban Dictionary, server invite preview, command browser), and price/currency lookups. None of these are written to disk.
+					</p>
+
+					<h2 data-i18n="privacy.h4">4. Third-party APIs</h2>
+					<p data-i18n="privacy.p4">
+						When you invoke an external lookup command (such as crypto prices, wallet balances, lyrics, weather, Wikipedia, GitHub, or URL shortening), only the query parameters you provide are sent on demand to the respective public API.
+					</p>
+
+					<h2 data-i18n="privacy.h5">5. Data removal and contact</h2>
+					<p data-i18n="privacy.p5">
+						You can remove your stored language preference at any time by running /utility language language:auto, or contact the maintainer via the Discord support server or GitHub repository.
+					</p>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="container footer-inner">
+				<span data-i18n="footer.copy">Ui · Open source by The OpenUwU Project</span>
+				<div class="footer-links">
+					<a href="commands.html" data-i18n="footer.commands">Commands</a>
+					<a href="team.html" data-i18n="footer.team">Team</a>
+					<a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
+					<a href="terms.html" data-i18n="footer.terms">Terms</a>
+					<a href="https://discord.gg/Ez4gCJQDxB" target="_blank" rel="noreferrer" data-i18n="footer.support">Support</a>
+					<a href="https://github.com/openUwU/assistant-chawn" target="_blank" rel="noreferrer" data-i18n="footer.github">GitHub</a>
+				</div>
+			</div>
+		</footer>
+
+		<script src="i18n.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

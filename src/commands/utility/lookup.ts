@@ -6,11 +6,17 @@
  */
 
 import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
+	slashCommand,
+	stringOption,
+	subcommand,
+} from "../../discord/builders.js";
+import { MessageFlags } from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import {
+	editReply,
+	getStringOption,
+	getSubcommand,
+} from "../../lib/interactions.js";
 import type { Command } from "../../types/index.js";
 import {
 	baseContainer,
@@ -18,68 +24,42 @@ import {
 	Separator,
 	TextDisplay,
 } from "../../utils/components.js";
+import { fetchJson } from "../../utils/http.js";
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("lookup")
-		.setDescription("lookup related commands")
-		.addSubcommand((sub) =>
-			sub
-				.setName("domain")
-				.setDescription("look up DNS records for a domain")
-				.addStringOption((opt) =>
-					opt
-						.setName("domain")
-						.setDescription("the domain")
-						.setRequired(true),
-				)
-				.addStringOption((opt) =>
-					opt
-						.setName("type")
-						.setDescription("record type")
-						.addChoices(
-							{ name: "A", value: "A" },
-							{ name: "AAAA", value: "AAAA" },
-							{ name: "MX", value: "MX" },
-							{ name: "TXT", value: "TXT" },
-							{ name: "NS", value: "NS" },
-							{ name: "CNAME", value: "CNAME" },
-						),
-				),
-		)
-		.addSubcommand((sub) =>
-			sub
-				.setName("ip")
-				.setDescription("look up an IP address")
-				.addStringOption((opt) =>
-					opt
-						.setName("ip")
-						.setDescription("the IP address")
-						.setRequired(true),
-				),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
-	execute: async (interaction) => {
-		const subcommand = interaction.options.getSubcommand(true);
+	data: slashCommand(["utility", "lookup"], "lookup related commands", [
+		subcommand("domain", "look up DNS records for a domain", [
+			stringOption("domain", "the domain", true),
+			stringOption("type", "record type", false, {
+				choices: [
+					{ name: "A", value: "A" },
+					{ name: "AAAA", value: "AAAA" },
+					{ name: "MX", value: "MX" },
+					{ name: "TXT", value: "TXT" },
+					{ name: "NS", value: "NS" },
+					{ name: "CNAME", value: "CNAME" },
+				],
+			}),
+		]),
+		subcommand("ip", "look up an IP address", [
+			stringOption("ip", "the IP address", true),
+		]),
+	]),
+	cooldown: 8_000,
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const subcommandName = getSubcommand(interaction);
 
-		if (subcommand === "domain") {
-			let domain = interaction.options.getString("domain", true);
-			const type = interaction.options.getString("type") ?? "A";
+		if (subcommandName === "domain") {
+			let domain = (getStringOption(interaction, "domain") ?? "").trim();
+			const type = getStringOption(interaction, "type") ?? "A";
 
 			const domainPattern =
-				/^(https?:\/\/)?(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})+$/;
+				/^(https?:\/\/)?(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))+$/;
 			if (!domainPattern.test(domain)) {
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer("That doesn't look like a valid domain."),
+						errorContainer(t(locale, "utility.lookup.invalidDomain"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});
@@ -93,10 +73,7 @@ const command: Command = {
 				if (domain.startsWith("http://")) {
 					domain = domain.slice(7);
 				}
-				const res = await fetch(
-					`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}`,
-				);
-				const data = (await res.json()) as {
+				const data = await fetchJson<{
 					Status: number;
 					Answer?: {
 						name: string;
@@ -104,13 +81,18 @@ const command: Command = {
 						TTL: number;
 						data: string;
 					}[];
-				};
+				}>(
+					`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`,
+					{},
+					10_000,
+				);
 
 				if (data.Status !== 0 || !data.Answer || data.Answer.length === 0) {
-					await interaction.editReply({
+					await editReply(interaction, client, {
 						components: [
 							errorContainer(
-								`No ${type} records found for \`${domain}\`.`,
+								t(locale, "utility.lookup.noRecords", { type, domain }),
+								locale,
 							),
 						],
 						flags: MessageFlags.IsComponentsV2,
@@ -122,39 +104,40 @@ const command: Command = {
 					(r) => `\`${r.data}\` (TTL: ${r.TTL}s)`,
 				).join("\n");
 
-				const container = baseContainer()
-					.addTextDisplayComponents(
-						TextDisplay(`### DNS Lookup: ${domain}`),
-					)
-					.addSeparatorComponents(Separator())
-					.addTextDisplayComponents(TextDisplay(`** ${type} Records **`))
-					.addTextDisplayComponents(
-						TextDisplay(`>>> ${records.slice(0, 1024)}`),
-					);
+				const container = baseContainer([
+					TextDisplay(
+						`### ${t(locale, "utility.lookup.dnsTitle", { domain })}`,
+					),
+					Separator(),
+					TextDisplay(
+						`**${t(locale, "utility.lookup.recordsHeader", { type })}**`,
+					),
+					TextDisplay(`>>> ${records.slice(0, 1024)}`),
+				]);
 
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [container],
 					flags: MessageFlags.IsComponentsV2,
 				});
 			} catch {
-				await interaction.editReply({
-					components: [errorContainer("Failed to resolve DNS records.")],
+				await editReply(interaction, client, {
+					components: [
+						errorContainer(t(locale, "utility.lookup.dnsError"), locale),
+					],
 					flags: MessageFlags.IsComponentsV2,
 				});
 			}
 		}
 
-		if (subcommand === "ip") {
-			const ip = interaction.options.getString("ip", true);
+		if (subcommandName === "ip") {
+			const ip = (getStringOption(interaction, "ip") ?? "").trim();
 			const ipPattern =
 				/^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 
 			if (!ipPattern.test(ip)) {
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer(
-							"That doesn't look like a valid IPv4 address.",
-						),
+						errorContainer(t(locale, "utility.lookup.invalidIp"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});
@@ -162,10 +145,7 @@ const command: Command = {
 			}
 
 			try {
-				const res = await fetch(
-					`http://ip-api.com/json/${ip}?fields=status,message,country,regionName,city,zip,lat,lon,timezone,isp,org,as,query`,
-				);
-				const data = (await res.json()) as {
+				const data = await fetchJson<{
 					status: string;
 					message?: string;
 					country?: string;
@@ -179,56 +159,60 @@ const command: Command = {
 					org?: string;
 					as?: string;
 					query: string;
-				};
+				}>(
+					`http://ip-api.com/json/${ip}?fields=status,message,country,regionName,city,zip,lat,lon,timezone,isp,org,as,query`,
+					{},
+					10_000,
+				);
 
 				if (data.status !== "success") {
-					await interaction.editReply({
+					await editReply(interaction, client, {
 						components: [
 							errorContainer(
-								data.message ?? "Could not resolve that IP.",
+								data.message ?? t(locale, "utility.lookup.ipResolveError"),
+								locale,
 							),
 						],
 						flags: MessageFlags.IsComponentsV2,
 					});
 					return;
 				}
-				const container = baseContainer()
-					.addTextDisplayComponents(
-						TextDisplay(`### IP Lookup: ${data.query}`),
-					)
-					.addSeparatorComponents(Separator())
-					.addTextDisplayComponents(TextDisplay("** IP Information **"))
-					.addTextDisplayComponents(
-						TextDisplay(`>>> **Country:**: ${data.country ?? "Unknown"}`),
-					)
-					.addTextDisplayComponents(
-						TextDisplay(
-							`>>> **Region:**: ${data.regionName ?? "Unknown"}`,
-						),
-					)
-					.addTextDisplayComponents(
-						TextDisplay(`>>> **City:**: ${data.city ?? "Unknown"}`),
-					)
-					.addTextDisplayComponents(
-						TextDisplay(
-							`>>> **Timezone:**: ${data.timezone ?? "Unknown"}`,
-						),
-					)
-					.addTextDisplayComponents(
-						TextDisplay(`>>> **ISP:**: ${data.isp ?? "Unknown"}`),
-					)
-					.addTextDisplayComponents(
-						TextDisplay(`>>> **ASN:**: ${data.as ?? "Unknown"}`),
-					);
 
-				await interaction.editReply({
+				const unknown = t(locale, "utility.lookup.unknown");
+				const container = baseContainer([
+					TextDisplay(
+						`### ${t(locale, "utility.lookup.ipTitle", { ip: data.query })}`,
+					),
+					Separator(),
+					TextDisplay(`**${t(locale, "utility.lookup.ipInfo")}**`),
+					TextDisplay(
+						`>>> **${t(locale, "utility.lookup.country")}:** ${data.country ?? unknown}`,
+					),
+					TextDisplay(
+						`>>> **${t(locale, "utility.lookup.region")}:** ${data.regionName ?? unknown}`,
+					),
+					TextDisplay(
+						`>>> **${t(locale, "utility.lookup.city")}:** ${data.city ?? unknown}`,
+					),
+					TextDisplay(
+						`>>> **${t(locale, "utility.lookup.timezone")}:** ${data.timezone ?? unknown}`,
+					),
+					TextDisplay(
+						`>>> **${t(locale, "utility.lookup.isp")}:** ${data.isp ?? unknown}`,
+					),
+					TextDisplay(
+						`>>> **${t(locale, "utility.lookup.asn")}:** ${data.as ?? unknown}`,
+					),
+				]);
+
+				await editReply(interaction, client, {
 					components: [container],
 					flags: MessageFlags.IsComponentsV2,
 				});
 			} catch {
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer("Failed to look up that IP address."),
+						errorContainer(t(locale, "utility.lookup.ipError"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});

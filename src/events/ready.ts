@@ -5,98 +5,43 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { ActivityType, Events } from "discord.js";
-import type { ExtendedClient } from "../client.js";
-import type { BotEvent, Command } from "../types/index.js";
+import type { BotClient } from "../discord/client.js";
+import type { APIReadyDispatch } from "../discord/types.js";
+import type { BotEvent } from "../types/index.js";
 import { logger } from "../utils/logger.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-function walk(dir: string): string[] {
-	let files: string[] = [];
-	for (const entry of readdirSync(dir)) {
-		const full = join(dir, entry);
-		if (statSync(full).isDirectory()) {
-			files = files.concat(walk(full));
-		} else if (entry.endsWith(".js") || entry.endsWith(".ts")) {
-			files.push(full);
-		}
-	}
-	return files;
-}
-function getDevGuildIDs(): Set<string> {
-	const raw = process.env.OWNER_GUILDS ?? "";
-	return new Set(
-		raw
-			.split(",")
-			.map((s) => s.trim())
-			.filter(Boolean),
-	);
-}
-
-async function deployCommands(client: ExtendedClient): Promise<void> {
-	const commandsDir = join(__dirname, "../commands");
-	const files = walk(commandsDir);
-
-	const payload: ReturnType<Command["data"]["toJSON"]>[] = [];
-	const devPayload: ReturnType<Command["data"]["toJSON"]>[] = [];
-
-	for (const file of files) {
-		const mod = await import(pathToFileURL(file).href);
-		const command: Command | undefined = mod.default;
-		if (!command?.data) continue;
-
-		if (command.ownerOnly) {
-			devPayload.push(command.data.toJSON());
-			continue;
-		}
-
-		payload.push(command.data.toJSON());
-	}
-
-	try {
-		logger.info(`Deploying ${payload.length} global command(s)...`);
-		await client.application?.commands.set(payload);
-
-		logger.info(`Deploying ${devPayload.length} dev command(s)...`);
-		const devGuilds = getDevGuildIDs();
-
-		for (const guildId of devGuilds) {
-			try {
-				const guild = await client.guilds.fetch(guildId);
-				await guild.commands.set(devPayload);
-				logger.info(
-					`Successfully deployed dev commands to guild: ${guildId}`,
-				);
-			} catch (guildErr) {
-				logger.error(
-					`Failed to deploy to guild ${guildId}. Is the app authorized there? Error: ${guildErr}`,
-				);
-			}
-		}
-
-		logger.info("Commands deployed.");
-	} catch (err) {
-		logger.error(`Deploy failed: ${err}`);
-	}
-}
-
-const event: BotEvent<typeof Events.ClientReady> = {
-	name: Events.ClientReady,
+const event: BotEvent<"READY"> = {
+	name: "READY",
 	once: true,
-	execute: async (client) => {
-		const extClient = client as ExtendedClient;
-		logger.info(`Logged in as ${extClient.user?.tag}`);
+	execute: async (data: APIReadyDispatch, client: BotClient) => {
+		client.user = data.user;
+		client.readyTimestamp = Date.now();
+		if (data.application?.id) {
+			client.applicationId = data.application.id;
+		}
 
-		extClient.user?.setPresence({
-			activities: [{ name: "lund lele", type: ActivityType.Listening }],
+		logger.info(`Logged in as ${data.user.username}`);
+
+		client.gateway.setPresence({
+			activities: [{ name: "lund lele", type: 2 }],
 			status: "online",
 		});
 
-		await deployCommands(extClient);
+		const payload = client.getDeployPayload();
+		try {
+			logger.info(`Deploying ${payload.length} global command(s)...`);
+			const deployed = await client.rest.setApplicationCommands(
+				client.applicationId,
+				payload,
+			);
+			client.commandIds.clear();
+			for (const cmd of deployed) {
+				client.commandIds.set(cmd.name, cmd.id);
+			}
+			logger.info("Commands deployed.");
+		} catch (err) {
+			logger.error(`Deploy failed: ${err}`);
+		}
 	},
 };
 

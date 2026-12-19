@@ -1,0 +1,85 @@
+{
+	"eightBall": {
+		"question": "Pregunta",
+		"answer": "Respuesta",
+		"empty": "Por favor escribe una pregunta."
+	},
+	"roll": {
+		"title": "Tirada de Dados",
+		"coin": "**Moneda:** {side}",
+		"heads": "Cara",
+		"tails": "Cruz",
+		"single": "**Tiraste `{dice}`:** **{total}**",
+		"multi": "**Tiraste `{dice}`:** {rolls}\n**Total:** **{total}**",
+		"invalidFormat": "Formato de dado inválido. Usa `1d6`, `2d20` o `coin`.",
+		"outOfRange": "La cantidad de dados debe ser de 1 a 25 y las caras de 2 a 1000."
+	},
+	"avatarfx": {
+		"unknown": "Efecto de avatar desconocido.",
+		"failed": "No se pudo aplicar el efecto al avatar."
+	},
+	"car": {
+		"failed": "No se pudo obtener una imagen de auto en este momento."
+	},
+	"fact": {
+		"failed": "No se pudo obtener un dato curioso en este momento."
+	},
+	"joke": {
+		"failed": "No se pudo obtener un chiste en este momento."
+	},
+	"meme": {
+		"upvotes": "{count} votos",
+		"fallbackTitle": "Meme aleatorio",
+		"openPost": "Abrir publicación",
+		"failed": "No se pudo obtener un meme en este momento."
+	},
+	"memeimg": {
+		"emptyText": "Por favor escribe un texto para el meme.",
+		"requiresTwo": "La plantilla `{template}` requiere tanto `text` como `text2`.",
+		"unknownTemplate": "Plantilla de meme desconocida.",
+		"failed": "No se pudo generar la imagen del meme."
+	},
+	"mock": {
+		"emptyText": "Por favor escribe un texto para transformar.",
+		"failed": "No se pudo transformar ese texto."
+	},
+	"showerthought": {
+		"by": "por {author}",
+		"failed": "No se pudo obtener un pensamiento en este momento."
+	},
+	"wyr": {
+		"title": "¿Qué prefieres?",
+		"failed": "No se pudo obtener una pregunta en este momento."
+	},
+	"roleplay": {
+		"unknownAction": "Acción de roleplay desconocida. Elige una del autocompletado.",
+		"reroll": "Otro gif"
+	},
+	"rps": {
+		"moves": {
+			"rock": "Piedra",
+			"paper": "Papel",
+			"scissors": "Tijeras"
+		},
+		"win": "Elegiste **{player}**, yo elegí **{bot}** — ¡ganaste!",
+		"lose": "Elegiste **{player}**, yo elegí **{bot}** — ¡yo gano!",
+		"tie": "Ambos elegimos **{player}** — ¡empate!"
+	},
+	"coinflip": {
+		"multi": "Se lanzaron **{count}** monedas ({heads} Cara, {tails} Cruz): {results}"
+	},
+	"quote": {
+		"failed": "No se pudo obtener una cita en este momento."
+	},
+	"trivia": {
+		"title": "Pregunta de Trivia",
+		"answer": "Respuesta",
+		"failed": "No se pudo obtener una pregunta de trivia en este momento."
+	},
+	"animequote": {
+		"unavailable": "La base de datos de citas de anime no está disponible.",
+		"notFound": "No se encontró ningún anime que coincida con \"{anime}\".",
+		"characterNotFound": "No se encontraron citas para \"{character}\" en {anime}.",
+		"characterNotFoundGlobal": "No se encontraron citas para el personaje \"{character}\"."
+	}
+}

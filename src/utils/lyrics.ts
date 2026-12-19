@@ -5,7 +5,43 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { randomUUID } from "node:crypto";
+
 const REQUEST_TIMEOUT = 8000;
+
+const CLEAN_PATTERNS = [
+	/\s*\([^)]*(?:official|lyrics?|video|audio|mv|visualizer|color\s*coded|hd|4k|prod\.)[^)]*\)/gi,
+	/\s*\[[^\]]*(?:official|lyrics?|video|audio|mv|visualizer|color\s*coded|hd|4k|prod\.)[^\]]*\]/gi,
+	/\s*-\s*Topic$/i,
+	/VEVO$/i,
+];
+
+const SYNCED_TIMESTAMP_RE = /\[\d{1,2}:\d{2}\.\d{2,3}\]\s*/g;
+const DURATION_RE = /^(\d{1,3}):([0-5]\d)$/;
+const HTML_ENTITY_DEC_RE = /&#(\d+);/g;
+const HTML_ENTITY_HEX_RE = /&#x([0-9a-fA-F]+);/g;
+const HTML_ENTITY_NAMED_RE = /&(amp|lt|gt|quot|apos|nbsp);/g;
+const GENIUS_UA =
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+const GENIUS_STATE_RE =
+	/window\.__PRELOADED_STATE__\s*=\s*JSON\.parse\('((?:[^'\\]|\\[\s\S])*)'\);/;
+const GENIUS_UNESCAPE_RE = /\\(.)/g;
+const BR_TAG_RE = /<br\s*\/?>/gi;
+const HTML_TAG_RE = /<[^>]*>/g;
+const NAMED_HTML_ENTITIES: Record<string, string> = {
+	"&amp;": "&",
+	"&lt;": "<",
+	"&gt;": ">",
+	"&quot;": '"',
+	"&apos;": "'",
+	"&nbsp;": " ",
+};
+const LYRICS_SOURCE_ORDER: readonly LyricsSource[] = [
+	"lrclib",
+	"musixmatch",
+	"deezer",
+	"genius",
+];
 
 export type LyricsSource = "lrclib" | "musixmatch" | "deezer" | "genius";
 
@@ -27,7 +63,7 @@ export interface LrclibCandidate {
 }
 
 export interface ScoredCandidate extends LrclibCandidate {
-	score: number; // 0-100, 100 = perfect duration match (or no duration given)
+	score: number; // 0-100,
 }
 
 interface MxmSubtitleLine {
@@ -66,26 +102,34 @@ export function syncedToPlain(synced: string | null): string | null {
 	if (!synced) return null;
 	return synced
 		.split("\n")
-		.map((l) => l.replace(/\[\d{1,2}:\d{2}\.\d{2,3}\]\s*/g, "").trim())
+		.map((l) => l.replace(SYNCED_TIMESTAMP_RE, "").trim())
 		.filter(Boolean)
 		.join("\n");
 }
 
 function cleanText(text: string): string {
-	const patterns = [
-		/\s*\([^)]*(?:official|lyrics?|video|audio|mv|visualizer|color\s*coded|hd|4k|prod\.)[^)]*\)/gi,
-		/\s*\[[^\]]*(?:official|lyrics?|video|audio|mv|visualizer|color\s*coded|hd|4k|prod\.)[^\]]*\]/gi,
-		/\s*-\s*Topic$/i,
-		/VEVO$/i,
-	];
-	return patterns.reduce((s, p) => s.replace(p, ""), text).trim();
+	return CLEAN_PATTERNS.reduce((s, p) => s.replace(p, ""), text).trim();
 }
 
 function lrcTime(ms: number): string {
-	const minutes = Math.floor(ms / 60000);
-	const seconds = Math.floor((ms % 60000) / 1000);
-	const currentSeconds = Math.floor((ms % 1000) / 10);
+	const safeMs = Math.max(0, Math.round(Number.isFinite(ms) ? ms : 0));
+	const minutes = Math.floor(safeMs / 60000);
+	const seconds = Math.floor((safeMs % 60000) / 1000);
+	const currentSeconds = Math.floor((safeMs % 1000) / 10);
 	return `[${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(currentSeconds).padStart(2, "0")}]`;
+}
+
+function decodeHtmlEntities(text: string): string {
+	return text
+		.replace(HTML_ENTITY_DEC_RE, (_, dec) => {
+			const code = Number.parseInt(dec, 10);
+			return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : _;
+		})
+		.replace(HTML_ENTITY_HEX_RE, (_, hex) => {
+			const code = Number.parseInt(hex, 16);
+			return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : _;
+		})
+		.replace(HTML_ENTITY_NAMED_RE, (m) => NAMED_HTML_ENTITIES[m] ?? m);
 }
 
 async function fetchJsonSafe<T>(
@@ -97,16 +141,18 @@ async function fetchJsonSafe<T>(
 			signal: AbortSignal.timeout(REQUEST_TIMEOUT),
 			...opts,
 		});
-		if (!res.ok) return null;
+		if (!res.ok) {
+			await res.body?.cancel().catch(() => {});
+			return null;
+		}
 		return (await res.json().catch(() => null)) as T | null;
 	} catch {
 		return null;
 	}
 }
 
-/** Parse "mm:ss" or "m:ss" into seconds. Returns null if invalid. */
 export function parseDurationToSeconds(input: string): number | null {
-	const match = /^(\d{1,3}):([0-5]\d)$/.exec(input.trim());
+	const match = DURATION_RE.exec(input.trim());
 	if (!match) return null;
 	const minutes = parseInt(match[1], 10);
 	const seconds = parseInt(match[2], 10);
@@ -114,8 +160,12 @@ export function parseDurationToSeconds(input: string): number | null {
 }
 
 export function formatSeconds(totalSeconds: number): string {
-	const minutes = Math.floor(totalSeconds / 60);
-	const seconds = Math.floor(totalSeconds % 60);
+	const safe = Math.max(
+		0,
+		Math.floor(Number.isFinite(totalSeconds) ? totalSeconds : 0),
+	);
+	const minutes = Math.floor(safe / 60);
+	const seconds = Math.floor(safe % 60);
 	return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
@@ -127,13 +177,7 @@ export class LyricsFetcher {
 	private deezerJwtExp = 0;
 
 	constructor() {
-		this.guid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
-			/[xy]/g,
-			(ch) => {
-				const result = (Math.random() * 16) | 0;
-				return (ch === "x" ? result : (result & 0x3) | 0x8).toString(16);
-			},
-		);
+		this.guid = randomUUID();
 	}
 
 	async searchLrclib(
@@ -159,7 +203,7 @@ export class LyricsFetcher {
 				let score = 100;
 				if (targetSeconds !== null && c.duration !== null) {
 					const diff = Math.abs(c.duration - targetSeconds);
-					score = Math.max(0, 100 - diff * 8); // -8 pts per second off
+					score = Math.max(0, 100 - diff * 8);
 				} else if (targetSeconds !== null && c.duration === null) {
 					score = 40;
 				}
@@ -169,15 +213,12 @@ export class LyricsFetcher {
 	}
 
 	async getLrclib(artist: string, song: string): Promise<LyricsResult | null> {
+		const params = new URLSearchParams({ track_name: cleanText(song) });
+		if (artist) params.set("artist_name", cleanText(artist));
 		const data = await fetchJsonSafe<{
 			syncedLyrics?: string;
 			plainLyrics?: string;
-		}>(
-			`https://lrclib.net/api/get?${new URLSearchParams({
-				track_name: cleanText(song),
-				artist_name: cleanText(artist),
-			})}`,
-		);
+		}>(`https://lrclib.net/api/get?${params}`);
 		if (!data?.syncedLyrics && !data?.plainLyrics) return null;
 		return {
 			synced: data.syncedLyrics || null,
@@ -227,23 +268,23 @@ export class LyricsFetcher {
 		artist: string,
 		song: string,
 	): Promise<LyricsResult | null> {
+		const searchParams: Record<string, string> = {
+			q_track: song,
+			page_size: "3",
+			page: "1",
+			s_track_rating: "desc",
+		};
+		if (artist) searchParams.q_artist = artist;
 		const searchBody = await this.mxmReq(
 			"https://apic-desktop.musixmatch.com/ws/1.1/track.search",
-			{
-				q_artist: artist,
-				q_track: song,
-				page_size: "3",
-				page: "1",
-				s_track_rating: "desc",
-			},
+			searchParams,
 		);
 		const trackList = searchBody?.track_list as
-			| Array<{ track?: { track_id?: string } }>
-			| undefined;
+			Array<{ track?: { track_id?: string | number } }> | undefined;
 		const track = trackList?.[0]?.track;
-		if (!track) return null;
+		if (!track?.track_id) return null;
 
-		const id = track.track_id as string;
+		const id = String(track.track_id);
 		const [subBody, lyrBody] = await Promise.all([
 			this.mxmReq(
 				"https://apic-desktop.musixmatch.com/ws/1.1/track.subtitle.get",
@@ -259,8 +300,7 @@ export class LyricsFetcher {
 		]);
 
 		const subtitle = subBody?.subtitle as
-			| { subtitle_body?: string }
-			| undefined;
+			{ subtitle_body?: string } | undefined;
 		const rawSub = subtitle?.subtitle_body;
 		if (rawSub) {
 			try {
@@ -269,7 +309,7 @@ export class LyricsFetcher {
 					const synced = parsed
 						.map(
 							(item) =>
-								`${lrcTime(Math.round((item?.time?.total || 0) * 1000))} ${item?.text || ""}`,
+								`${lrcTime(Math.max(0, Math.round((item?.time?.total || 0) * 1000)))} ${item?.text || ""}`,
 						)
 						.join("\n");
 					return {
@@ -290,8 +330,7 @@ export class LyricsFetcher {
 	}
 
 	private async getDeezerJwt(): Promise<string | null> {
-		if (this.deezerJwt && Date.now() < this.deezerJwtExp)
-			return this.deezerJwt;
+		if (this.deezerJwt && Date.now() < this.deezerJwtExp) return this.deezerJwt;
 		const data = await fetchJsonSafe<{ jwt?: string }>(
 			"https://auth.deezer.com/login/anonymous?jo=p&rto=c",
 		);
@@ -305,8 +344,9 @@ export class LyricsFetcher {
 		const jwt = await this.getDeezerJwt();
 		if (!jwt) return null;
 
+		const query = artist ? `${artist} ${song}` : song;
 		const searchData = await fetchJsonSafe<{ data?: Array<{ id: number }> }>(
-			`https://api.deezer.com/search?${new URLSearchParams({ q: `${artist} ${song}` })}`,
+			`https://api.deezer.com/search?${new URLSearchParams({ q: query })}`,
 		);
 		const trackId = searchData?.data?.[0]?.id;
 		if (!trackId) return null;
@@ -340,8 +380,7 @@ export class LyricsFetcher {
 		if (lyrics.synchronizedWordByWordLines?.length) {
 			const synced = lyrics.synchronizedWordByWordLines
 				.map(
-					(l) =>
-						`${lrcTime(l.start)} ${l.words.map((w) => w.word).join(" ")}`,
+					(l) => `${lrcTime(l.start)} ${l.words.map((w) => w.word).join(" ")}`,
 				)
 				.join("\n");
 			return { synced, plain: syncedToPlain(synced), source: "deezer" };
@@ -358,13 +397,12 @@ export class LyricsFetcher {
 	}
 
 	async getGenius(artist: string, song: string): Promise<LyricsResult | null> {
-		const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+		const query = artist ? `${song} ${artist}` : song;
 		const searchData = await fetchJsonSafe<{
 			response?: { sections?: GeniusSection[] };
-		}>(
-			`https://genius.com/api/search/multi?q=${encodeURIComponent(`${song} ${artist}`)}`,
-			{ headers: { "user-agent": UA } },
-		);
+		}>(`https://genius.com/api/search/multi?q=${encodeURIComponent(query)}`, {
+			headers: { "user-agent": GENIUS_UA },
+		});
 		const songResult = searchData?.response?.sections?.find(
 			(s) => s.type === "song",
 		)?.hits?.[0]?.result;
@@ -372,26 +410,27 @@ export class LyricsFetcher {
 
 		try {
 			const pageRes = await fetch(`https://genius.com${songResult.path}`, {
-				headers: { "user-agent": UA },
+				headers: { "user-agent": GENIUS_UA },
 				signal: AbortSignal.timeout(REQUEST_TIMEOUT),
 			});
-			if (!pageRes.ok) return null;
+			if (!pageRes.ok) {
+				await pageRes.body?.cancel().catch(() => {});
+				return null;
+			}
 
 			const html = await pageRes.text();
-			const match = html.match(
-				/window\.__PRELOADED_STATE__\s*=\s*JSON\.parse\('(.*)'\);/,
-			);
+			const match = html.match(GENIUS_STATE_RE);
 			if (!match?.[1]) return null;
 
-			const state = JSON.parse(match[1].replace(/\\(.)/g, "$1")) as {
+			const state = JSON.parse(match[1].replace(GENIUS_UNESCAPE_RE, "$1")) as {
 				songPage?: { lyricsData?: { body?: { html?: string } } };
 			};
 			const lyricsHtml = state.songPage?.lyricsData?.body?.html;
 			if (!lyricsHtml) return null;
 
-			const plain = lyricsHtml
-				.replace(/<br\s*\/?>/gi, "\n")
-				.replace(/<[^>]*>/g, "")
+			const plain = decodeHtmlEntities(
+				lyricsHtml.replace(BR_TAG_RE, "\n").replace(HTML_TAG_RE, ""),
+			)
 				.split("\n")
 				.map((l: string) => l.trim())
 				.filter(Boolean)
@@ -422,19 +461,12 @@ export class LyricsFetcher {
 		}
 	}
 
-	/** Try every source in order, skipping any already-tried sources. First plain/synced hit wins. */
 	async getLyricsSkipping(
 		artist: string,
 		song: string,
 		tried: LyricsSource[],
 	): Promise<LyricsResult | null> {
-		const order: LyricsSource[] = [
-			"lrclib",
-			"musixmatch",
-			"deezer",
-			"genius",
-		];
-		const remaining = order.filter((s) => !tried.includes(s));
+		const remaining = LYRICS_SOURCE_ORDER.filter((s) => !tried.includes(s));
 
 		let plainFallback: LyricsResult | null = null;
 		for (const source of remaining) {

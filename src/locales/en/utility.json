@@ -1,0 +1,278 @@
+{
+	"avatar": {
+		"resolveError": "Could not resolve that user.",
+		"title": "{username}'s avatar:",
+		"fetchError": "Something went wrong fetching that avatar. Try again shortly."
+	},
+	"base64": {
+		"prev": "prev",
+		"next": "next",
+		"invalid": "That doesn't look like valid base64.",
+		"error": "Something went wrong processing that text. Try again shortly."
+	},
+	"calc": {
+		"title": "Calculator",
+		"empty": "Please provide a math expression.",
+		"evalError": "Could not evaluate that expression.",
+		"errors": {
+			"invalidNumber": "Invalid number '{raw}'.",
+			"unexpectedChar": "Unexpected character '{ch}' at position {pos}.",
+			"unknownFunction": "Unknown function '{name}'.",
+			"tooDeep": "Expression is too deeply nested.",
+			"emptyExpression": "Expression cannot be empty.",
+			"unexpectedToken": "Unexpected token in expression.",
+			"notFinite": "Result is not a finite number.",
+			"divisionByZero": "Division by zero.",
+			"moduloByZero": "Modulo by zero.",
+			"unexpectedEnd": "Unexpected end of expression.",
+			"minOneArg": "Function '{name}' requires at least 1 argument.",
+			"expectedParen": "Expected ')' after arguments to '{name}'.",
+			"argCount": "Function '{name}' expects {expected} argument(s), got {got}.",
+			"nonFiniteFunc": "Function '{name}' produced a non-finite result.",
+			"missingParens": "Function '{name}' must be called with parentheses, e.g. {name}(...).",
+			"unknownIdent": "Unknown identifier '{name}'.",
+			"emptyParens": "Empty parentheses '()' are not valid.",
+			"missingClosingParen": "Missing closing parenthesis ')'.",
+			"invalidSyntax": "Invalid syntax in expression."
+		}
+	},
+	"currency": {
+		"title": "Currency Converter",
+		"invalidAmount": "Please provide a valid non-negative amount.",
+		"unknownFrom": "Unknown source currency \"{currency}\".",
+		"unknownTo": "Unknown target currency \"{currency}\".",
+		"fetchError": "Failed to fetch exchange rates for **{code}**. Please check the currency code and try again.",
+		"unsupportedTarget": "Target currency **{code}** is not supported or unavailable."
+	},
+	"dictionary": {
+		"unknownAuthor": "Unknown",
+		"prev": "prev",
+		"next": "next",
+		"link": "link",
+		"noDefinition": "No definition.",
+		"exampleLabel": "Example:",
+		"noExample": "No example.",
+		"footer": "-# definition {current} of {total}",
+		"emptyTerm": "Please provide a word or phrase to define.",
+		"noResults": "No Urban Dictionary results for **{term}**.",
+		"fetchError": "Something went wrong fetching that definition. Try again shortly."
+	},
+	"emoji": {
+		"invalid": "That doesn't look like a custom emoji.",
+		"animated": "Name: {name}, is animated",
+		"notAnimated": "Name: {name}, is not animated",
+		"view": "View({size})"
+	},
+	"hash": {
+		"emptyText": "Please provide text to hash.",
+		"title": "Hash Result"
+	},
+	"language": {
+		"title": "Language Settings",
+		"set": "Your bot language is now set to **{name}**.",
+		"reset": "Your bot language is now set to **Auto** (follows your Discord client locale, defaulting to English)."
+	},
+	"lookup": {
+		"invalidDomain": "That doesn't look like a valid domain.",
+		"noRecords": "No {type} records found for `{domain}`.",
+		"dnsTitle": "DNS Lookup: {domain}",
+		"recordsHeader": "{type} Records",
+		"dnsError": "Failed to resolve DNS records.",
+		"invalidIp": "That doesn't look like a valid IPv4 address.",
+		"ipResolveError": "Could not resolve that IP.",
+		"ipTitle": "IP Lookup: {ip}",
+		"ipInfo": "IP Information",
+		"unknown": "Unknown",
+		"country": "Country",
+		"region": "Region",
+		"city": "City",
+		"timezone": "Timezone",
+		"isp": "ISP",
+		"asn": "ASN",
+		"ipError": "Failed to look up that IP address."
+	},
+	"lyrics": {
+		"noText": "*No lyrics text returned.*",
+		"source": "-# Source: {source}",
+		"prev": "prev",
+		"next": "next",
+		"tryNextSource": "Try next source",
+		"pickerIntroWithDuration": "No confident duration match for \"{song}\" (target `{duration}`). Pick one:",
+		"pickerIntro": "Multiple results for \"{song}\". Pick one:",
+		"searchOtherSources": "Search other sources",
+		"noLyricsRemaining": "No lyrics found from remaining sources ({sources}).",
+		"noLyricsAny": "No lyrics found from any source.",
+		"unknownArtist": "Unknown",
+		"emptySong": "Please provide a song name.",
+		"invalidDuration": "Invalid duration format — use `mm:ss`, e.g. `3:42`.",
+		"fetchError": "Something went wrong fetching lyrics. Try again shortly."
+	},
+	"password": {
+		"title": "Generated Credentials",
+		"passwordLabel": "Password ({length})",
+		"uuidLabel": "UUID"
+	},
+	"paste": {
+		"unknownLanguage": "Unable to find language \"{language}\"",
+		"createError": "Failed to create paste.",
+		"emptyText": "Please provide text to paste.",
+		"tooLong": "Text is too long (max 25,000 characters).",
+		"unknownSubcommand": "Unknown subcommand."
+	},
+	"ping": {
+		"title": "Pong!",
+		"roundtrip": "Roundtrip",
+		"websocket": "Websocket",
+		"uptime": "Uptime",
+		"measuring": "Measuring...",
+		"readySince": "Ready since <t:{timestamp}:F>"
+	},
+	"qr": {
+		"invalidImage": "You must provide a valid image attachment.",
+		"downloadError": "Failed to download the image.",
+		"notFound": "Could not find a QR code in the image.",
+		"scanTitle": "QR Scan Result",
+		"invalidUrl": "Invalid URL — must start with `http://` or `https://`.",
+		"generateError": "Failed to generate QR code."
+	},
+	"server": {
+		"none": "None",
+		"unknown": "Unknown",
+		"online": "online",
+		"iconAlt": "server icon",
+		"bannerAlt": "server banner",
+		"viewFeatures": "View Features",
+		"featuresTitle": "{name} — Features",
+		"backToInfo": "Back to Info",
+		"invalidInvite": "That doesn't look like a valid invite link or code.",
+		"fetchError": "Could not fetch that invite. It may be invalid or expired.",
+		"notAServer": "That invite does not point to a server.",
+		"fields": {
+			"id": "Server ID",
+			"members": "Members",
+			"boosts": "Boosts",
+			"verification": "Verification",
+			"vanityUrl": "Vanity URL",
+			"features": "Features",
+			"inviteChannel": "Invite Channel",
+			"inviteExpires": "Invite Expires"
+		},
+		"verificationLevels": {
+			"0": "None",
+			"1": "Low",
+			"2": "Medium",
+			"3": "High",
+			"4": "Very High"
+		},
+		"categories": {
+			"Verification": "Verification",
+			"Discovery": "Discovery",
+			"Monetization": "Monetization",
+			"Cosmetics": "Cosmetics",
+			"Audio": "Audio",
+			"Moderation": "Moderation",
+			"Other": "Other",
+			"Misc": "Misc"
+		},
+		"features": {
+			"ANIMATED_BANNER": "Animated Banner",
+			"ANIMATED_ICON": "Animated Icon",
+			"APPLICATION_COMMAND_PERMISSIONS_V2": "Legacy Command Permissions",
+			"AUTO_MODERATION": "Auto Moderation",
+			"BANNER": "Server Banner",
+			"COMMUNITY": "Community Server",
+			"CREATOR_MONETIZABLE_PROVISIONAL": "Monetization Enabled",
+			"CREATOR_STORE_PAGE": "Role Subscription Promo Page",
+			"DEVELOPER_SUPPORT_SERVER": "App Directory Support Server",
+			"DISCOVERABLE": "Server Discovery",
+			"FEATURABLE": "Directory Featurable",
+			"INVITES_DISABLED": "Invites Paused",
+			"INVITE_SPLASH": "Invite Splash",
+			"MEMBER_VERIFICATION_GATE_ENABLED": "Membership Screening",
+			"MORE_SOUNDBOARD": "Extra Soundboard Slots",
+			"MORE_STICKERS": "Extra Sticker Slots",
+			"NEWS": "Announcement Channels",
+			"PARTNERED": "Partnered",
+			"PREVIEW_ENABLED": "Server Preview",
+			"RAID_ALERTS_DISABLED": "Raid Alerts Disabled",
+			"ROLE_ICONS": "Role Icons",
+			"ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE": "Role Subscriptions Available",
+			"ROLE_SUBSCRIPTIONS_ENABLED": "Role Subscriptions",
+			"SOUNDBOARD": "Custom Soundboard",
+			"TICKETED_EVENTS_ENABLED": "Ticketed Events",
+			"VANITY_URL": "Vanity URL",
+			"VERIFIED": "Verified",
+			"VIP_REGIONS": "384kbps Audio",
+			"WELCOME_SCREEN_ENABLED": "Welcome Screen",
+			"GUESTS_ENABLED": "Guest Invites",
+			"GUILD_TAGS": "Guild Tags",
+			"ENHANCED_ROLE_COLORS": "Gradient Role Colors"
+		}
+	},
+	"shorten": {
+		"invalidUrl": "Invalid URL — must start with `http://` or `https://`.",
+		"couldNotShorten": "Could not shorten URL.",
+		"title": "Shortened URL",
+		"openLink": "Open Link",
+		"failed": "Failed to shorten that URL."
+	},
+	"timestamp": {
+		"parseError": "Could not parse that time. Try `now`, `+2h`, `30m`, `1735689600`, or `2026-12-25 18:00`.",
+		"title": "Discord Timestamps (`{unix}`)",
+		"formats": {
+			"R": "Relative",
+			"t": "Short Time",
+			"T": "Long Time",
+			"d": "Short Date",
+			"D": "Long Date",
+			"f": "Short Date/Time",
+			"F": "Long Date/Time"
+		}
+	},
+	"user": {
+		"invalidId": "Invalid Discord user ID.",
+		"fetchError": "Could not fetch that user.",
+		"none": "None",
+		"yes": "Yes",
+		"no": "No",
+		"avatarAlt": "user's avatar",
+		"bannerAlt": "user's banner",
+		"fields": {
+			"username": "Username",
+			"id": "ID",
+			"tag": "Tag",
+			"bot": "Bot",
+			"system": "System",
+			"created": "Created",
+			"serverTag": "Server Tag",
+			"badges": "Badges"
+		},
+		"badges": {
+			"staff": "Discord Staff",
+			"partner": "Partnered Server Owner",
+			"hypesquad": "HypeSquad Events",
+			"bugHunter": "Bug Hunter",
+			"bravery": "House Bravery",
+			"brilliance": "House Brilliance",
+			"balance": "House Balance",
+			"earlySupporter": "Early Supporter",
+			"teamUser": "Team User",
+			"bugHunterGold": "Bug Hunter (Gold)",
+			"verifiedBot": "Verified Bot",
+			"earlyVerifiedBotDev": "Early Verified Bot Developer",
+			"modAlumni": "Moderator Programs Alumni",
+			"httpBot": "HTTP Interactions Bot",
+			"activeDev": "Active Developer"
+		}
+	},
+	"reverse": {
+		"emptyText": "Please provide non-empty text to reverse."
+	},
+	"choose": {
+		"needTwo": "Please provide at least two options separated by `,` or `|`.",
+		"result": "I choose: **{choice}**"
+	},
+	"advice": {
+		"failed": "Failed to fetch advice right now."
+	}
+}

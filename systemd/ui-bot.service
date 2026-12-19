@@ -1,0 +1,32 @@
+[Unit]
+Description=Ui (assistant-chawn) Discord Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ui
+Group=ui
+WorkingDirectory=/opt/assistant-chawn
+EnvironmentFile=/opt/assistant-chawn/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --max-old-space-size=64 --max-semi-space-size=2 /opt/assistant-chawn/dist/index.js
+
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+MemoryHigh=128M
+MemoryMax=160M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/assistant-chawn/data
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ui-bot
+
+[Install]
+WantedBy=multi-user.target

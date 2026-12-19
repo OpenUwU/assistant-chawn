@@ -5,17 +5,27 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { randomBytes } from "node:crypto";
+import type { SupportedLocale } from "../../db/users.js";
 import {
-	ApplicationIntegrationType,
-	ComponentType,
-	InteractionContextType,
-	type Invite,
-	MediaGalleryBuilder,
+	mediaGallery,
+	slashCommand,
+	stringOption,
+} from "../../discord/builders.js";
+import type { Command } from "../../discord/client.js";
+import {
+	type APIInvite,
+	type APIMessageComponent,
 	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
-import type { ExtendedClient } from "../../client.js";
-import type { Command } from "../../types/index.js";
+} from "../../discord/types.js";
+import { MemoryCache } from "../../lib/cache.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import {
+	buildCustomId,
+	editReply,
+	getInteractionUser,
+	getStringOption,
+} from "../../lib/interactions.js";
 import {
 	ActionRow,
 	baseContainer,
@@ -27,9 +37,34 @@ import {
 	Thumbnail,
 } from "../../utils/components.js";
 
-const COLLECTOR_TIMEOUT_MS = 5 * 60 * 1000;
+export const SERVER_CACHE_TTL_MS = 5 * 60 * 1000;
 
-// Feature categories
+export interface ServerSession {
+	guildName: string;
+	description: string;
+	iconUrl: string | null;
+	bannerUrl: string | null;
+	infoText: string;
+	features: string[];
+}
+
+export const serverCache = new MemoryCache<ServerSession>(60_000);
+
+const KNOWN_VERIFICATION_LEVELS = new Set([0, 1, 2, 3, 4]);
+
+function formatVerificationLevel(
+	level: number | undefined,
+	locale: SupportedLocale,
+): string {
+	if (level === undefined) {
+		return t(locale, "utility.server.none");
+	}
+	if (KNOWN_VERIFICATION_LEVELS.has(level)) {
+		return t(locale, `utility.server.verificationLevels.${level}`);
+	}
+	return String(level);
+}
+
 const FEATURE_CATEGORIES: Record<string, string[]> = {
 	Verification: ["VERIFIED", "PARTNERED", "DEVELOPER_SUPPORT_SERVER"],
 	Discovery: [
@@ -71,45 +106,22 @@ const FEATURE_CATEGORIES: Record<string, string[]> = {
 	],
 };
 
-const FEATURE_NAMES: Record<string, string> = {
-	ANIMATED_BANNER: "Animated Banner",
-	ANIMATED_ICON: "Animated Icon",
-	APPLICATION_COMMAND_PERMISSIONS_V2: "Legacy Command Permissions",
-	AUTO_MODERATION: "Auto Moderation",
-	BANNER: "Server Banner",
-	COMMUNITY: "Community Server",
-	CREATOR_MONETIZABLE_PROVISIONAL: "Monetization Enabled",
-	CREATOR_STORE_PAGE: "Role Subscription Promo Page",
-	DEVELOPER_SUPPORT_SERVER: "App Directory Support Server",
-	DISCOVERABLE: "Server Discovery",
-	FEATURABLE: "Directory Featurable",
-	INVITES_DISABLED: "Invites Paused",
-	INVITE_SPLASH: "Invite Splash",
-	MEMBER_VERIFICATION_GATE_ENABLED: "Membership Screening",
-	MORE_SOUNDBOARD: "Extra Soundboard Slots",
-	MORE_STICKERS: "Extra Sticker Slots",
-	NEWS: "Announcement Channels",
-	PARTNERED: "Partnered",
-	PREVIEW_ENABLED: "Server Preview",
-	RAID_ALERTS_DISABLED: "Raid Alerts Disabled",
-	ROLE_ICONS: "Role Icons",
-	ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE: "Role Subscriptions Available",
-	ROLE_SUBSCRIPTIONS_ENABLED: "Role Subscriptions",
-	SOUNDBOARD: "Custom Soundboard",
-	TICKETED_EVENTS_ENABLED: "Ticketed Events",
-	VANITY_URL: "Vanity URL",
-	VERIFIED: "Verified",
-	VIP_REGIONS: "384kbps Audio",
-	WELCOME_SCREEN_ENABLED: "Welcome Screen",
-	GUESTS_ENABLED: "Guest Invites",
-	GUILD_TAGS: "Guild Tags",
-	ENHANCED_ROLE_COLORS: "Gradient Role Colors",
-};
+const KNOWN_FEATURE_KEYS = new Set<string>(
+	Object.values(FEATURE_CATEGORIES).flat(),
+);
 
-function isAnInvite(text: string): boolean {
-	return /^(https?:\/\/)?(www\.)?(discord\.(gg|li|me|io)|discordapp\.com\/invite)\/.+/.test(
-		text,
+function extractInviteCode(input: string): string | null {
+	const trimmed = input.trim();
+	const urlMatch = trimmed.match(
+		/^(?:https?:\/\/)?(?:(?:www|ptb|canary)\.)?(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)([a-zA-Z0-9-]{2,64})(?:[/?#].*)?$/i,
 	);
+	if (urlMatch) {
+		return urlMatch[1];
+	}
+	if (/^[a-zA-Z0-9-]{2,64}$/.test(trimmed)) {
+		return trimmed;
+	}
+	return null;
 }
 
 function truncate(text: string, length: number): string {
@@ -117,248 +129,234 @@ function truncate(text: string, length: number): string {
 	return text;
 }
 
-function formatFeature(feature: string): string {
-	return (
-		FEATURE_NAMES[feature] ??
-		feature
-			.toLowerCase()
-			.split("_")
-			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-			.join(" ")
-	);
+function formatFeature(feature: string, locale: SupportedLocale): string {
+	if (KNOWN_FEATURE_KEYS.has(feature)) {
+		return t(locale, `utility.server.features.${feature}`);
+	}
+	return feature
+		.toLowerCase()
+		.split("_")
+		.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+		.join(" ");
 }
 
-function buildFeaturesPage(activeFeatures: string[]): string {
-	if (activeFeatures.length === 0) return "> None";
+function buildFeaturesText(
+	activeFeatures: string[],
+	locale: SupportedLocale = "en",
+): string {
+	if (activeFeatures.length === 0) {
+		return `> ${t(locale, "utility.server.none")}`;
+	}
 
 	const activeSet = new Set(activeFeatures);
 	const lines: string[] = [];
-	const uncategorized: string[] = [];
 
 	for (const [category, keys] of Object.entries(FEATURE_CATEGORIES)) {
 		const matched = keys.filter((k) => activeSet.has(k));
 		if (matched.length === 0) continue;
-		lines.push(`**${category}**`);
+		lines.push(`**${t(locale, `utility.server.categories.${category}`)}**`);
 		for (const k of matched) {
-			lines.push(`> ${formatFeature(k)}`);
+			lines.push(`> ${formatFeature(k, locale)}`);
 			activeSet.delete(k);
 		}
 	}
 
-	// anything not in any category
-	for (const f of activeSet) uncategorized.push(f);
-	if (uncategorized.length) {
-		lines.push("**Misc**");
-		for (const f of uncategorized) lines.push(`> ${formatFeature(f)}`);
+	if (activeSet.size > 0) {
+		lines.push(`**${t(locale, "utility.server.categories.Misc")}**`);
+		for (const f of activeSet) {
+			lines.push(`> ${formatFeature(f, locale)}`);
+		}
 	}
 
 	return lines.join("\n");
 }
 
-const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("server")
-		.setDescription("server related commands")
-		.addSubcommand((sub) =>
-			sub
-				.setName("invite-info")
-				.setDescription("get info about an invite link")
-				.addStringOption((opt) =>
-					opt
-						.setName("invite")
-						.setDescription("the invite link")
-						.setRequired(true),
+function buildGuildIconUrl(
+	guildId: string,
+	icon: string | null,
+): string | null {
+	if (!icon) return null;
+	const ext = icon.startsWith("a_") ? "gif" : "png";
+	return `https://cdn.discordapp.com/icons/${guildId}/${icon}.${ext}?size=1024`;
+}
+
+function buildGuildBannerUrl(
+	guildId: string,
+	banner: string | null,
+): string | null {
+	if (!banner) return null;
+	const ext = banner.startsWith("a_") ? "gif" : "png";
+	return `https://cdn.discordapp.com/banners/${guildId}/${banner}.${ext}?size=1024`;
+}
+
+export function buildServerInfoContainer(
+	session: ServerSession,
+	userId: string,
+	sessionId: string,
+	locale: SupportedLocale = "en",
+): APIMessageComponent {
+	const headerTexts = [
+		TextDisplay(`### ${session.guildName}`),
+		TextDisplay(`>>> ${session.description}`),
+		TextDisplay(session.infoText),
+	];
+
+	const children: APIMessageComponent[] = session.iconUrl
+		? [
+				baseSection(
+					headerTexts,
+					Thumbnail(t(locale, "utility.server.iconAlt"), session.iconUrl),
 				),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
+			]
+		: headerTexts;
+
+	if (session.bannerUrl) {
+		children.push(
+			mediaGallery([
+				{
+					media: { url: session.bannerUrl },
+					description: t(locale, "utility.server.bannerAlt"),
+				},
+			]),
+		);
+	}
+
+	if (session.features.length > 0) {
+		children.push(
+			Separator(),
+			ActionRow([
+				secondaryButton(
+					t(locale, "utility.server.viewFeatures"),
+					buildCustomId("server_features", userId, sessionId),
+				),
+			]),
+		);
+	}
+
+	return baseContainer(children);
+}
+
+export function buildServerFeaturesContainer(
+	session: ServerSession,
+	userId: string,
+	sessionId: string,
+	locale: SupportedLocale = "en",
+): APIMessageComponent {
+	return baseContainer([
+		TextDisplay(
+			`### ${t(locale, "utility.server.featuresTitle", { name: session.guildName })}`,
 		),
-	execute: async (interaction) => {
-		const extClient = interaction.client as ExtendedClient;
-		const invite = interaction.options.getString("invite", true);
+		Separator(),
+		TextDisplay(buildFeaturesText(session.features, locale)),
+		Separator(),
+		ActionRow([
+			secondaryButton(
+				t(locale, "utility.server.backToInfo"),
+				buildCustomId("server_info", userId, sessionId),
+			),
+		]),
+	]);
+}
 
-		if (!isAnInvite(invite)) {
-			await interaction.editReply({
+const command: Command = {
+	data: slashCommand(
+		["utility", "server"],
+		"Fetch public server info from a Discord invite link or code.",
+		[stringOption("invite", "Discord invite link or code", true)],
+	),
+	cooldown: 10_000,
+
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const rawInvite = getStringOption(interaction, "invite");
+		if (!rawInvite) {
+			return;
+		}
+
+		const code = extractInviteCode(rawInvite);
+		if (!code) {
+			await editReply(interaction, client, {
 				components: [
-					errorContainer("That doesn't look like a valid invite link."),
+					errorContainer(t(locale, "utility.server.invalidInvite"), locale),
 				],
 				flags: MessageFlags.IsComponentsV2,
 			});
 			return;
 		}
 
-		let inviteObj: Invite;
+		let invite: APIInvite;
 		try {
-			inviteObj = await extClient.fetchInvite(invite);
+			invite = await client.rest.getInvite(code);
 		} catch {
-			await interaction.editReply({
+			await editReply(interaction, client, {
 				components: [
-					errorContainer("That doesn't look like a valid invite link."),
+					errorContainer(t(locale, "utility.server.fetchError"), locale),
 				],
 				flags: MessageFlags.IsComponentsV2,
 			});
 			return;
 		}
 
-		const guild = inviteObj.guild;
-		const activeFeatures = guild?.features ?? [];
-		const hasFeatures = activeFeatures.length > 0;
-
-		// page 0 = info, page 1 = features
-		let page = 0;
-		const TOTAL_PAGES = hasFeatures ? 2 : 1;
-
-		const iconURL = guild?.iconURL() ?? null;
-		const bannerURL = guild?.bannerURL({ size: 1024 }) ?? null;
-		const description = truncate(guild?.description ?? "None", 1024);
-		const vanity = guild?.vanityURLCode ?? "None";
-
-		const infoText = [
-			`> **Server ID:** \`${guild?.id ?? "Unknown"}\``,
-			`> **Members:** ${inviteObj.memberCount ?? "Unknown"} (${inviteObj.presenceCount ?? "?"} online)`,
-			`> **Boosts:** ${guild?.premiumSubscriptionCount ?? 0}`,
-			`> **Verification:** ${guild?.verificationLevel ?? "None"}`,
-			`> **Vanity URL:** ${vanity}`,
-			`> **Features:** ${activeFeatures.length}`,
-		].join("\n");
-
-		function buildInfoPage() {
-			const section = baseSection().addTextDisplayComponents(
-				TextDisplay(`### ${guild?.name ?? "Unknown"}`),
-				TextDisplay(`>>> ${description}`),
-				TextDisplay(infoText),
-			);
-
-			if (iconURL)
-				section.setThumbnailAccessory(Thumbnail("server icon", iconURL));
-
-			const container = baseContainer().addSectionComponents(section);
-
-			if (bannerURL)
-				container.addMediaGalleryComponents(
-					new MediaGalleryBuilder().addItems((media) =>
-						media.setDescription("server banner").setURL(bannerURL),
-					),
-				);
-
-			if (hasFeatures)
-				container
-					.addSeparatorComponents(Separator())
-					.addActionRowComponents(
-						ActionRow().addComponents(
-							secondaryButton("View Features", "server_features", true),
-						),
-					);
-
-			return container;
-		}
-
-		function buildFeaturesPageContainer() {
-			const container = baseContainer()
-				.addTextDisplayComponents(
-					TextDisplay(`### ${guild?.name ?? "Unknown"} — Features`),
-				)
-				.addSeparatorComponents(Separator())
-				.addTextDisplayComponents(
-					TextDisplay(buildFeaturesPage(activeFeatures)),
-				)
-				.addSeparatorComponents(Separator())
-				.addActionRowComponents(
-					ActionRow().addComponents(
-						secondaryButton("Back to Info", "server_info", true),
-					),
-				);
-
-			return container;
-		}
-
-		function buildPage(disableAll = false) {
-			const container =
-				page === 0 ? buildInfoPage() : buildFeaturesPageContainer();
-
-			if (disableAll) {
-				if (page === 0 && hasFeatures) {
-					const section = baseSection().addTextDisplayComponents(
-						TextDisplay(`### ${guild?.name ?? "Unknown"}`),
-						TextDisplay(`>>> ${description}`),
-						TextDisplay(infoText),
-					);
-					if (iconURL)
-						section.setThumbnailAccessory(
-							Thumbnail("server icon", iconURL),
-						);
-					const c = baseContainer().addSectionComponents(section);
-					if (bannerURL)
-						c.addMediaGalleryComponents(
-							new MediaGalleryBuilder().addItems((media) =>
-								media.setDescription("server banner").setURL(bannerURL),
-							),
-						);
-					c.addSeparatorComponents(Separator()).addActionRowComponents(
-						ActionRow().addComponents(
-							secondaryButton("View Features", "server_features", true),
-						),
-					);
-					return c;
-				} else if (page === 1) {
-					return baseContainer()
-						.addTextDisplayComponents(
-							TextDisplay(`### ${guild?.name ?? "Unknown"} — Features`),
-						)
-						.addSeparatorComponents(Separator())
-						.addTextDisplayComponents(
-							TextDisplay(buildFeaturesPage(activeFeatures)),
-						)
-						.addSeparatorComponents(Separator())
-						.addActionRowComponents(
-							ActionRow().addComponents(
-								secondaryButton("Back to Info", "server_info", true),
-							),
-						);
-				}
-			}
-			return container;
-		}
-
-		const response = await interaction.editReply({
-			components: [buildPage()],
-			flags: MessageFlags.IsComponentsV2,
-		});
-
-		if (TOTAL_PAGES === 1) return;
-
-		const collector = response.createMessageComponentCollector({
-			componentType: ComponentType.Button,
-			filter: (i) => i.user.id === interaction.user.id,
-			time: COLLECTOR_TIMEOUT_MS,
-		});
-
-		collector.on("collect", async (i) => {
-			if (i.customId === "server_features") page = 1;
-			else if (i.customId === "server_info") page = 0;
-			else return;
-
-			await i.update({
-				components: [buildPage()],
+		const guild = invite.guild;
+		if (!guild) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.server.notAServer"), locale),
+				],
 				flags: MessageFlags.IsComponentsV2,
 			});
-		});
+			return;
+		}
 
-		collector.on("end", async () => {
-			try {
-				await interaction.editReply({
-					components: [buildPage(true)],
-					flags: MessageFlags.IsComponentsV2,
-				});
-			} catch {
-				/* message may be gone */
+		const features = guild.features ?? [];
+		const verification = formatVerificationLevel(
+			guild.verification_level,
+			locale,
+		);
+		const none = t(locale, "utility.server.none");
+		const unknown = t(locale, "utility.server.unknown");
+		const onlineLabel = t(locale, "utility.server.online");
+
+		const infoLines = [
+			`> **${t(locale, "utility.server.fields.id")}:** \`${guild.id}\``,
+			`> **${t(locale, "utility.server.fields.members")}:** ${invite.approximate_member_count?.toLocaleString() ?? unknown} (${invite.approximate_presence_count?.toLocaleString() ?? "?"} ${onlineLabel})`,
+			`> **${t(locale, "utility.server.fields.boosts")}:** ${guild.premium_subscription_count ?? 0}`,
+			`> **${t(locale, "utility.server.fields.verification")}:** ${verification}`,
+			`> **${t(locale, "utility.server.fields.vanityUrl")}:** ${guild.vanity_url_code ?? none}`,
+			`> **${t(locale, "utility.server.fields.features")}:** ${features.length}`,
+		];
+		if (invite.channel?.name) {
+			infoLines.push(
+				`> **${t(locale, "utility.server.fields.inviteChannel")}:** #${invite.channel.name}`,
+			);
+		}
+		if (invite.expires_at) {
+			const expiresSec = Math.floor(Date.parse(invite.expires_at) / 1000);
+			if (Number.isFinite(expiresSec)) {
+				infoLines.push(
+					`> **${t(locale, "utility.server.fields.inviteExpires")}:** <t:${expiresSec}:R>`,
+				);
 			}
+		}
+
+		const session: ServerSession = {
+			guildName: guild.name,
+			description: truncate(guild.description ?? none, 1024),
+			iconUrl: buildGuildIconUrl(guild.id, guild.icon),
+			bannerUrl: buildGuildBannerUrl(guild.id, guild.banner),
+			infoText: infoLines.join("\n"),
+			features,
+		};
+
+		const userId = getInteractionUser(interaction).id;
+		const sessionId = randomBytes(8).toString("hex");
+		serverCache.set(sessionId, session, SERVER_CACHE_TTL_MS);
+
+		await editReply(interaction, client, {
+			components: [
+				buildServerInfoContainer(session, userId, sessionId, locale),
+			],
+			flags: MessageFlags.IsComponentsV2,
 		});
 	},
 };

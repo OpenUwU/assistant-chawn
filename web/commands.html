@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="commands.pageTitle">Commands: Ui</title>
+		<meta
+			name="description"
+			content="Search and filter all 85 slash commands and parameters available in Ui."
+		/>
+		<link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand" href="index.html">
+					<img class="brand-avatar" src="assets/avatar.jpg" alt="Ui" />
+					<span>Ui</span>
+				</a>
+				<nav class="nav-links" aria-label="Main navigation">
+					<a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+					<a class="nav-link active" href="commands.html" aria-current="page" data-i18n="nav.commands">Commands</a>
+					<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+				</nav>
+				<div class="header-actions">
+					<button id="lang-toggle" class="icon-btn mono" type="button" aria-label="Switch language">
+						EN
+					</button>
+					<button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="4" />
+							<path d="M12 2v2" />
+							<path d="M12 20v2" />
+							<path d="m4.93 4.93 1.41 1.41" />
+							<path d="m17.66 17.66 1.41 1.41" />
+							<path d="M2 12h2" />
+							<path d="M20 12h2" />
+							<path d="m6.34 17.66-1.41 1.41" />
+							<path d="m19.07 4.93-1.41 1.41" />
+						</svg>
+					</button>
+					<a
+						class="btn btn-primary btn-sm"
+						href="https://discord.com/oauth2/authorize?client_id=1517819999723720704&integration_type=1&scope=applications.commands"
+						target="_blank"
+						rel="noreferrer"
+						data-i18n="nav.install"
+					>
+						Install app
+					</a>
+					<button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="4" y1="6" x2="20" y2="6" />
+							<line x1="4" y1="12" x2="20" y2="12" />
+							<line x1="4" y1="18" x2="20" y2="18" />
+						</svg>
+					</button>
+				</div>
+			</div>
+			<nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+				<a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+				<a class="nav-link active" href="commands.html" aria-current="page" data-i18n="nav.commands">Commands</a>
+				<a class="nav-link" href="team.html" data-i18n="nav.team">Team</a>
+			</nav>
+		</header>
+
+		<main id="main">
+			<section class="page-head">
+				<div class="container">
+					<h1 data-i18n="commands.title">Commands</h1>
+					<p data-i18n="commands.sub">
+						Browse all 85 slash commands across 5 categories. Click any command badge to copy it.
+					</p>
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="container">
+					<div class="cmd-toolbar">
+						<div class="cmd-search-wrap">
+							<svg class="cmd-search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="11" cy="11" r="8" />
+								<path d="m21 21-4.3-4.3" />
+							</svg>
+							<input
+								id="cmd-search"
+								class="cmd-search"
+								type="search"
+								placeholder="Search"
+								data-i18n-placeholder="commands.searchPlaceholder"
+								aria-label="Search commands"
+							/>
+						</div>
+						<div class="cmd-controls-right">
+							<span id="cmd-count" class="cmd-cat-label mono" aria-live="polite"></span>
+						</div>
+					</div>
+
+					<div id="filter-pills" class="filter-pills" role="group" aria-label="Category filters"></div>
+					<div id="cmd-list" class="cmd-list"></div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="container footer-inner">
+				<span data-i18n="footer.copy">Ui · Open source by The OpenUwU Project</span>
+				<div class="footer-links">
+					<a href="commands.html" data-i18n="footer.commands">Commands</a>
+					<a href="team.html" data-i18n="footer.team">Team</a>
+					<a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
+					<a href="terms.html" data-i18n="footer.terms">Terms</a>
+					<a href="https://discord.gg/Ez4gCJQDxB" target="_blank" rel="noreferrer" data-i18n="footer.support">Support</a>
+					<a href="https://github.com/openUwU/assistant-chawn" target="_blank" rel="noreferrer" data-i18n="footer.github">GitHub</a>
+				</div>
+			</div>
+		</footer>
+
+		<script src="i18n.js"></script>
+		<script src="commands-data.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

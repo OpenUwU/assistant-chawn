@@ -1,0 +1,11 @@
+{
+	"errorTitle": "Algo salio mal!",
+	"commandError": "Ocurrio un error al ejecutar ese comando.",
+	"interactionError": "Ocurrio un error al procesar esa interaccion.",
+	"cooldown": "Ve mas despacio — intenta de nuevo en {seconds}s.",
+	"unsupportedContext": "Este bot solo funciona en MDs del bot y canales privados.",
+	"expired": "Esta interaccion ha expirado. Por favor ejecuta el comando de nuevo.",
+	"notYourCommand": "No puedes interactuar con el comando de otra persona.",
+	"lyricsFetchError": "Algo salio mal al obtener la letra. Intenta de nuevo en un momento.",
+	"noGifsAvailable": "No hay GIFs disponibles para esta accion."
+}

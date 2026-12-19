@@ -19,9 +19,16 @@ function ts(): string {
 	return new Date().toISOString();
 }
 
+function ram(): string {
+	const mem = process.memoryUsage();
+	const rss = (mem.rss / 1048576).toFixed(1);
+	const heap = (mem.heapUsed / 1048576).toFixed(1);
+	return `${rss}MB RSS / ${heap}MB heap`;
+}
+
 function write(level: Level, message: string): void {
 	const color = COLORS[level];
-	const prefix = `${color}[${ts()}] [${level.toUpperCase()}]${RESET}`;
+	const prefix = `${color}[${ts()}] [${level.toUpperCase()}] [${ram()}]${RESET}`;
 	if (level === "error") console.error(prefix, message);
 	else if (level === "warn") console.warn(prefix, message);
 	else console.log(prefix, message);

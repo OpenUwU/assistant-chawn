@@ -1,0 +1,278 @@
+{
+	"avatar": {
+		"resolveError": "No se pudo resolver a ese usuario.",
+		"title": "Avatar de {username}:",
+		"fetchError": "Algo salió mal al obtener ese avatar. Inténtalo de nuevo en un momento."
+	},
+	"base64": {
+		"prev": "anterior",
+		"next": "siguiente",
+		"invalid": "Eso no parece ser base64 válido.",
+		"error": "Algo salió mal al procesar ese texto. Inténtalo de nuevo en un momento."
+	},
+	"calc": {
+		"title": "Calculadora",
+		"empty": "Por favor proporciona una expresión matemática.",
+		"evalError": "No se pudo evaluar esa expresión.",
+		"errors": {
+			"invalidNumber": "Número inválido '{raw}'.",
+			"unexpectedChar": "Carácter inesperado '{ch}' en la posición {pos}.",
+			"unknownFunction": "Función desconocida '{name}'.",
+			"tooDeep": "La expresión está demasiado anidada.",
+			"emptyExpression": "La expresión no puede estar vacía.",
+			"unexpectedToken": "Token inesperado en la expresión.",
+			"notFinite": "El resultado no es un número finito.",
+			"divisionByZero": "División por cero.",
+			"moduloByZero": "Módulo por cero.",
+			"unexpectedEnd": "Fin inesperado de la expresión.",
+			"minOneArg": "La función '{name}' requiere al menos 1 argumento.",
+			"expectedParen": "Se esperaba ')' después de los argumentos de '{name}'.",
+			"argCount": "La función '{name}' espera {expected} argumento(s), pero recibió {got}.",
+			"nonFiniteFunc": "La función '{name}' produjo un resultado no finito.",
+			"missingParens": "La función '{name}' debe llamarse con paréntesis, p. ej. {name}(...).",
+			"unknownIdent": "Identificador desconocido '{name}'.",
+			"emptyParens": "Los paréntesis vacíos '()' no son válidos.",
+			"missingClosingParen": "Falta el paréntesis de cierre ')'.",
+			"invalidSyntax": "Sintaxis inválida en la expresión."
+		}
+	},
+	"currency": {
+		"title": "Conversor de Divisas",
+		"invalidAmount": "Por favor proporciona una cantidad válida no negativa.",
+		"unknownFrom": "Divisa de origen desconocida \"{currency}\".",
+		"unknownTo": "Divisa de destino desconocida \"{currency}\".",
+		"fetchError": "No se pudieron obtener las tasas de cambio para **{code}**. Verifica el código de divisa e inténtalo de nuevo.",
+		"unsupportedTarget": "La divisa de destino **{code}** no es compatible o no está disponible."
+	},
+	"dictionary": {
+		"unknownAuthor": "Desconocido",
+		"prev": "anterior",
+		"next": "siguiente",
+		"link": "enlace",
+		"noDefinition": "Sin definición.",
+		"exampleLabel": "Ejemplo:",
+		"noExample": "Sin ejemplo.",
+		"footer": "-# definición {current} de {total}",
+		"emptyTerm": "Por favor proporciona una palabra o frase para definir.",
+		"noResults": "No hay resultados en Urban Dictionary para **{term}**.",
+		"fetchError": "Algo salió mal al obtener esa definición. Inténtalo de nuevo en un momento."
+	},
+	"emoji": {
+		"invalid": "Eso no parece un emoji personalizado.",
+		"animated": "Nombre: {name}, es animado",
+		"notAnimated": "Nombre: {name}, no es animado",
+		"view": "Ver({size})"
+	},
+	"hash": {
+		"emptyText": "Por favor proporciona texto para generar el hash.",
+		"title": "Resultado del Hash"
+	},
+	"language": {
+		"title": "Configuracion de Idioma",
+		"set": "El idioma del bot ahora esta configurado en **{name}**.",
+		"reset": "El idioma del bot ahora esta en **Automatico** (sigue el idioma de tu cliente de Discord)."
+	},
+	"lookup": {
+		"invalidDomain": "Eso no parece un dominio válido.",
+		"noRecords": "No se encontraron registros {type} para `{domain}`.",
+		"dnsTitle": "Consulta DNS: {domain}",
+		"recordsHeader": "Registros {type}",
+		"dnsError": "No se pudieron resolver los registros DNS.",
+		"invalidIp": "Eso no parece una dirección IPv4 válida.",
+		"ipResolveError": "No se pudo resolver esa IP.",
+		"ipTitle": "Consulta de IP: {ip}",
+		"ipInfo": "Información de IP",
+		"unknown": "Desconocido",
+		"country": "País",
+		"region": "Región",
+		"city": "Ciudad",
+		"timezone": "Zona horaria",
+		"isp": "ISP",
+		"asn": "ASN",
+		"ipError": "No se pudo consultar esa dirección IP."
+	},
+	"lyrics": {
+		"noText": "*No se devolvió texto de la letra.*",
+		"source": "-# Fuente: {source}",
+		"prev": "anterior",
+		"next": "siguiente",
+		"tryNextSource": "Probar siguiente fuente",
+		"pickerIntroWithDuration": "No hay coincidencia segura de duración para \"{song}\" (objetivo `{duration}`). Elige una:",
+		"pickerIntro": "Múltiples resultados para \"{song}\". Elige uno:",
+		"searchOtherSources": "Buscar en otras fuentes",
+		"noLyricsRemaining": "No se encontró letra en las fuentes restantes ({sources}).",
+		"noLyricsAny": "No se encontró letra en ninguna fuente.",
+		"unknownArtist": "Desconocido",
+		"emptySong": "Por favor proporciona el nombre de una canción.",
+		"invalidDuration": "Formato de duración inválido — usa `mm:ss`, p. ej. `3:42`.",
+		"fetchError": "Algo salió mal al obtener la letra. Inténtalo de nuevo en un momento."
+	},
+	"password": {
+		"title": "Credenciales Generadas",
+		"passwordLabel": "Contraseña ({length})",
+		"uuidLabel": "UUID"
+	},
+	"paste": {
+		"unknownLanguage": "No se pudo encontrar el idioma \"{language}\"",
+		"createError": "No se pudo crear el paste.",
+		"emptyText": "Por favor proporciona texto para pegar.",
+		"tooLong": "El texto es demasiado largo (máximo 25,000 caracteres).",
+		"unknownSubcommand": "Subcomando desconocido."
+	},
+	"ping": {
+		"title": "Pong!",
+		"roundtrip": "Ida y vuelta",
+		"websocket": "Websocket",
+		"uptime": "Tiempo activo",
+		"measuring": "Midiendo...",
+		"readySince": "Activo desde <t:{timestamp}:F>"
+	},
+	"qr": {
+		"invalidImage": "Debes proporcionar un archivo adjunto de imagen válido.",
+		"downloadError": "No se pudo descargar la imagen.",
+		"notFound": "No se pudo encontrar un código QR en la imagen.",
+		"scanTitle": "Resultado del Escaneo QR",
+		"invalidUrl": "URL inválida — debe comenzar con `http://` o `https://`.",
+		"generateError": "No se pudo generar el código QR."
+	},
+	"server": {
+		"none": "Ninguno",
+		"unknown": "Desconocido",
+		"online": "en línea",
+		"iconAlt": "icono del servidor",
+		"bannerAlt": "banner del servidor",
+		"viewFeatures": "Ver Características",
+		"featuresTitle": "{name} — Características",
+		"backToInfo": "Volver a la Info",
+		"invalidInvite": "Eso no parece un enlace o código de invitación válido.",
+		"fetchError": "No se pudo obtener esa invitación. Puede ser inválida o haber expirado.",
+		"notAServer": "Esa invitación no apunta a un servidor.",
+		"fields": {
+			"id": "ID del Servidor",
+			"members": "Miembros",
+			"boosts": "Mejoras",
+			"verification": "Verificación",
+			"vanityUrl": "URL Personalizada",
+			"features": "Características",
+			"inviteChannel": "Canal de Invitación",
+			"inviteExpires": "La Invitación Expira"
+		},
+		"verificationLevels": {
+			"0": "Ninguno",
+			"1": "Bajo",
+			"2": "Medio",
+			"3": "Alto",
+			"4": "Muy alto"
+		},
+		"categories": {
+			"Verification": "Verificación",
+			"Discovery": "Descubrimiento",
+			"Monetization": "Monetización",
+			"Cosmetics": "Cosméticos",
+			"Audio": "Audio",
+			"Moderation": "Moderación",
+			"Other": "Otros",
+			"Misc": "Varios"
+		},
+		"features": {
+			"ANIMATED_BANNER": "Banner Animado",
+			"ANIMATED_ICON": "Icono Animado",
+			"APPLICATION_COMMAND_PERMISSIONS_V2": "Permisos de Comandos Heredados",
+			"AUTO_MODERATION": "Moderación Automática",
+			"BANNER": "Banner del Servidor",
+			"COMMUNITY": "Servidor Comunitario",
+			"CREATOR_MONETIZABLE_PROVISIONAL": "Monetización Habilitada",
+			"CREATOR_STORE_PAGE": "Página Promocional de Suscripción de Roles",
+			"DEVELOPER_SUPPORT_SERVER": "Servidor de Soporte del Directorio de Apps",
+			"DISCOVERABLE": "Descubrimiento de Servidor",
+			"FEATURABLE": "Destacable en el Directorio",
+			"INVITES_DISABLED": "Invitaciones Pausadas",
+			"INVITE_SPLASH": "Fondo de Invitación",
+			"MEMBER_VERIFICATION_GATE_ENABLED": "Verificación de Miembros",
+			"MORE_SOUNDBOARD": "Espacios Extra de Panel de Sonidos",
+			"MORE_STICKERS": "Espacios Extra de Stickers",
+			"NEWS": "Canales de Anuncios",
+			"PARTNERED": "Socio",
+			"PREVIEW_ENABLED": "Vista Previa del Servidor",
+			"RAID_ALERTS_DISABLED": "Alertas de Raid Deshabilitadas",
+			"ROLE_ICONS": "Iconos de Rol",
+			"ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE": "Suscripciones de Rol Disponibles",
+			"ROLE_SUBSCRIPTIONS_ENABLED": "Suscripciones de Rol",
+			"SOUNDBOARD": "Panel de Sonidos Personalizado",
+			"TICKETED_EVENTS_ENABLED": "Eventos con Entrada",
+			"VANITY_URL": "URL Personalizada",
+			"VERIFIED": "Verificado",
+			"VIP_REGIONS": "Audio de 384kbps",
+			"WELCOME_SCREEN_ENABLED": "Pantalla de Bienvenida",
+			"GUESTS_ENABLED": "Invitaciones de Invitado",
+			"GUILD_TAGS": "Etiquetas de Servidor",
+			"ENHANCED_ROLE_COLORS": "Colores de Rol con Degradado"
+		}
+	},
+	"shorten": {
+		"invalidUrl": "URL inválida — debe comenzar con `http://` o `https://`.",
+		"couldNotShorten": "No se pudo acortar la URL.",
+		"title": "URL Acortada",
+		"openLink": "Abrir Enlace",
+		"failed": "No se pudo acortar esa URL."
+	},
+	"timestamp": {
+		"parseError": "No se pudo interpretar esa fecha. Prueba `now`, `+2h`, `30m`, `1735689600` o `2026-12-25 18:00`.",
+		"title": "Marcas de Tiempo de Discord (`{unix}`)",
+		"formats": {
+			"R": "Relativo",
+			"t": "Hora corta",
+			"T": "Hora larga",
+			"d": "Fecha corta",
+			"D": "Fecha larga",
+			"f": "Fecha/hora corta",
+			"F": "Fecha/hora larga"
+		}
+	},
+	"user": {
+		"invalidId": "ID de usuario de Discord inválida.",
+		"fetchError": "No se pudo obtener ese usuario.",
+		"none": "Ninguna",
+		"yes": "Sí",
+		"no": "No",
+		"avatarAlt": "avatar del usuario",
+		"bannerAlt": "banner del usuario",
+		"fields": {
+			"username": "Usuario",
+			"id": "ID",
+			"tag": "Etiqueta",
+			"bot": "Bot",
+			"system": "Sistema",
+			"created": "Creado",
+			"serverTag": "Etiqueta de Servidor",
+			"badges": "Insignias"
+		},
+		"badges": {
+			"staff": "Personal de Discord",
+			"partner": "Propietario de Servidor Socio",
+			"hypesquad": "Eventos de HypeSquad",
+			"bugHunter": "Cazador de Errores",
+			"bravery": "Casa Bravery",
+			"brilliance": "Casa Brilliance",
+			"balance": "Casa Balance",
+			"earlySupporter": "Partidario Temprano",
+			"teamUser": "Usuario de Equipo",
+			"bugHunterGold": "Cazador de Errores (Oro)",
+			"verifiedBot": "Bot Verificado",
+			"earlyVerifiedBotDev": "Desarrollador de Bot Verificado Temprano",
+			"modAlumni": "Exalumno de Programas de Moderación",
+			"httpBot": "Bot de Interacciones HTTP",
+			"activeDev": "Desarrollador Activo"
+		}
+	},
+	"reverse": {
+		"emptyText": "Por favor proporciona texto no vacío para invertir."
+	},
+	"choose": {
+		"needTwo": "Por favor proporciona al menos dos opciones separadas por `,` o `|`.",
+		"result": "Elijo: **{choice}**"
+	},
+	"advice": {
+		"failed": "No se pudo obtener un consejo en este momento."
+	}
+}

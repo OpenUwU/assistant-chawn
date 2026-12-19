@@ -15,11 +15,6 @@ export class HttpError extends Error {
 	}
 }
 
-/**
- * Fetches JSON from a URL
- * aborting if the request takes longer than timeoutMs. Throws HttpError
- * on non-2xx responses so callers can branch on status
- */
 export async function fetchJson<T>(
 	url: string,
 	init: RequestInit = {},
@@ -31,6 +26,7 @@ export async function fetchJson<T>(
 	try {
 		const res = await fetch(url, { ...init, signal: controller.signal });
 		if (!res.ok) {
+			await res.body?.cancel().catch(() => {});
 			throw new HttpError(
 				res.status,
 				`Request to ${url} failed with status ${res.status}`,

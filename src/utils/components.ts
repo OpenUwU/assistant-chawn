@@ -5,196 +5,184 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import type { SupportedLocale } from "../db/users.js";
 import {
-	ActionRowBuilder,
-	ButtonBuilder,
+	actionRow,
+	button,
+	container,
+	linkButton as buildLinkButton,
+	section,
+	separator,
+	stringSelectMenu,
+	textDisplay,
+	thumbnail,
+	userSelectMenu,
+} from "../discord/builders.js";
+import {
+	type APIMessageComponent,
 	ButtonStyle,
-	ChannelSelectMenuBuilder,
-	ContainerBuilder,
-	EmbedBuilder,
-	type MessageActionRowComponentBuilder,
-	RoleSelectMenuBuilder,
-	SectionBuilder,
-	type SelectMenuComponentOptionData,
-	SeparatorBuilder,
 	SeparatorSpacingSize,
-	StringSelectMenuBuilder,
-	TextDisplayBuilder,
-	ThumbnailBuilder,
-	UserSelectMenuBuilder,
-} from "discord.js";
+} from "../discord/types.js";
+import { t } from "../lib/i18n.js";
 
-const BRAND_COLOR = Number(process.env.BRAND_COLOR) || 0x5865f2;
-const ERROR_COLOR = Number(process.env.ERROR_COLOR) || 0xed4245;
-
-export function baseEmbed(): EmbedBuilder {
-	return new EmbedBuilder().setColor(BRAND_COLOR).setTimestamp();
+function parseColorEnv(raw: string | undefined, fallback: number): number {
+	if (!raw) return fallback;
+	const parsed = Number(raw);
+	return Number.isInteger(parsed) && parsed >= 0 && parsed <= 0xffffff
+		? parsed
+		: fallback;
 }
 
-export function errorEmbed(message: string): EmbedBuilder {
-	return new EmbedBuilder()
-		.setColor(ERROR_COLOR)
-		.setDescription(`Bhenchod Erorr: ${message}`);
+export function getBrandColor(): number {
+	return parseColorEnv(process.env.BRAND_COLOR, 0x5865f2);
 }
 
-export function errorContainer(message: string): ContainerBuilder {
-	return new ContainerBuilder()
-		.setAccentColor(ERROR_COLOR)
-		.addTextDisplayComponents(TextDisplay("Something Went Wrong!"))
-		.addSeparatorComponents(Separator())
-		.addTextDisplayComponents(TextDisplay(`>>> ${message}`));
+export function getErrorColor(): number {
+	return parseColorEnv(process.env.ERROR_COLOR, 0xed4245);
 }
 
-export function baseContainer(): ContainerBuilder {
-	return new ContainerBuilder().setAccentColor(BRAND_COLOR);
+export const BRAND_COLOR = getBrandColor();
+export const ERROR_COLOR = getErrorColor();
+
+export type SelectOption = {
+	label: string;
+	value: string;
+	description?: string;
+	emoji?: { id?: string; name?: string; animated?: boolean };
+	default?: boolean;
+};
+
+export function errorContainer(
+	message: string,
+	locale?: SupportedLocale,
+): APIMessageComponent {
+	return container(
+		[
+			textDisplay(t(locale ?? "en", "common.errorTitle")),
+			separator(),
+			textDisplay(`>>> ${message}`),
+		],
+		{ accentColor: getErrorColor() },
+	);
 }
 
-export function baseSection(): SectionBuilder {
-	return new SectionBuilder();
+export function baseContainer(
+	components: APIMessageComponent[] = [],
+	accentColor = getBrandColor(),
+): APIMessageComponent {
+	return container(components, { accentColor });
 }
 
-export function TextDisplay(content: string): TextDisplayBuilder {
-	return new TextDisplayBuilder().setContent(content);
+export function baseSection(
+	components: APIMessageComponent[],
+	accessory: APIMessageComponent,
+): APIMessageComponent {
+	return section(components, accessory);
 }
 
-export function Thumbnail(description: string, url: string): ThumbnailBuilder {
-	return new ThumbnailBuilder().setDescription(description).setURL(url);
+export function TextDisplay(content: string): APIMessageComponent {
+	return textDisplay(content);
+}
+
+export function Thumbnail(
+	description: string,
+	url: string,
+): APIMessageComponent {
+	return thumbnail(url, description ? { description } : undefined);
 }
 
 export function Separator(
 	divider = true,
 	size: SeparatorSpacingSize = SeparatorSpacingSize.Small,
-): SeparatorBuilder {
-	return new SeparatorBuilder().setDivider(divider).setSpacing(size);
+): APIMessageComponent {
+	return separator(divider, size);
 }
 
-export function baseButton(): ButtonBuilder {
-	return new ButtonBuilder();
-}
-
-export function linkButton(label: string, url: string): ButtonBuilder {
-	return new ButtonBuilder()
-		.setLabel(label)
-		.setURL(url)
-		.setStyle(ButtonStyle.Link);
+export function linkButton(
+	label: string,
+	url: string,
+	disabled = false,
+): APIMessageComponent {
+	return buildLinkButton(url, label, { disabled });
 }
 
 export function primaryButton(
 	label: string,
 	customId: string,
 	disabled = false,
-): ButtonBuilder {
-	return new ButtonBuilder()
-		.setLabel(label)
-		.setStyle(ButtonStyle.Primary)
-		.setCustomId(customId)
-		.setDisabled(disabled);
+): APIMessageComponent {
+	return button(customId, label, {
+		style: ButtonStyle.Primary,
+		disabled,
+	});
 }
 
 export function secondaryButton(
 	label: string,
 	customId: string,
 	disabled = false,
-): ButtonBuilder {
-	return new ButtonBuilder()
-		.setLabel(label)
-		.setStyle(ButtonStyle.Secondary)
-		.setCustomId(customId)
-		.setDisabled(disabled);
+): APIMessageComponent {
+	return button(customId, label, {
+		style: ButtonStyle.Secondary,
+		disabled,
+	});
 }
 
 export function successButton(
 	label: string,
 	customId: string,
 	disabled = false,
-): ButtonBuilder {
-	return new ButtonBuilder()
-		.setLabel(label)
-		.setStyle(ButtonStyle.Success)
-		.setCustomId(customId)
-		.setDisabled(disabled);
+): APIMessageComponent {
+	return button(customId, label, {
+		style: ButtonStyle.Success,
+		disabled,
+	});
 }
 
 export function dangerButton(
 	label: string,
 	customId: string,
 	disabled = false,
-): ButtonBuilder {
-	return new ButtonBuilder()
-		.setLabel(label)
-		.setStyle(ButtonStyle.Danger)
-		.setCustomId(customId)
-		.setDisabled(disabled);
+): APIMessageComponent {
+	return button(customId, label, {
+		style: ButtonStyle.Danger,
+		disabled,
+	});
 }
 
-export function ActionRow(): ActionRowBuilder<MessageActionRowComponentBuilder> {
-	return new ActionRowBuilder<MessageActionRowComponentBuilder>();
+export function ActionRow(
+	components: APIMessageComponent[] = [],
+): APIMessageComponent {
+	return actionRow(components);
 }
 
 export function SelectMenu(
 	placeholder: string,
-	options: SelectMenuComponentOptionData[],
+	options: SelectOption[],
 	customId: string,
-	min: number,
-	max: number,
+	min = 1,
+	max = 1,
 	disabled = false,
-): StringSelectMenuBuilder {
-	return new StringSelectMenuBuilder()
-		.setPlaceholder(placeholder)
-		.addOptions(options)
-		.setDisabled(disabled)
-		.setCustomId(customId)
-		.setMinValues(min)
-		.setMaxValues(max);
+): APIMessageComponent {
+	return stringSelectMenu(customId, options, {
+		placeholder,
+		minValues: min,
+		maxValues: max,
+		disabled,
+	});
 }
 
 export function UserSelectMenu(
 	placeholder: string,
 	customId: string,
-	min: number,
-	max: number,
-	defaultUsers: string[],
+	min = 1,
+	max = 1,
 	disabled = false,
-): UserSelectMenuBuilder {
-	return new UserSelectMenuBuilder()
-		.setDisabled(disabled)
-		.setCustomId(customId)
-		.setPlaceholder(placeholder)
-		.setDefaultUsers(defaultUsers)
-		.setMaxValues(max)
-		.setMinValues(min);
-}
-
-export function RoleSelectMenu(
-	placeholder: string,
-	customId: string,
-	min: number,
-	max: number,
-	defaultRoles: string[],
-	disabled = false,
-): RoleSelectMenuBuilder {
-	return new RoleSelectMenuBuilder()
-		.setDisabled(disabled)
-		.setCustomId(customId)
-		.setPlaceholder(placeholder)
-		.setDefaultRoles(defaultRoles)
-		.setMaxValues(max)
-		.setMinValues(min);
-}
-
-export function ChannelSelectMenu(
-	placeholder: string,
-	customId: string,
-	min: number,
-	max: number,
-	defaultChannels: string[],
-	disabled = false,
-): ChannelSelectMenuBuilder {
-	return new ChannelSelectMenuBuilder()
-		.setDisabled(disabled)
-		.setCustomId(customId)
-		.setPlaceholder(placeholder)
-		.setDefaultChannels(defaultChannels)
-		.setMaxValues(max)
-		.setMinValues(min);
+): APIMessageComponent {
+	return userSelectMenu(customId, {
+		placeholder,
+		minValues: min,
+		maxValues: max,
+		disabled,
+	});
 }

@@ -5,13 +5,18 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { randomBytes } from "node:crypto";
+import type { SupportedLocale } from "../../db/users.js";
+import { slashCommand, stringOption } from "../../discord/builders.js";
+import { type APIMessageComponent, MessageFlags } from "../../discord/types.js";
+import { MemoryCache } from "../../lib/cache.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
 import {
-	ApplicationIntegrationType,
-	ComponentType,
-	InteractionContextType,
-	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
+	buildCustomId,
+	editReply,
+	getInteractionUser,
+	getStringOption,
+} from "../../lib/interactions.js";
 import type { Command } from "../../types/index.js";
 import {
 	ActionRow,
@@ -24,7 +29,7 @@ import {
 } from "../../utils/components.js";
 import { fetchJson } from "../../utils/http.js";
 
-interface UrbanDictionaryEntry {
+export interface UrbanDictionaryEntry {
 	word: string;
 	definition: string;
 	example: string;
@@ -32,11 +37,14 @@ interface UrbanDictionaryEntry {
 	permalink: string;
 	written_on: string;
 }
+
 interface UrbanDictionaryResponse {
 	list: UrbanDictionaryEntry[];
 }
 
-const COLLECTOR_TIMEOUT_MS = 5 * 60 * 1000;
+export const UD_CACHE_TTL_MS = 5 * 60 * 1000;
+
+export const udCache = new MemoryCache<UrbanDictionaryEntry[]>(60_000);
 
 function cleanUdText(text: string): string {
 	return text
@@ -49,78 +57,114 @@ function truncate(text: string, max: number): string {
 	return text.length > max ? `${text.slice(0, max - 1)}...` : text;
 }
 
-function buildContainer(
-	entry: UrbanDictionaryEntry,
-	index: number,
-	total: number,
-) {
-	const definition = truncate(cleanUdText(entry.definition), 2048);
-	const example = truncate(cleanUdText(entry.example), 1536);
-
-	const writtenTs = Math.floor(new Date(entry.written_on).getTime() / 1000);
-	const container = baseContainer()
-		.addTextDisplayComponents(TextDisplay(`**${truncate(entry.word, 256)}**`))
-		.addSeparatorComponents(Separator())
-		.addTextDisplayComponents(
-			TextDisplay(`>>> ${definition}`),
-			TextDisplay(`>>> ${truncate(entry.author, 50)} <t:${writtenTs}:F>`),
-			TextDisplay("Example:"),
-			TextDisplay(`>>> ${example ?? "No example."} `),
-			TextDisplay(`-# definition ${index + 1} of ${total}`),
-		);
-
-	return container;
+function isHttpUrl(url: string | undefined): url is string {
+	if (!url || /\s/.test(url)) return false;
+	try {
+		const parsed = new URL(url);
+		return parsed.protocol === "http:" || parsed.protocol === "https:";
+	} catch {
+		return false;
+	}
 }
 
-function buildButtons(
+export function buildUdContainer(
+	entries: UrbanDictionaryEntry[],
 	index: number,
-	total: number,
-	permalink: string,
-	disableAll = false,
-) {
-	const prev = secondaryButton("prev", "ud_prev", disableAll || index === 0);
-	const page = secondaryButton(`${index + 1}/${total}`, "ud_page", true);
-	const next = secondaryButton(
-		"next",
-		"ud_next",
-		disableAll || index === total - 1,
+	userId: string,
+	sessionId: string,
+	locale: SupportedLocale = "en",
+): APIMessageComponent {
+	const total = entries.length;
+	const safeIndex = Math.max(0, Math.min(total - 1, index));
+	const entry = entries[safeIndex];
+	const definition = truncate(cleanUdText(entry.definition ?? ""), 1800);
+	const example = truncate(cleanUdText(entry.example ?? ""), 1000);
+	const writtenMs = new Date(entry.written_on ?? "").getTime();
+	const writtenTs = Number.isFinite(writtenMs)
+		? Math.floor(writtenMs / 1000)
+		: null;
+	const author = truncate(
+		entry.author ?? t(locale, "utility.dictionary.unknownAuthor"),
+		50,
 	);
-	const link = linkButton("link", permalink);
-	return ActionRow().addComponents(prev, page, next, link);
+	const authorLine =
+		writtenTs !== null ? `>>> ${author} <t:${writtenTs}:F>` : `>>> ${author}`;
+	const word = entry.word ?? "";
+	const permalink = isHttpUrl(entry.permalink)
+		? entry.permalink
+		: `https://www.urbandictionary.com/define.php?term=${encodeURIComponent(word)}`;
+
+	const prev = secondaryButton(
+		t(locale, "utility.dictionary.prev"),
+		buildCustomId("ud_prev", userId, `${sessionId}:${safeIndex}`),
+		safeIndex === 0,
+	);
+	const page = secondaryButton(
+		`${safeIndex + 1}/${total}`,
+		buildCustomId("ud_page", userId, `${sessionId}:${safeIndex}`),
+		true,
+	);
+	const next = secondaryButton(
+		t(locale, "utility.dictionary.next"),
+		buildCustomId("ud_next", userId, `${sessionId}:${safeIndex}`),
+		safeIndex === total - 1,
+	);
+	const link = linkButton(t(locale, "utility.dictionary.link"), permalink);
+
+	return baseContainer([
+		TextDisplay(`**${truncate(word, 256)}**`),
+		Separator(),
+		TextDisplay(
+			`>>> ${definition || t(locale, "utility.dictionary.noDefinition")}`,
+		),
+		TextDisplay(authorLine),
+		TextDisplay(t(locale, "utility.dictionary.exampleLabel")),
+		TextDisplay(`>>> ${example || t(locale, "utility.dictionary.noExample")}`),
+		TextDisplay(
+			t(locale, "utility.dictionary.footer", {
+				current: safeIndex + 1,
+				total,
+			}),
+		),
+		ActionRow([prev, page, next, link]),
+	]);
 }
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("dictionary")
-		.setDescription("Look up a word on Urban Dictionary.")
-		.addStringOption((opt) =>
-			opt
-				.setName("word")
-				.setDescription("The word or phrase to define")
-				.setRequired(true),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
-	execute: async (interaction) => {
-		const term = interaction.options.getString("word", true).trim();
+	data: slashCommand(
+		["utility", "dictionary"],
+		"Look up a word on Urban Dictionary.",
+		[stringOption("word", "The word or phrase to define", true)],
+	),
+	cooldown: 8_000,
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const term = (getStringOption(interaction, "word") ?? "").trim();
+		const userId = getInteractionUser(interaction).id;
+
+		if (!term) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.dictionary.emptyTerm"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2,
+			});
+			return;
+		}
 
 		try {
 			const data = await fetchJson<UrbanDictionaryResponse>(
 				`https://api.urbandictionary.com/v0/define?term=${encodeURIComponent(term)}`,
 			);
 
-			if (data.list.length === 0) {
-				await interaction.editReply({
+			if (!Array.isArray(data?.list) || data.list.length === 0) {
+				await editReply(interaction, client, {
 					components: [
 						errorContainer(
-							`No Urban Dictionary results for **${term}**.`,
+							t(locale, "utility.dictionary.noResults", {
+								term: truncate(term, 100),
+							}),
+							locale,
 						),
 					],
 					flags: MessageFlags.IsComponentsV2,
@@ -129,83 +173,19 @@ const command: Command = {
 			}
 
 			const entries = data.list;
-			const total = entries.length;
-			let index = 0;
-			const response = await interaction.editReply({
-				components: [
-					buildContainer(
-						entries[index],
-						index,
-						total,
-					).addActionRowComponents(
-						buildButtons(
-							index,
-							total,
-							entries[index].permalink,
-							total === 1,
-						),
-					),
-				],
+			const sessionId = randomBytes(6).toString("hex");
+			if (entries.length > 1) {
+				udCache.set(sessionId, entries, UD_CACHE_TTL_MS);
+			}
+
+			await editReply(interaction, client, {
+				components: [buildUdContainer(entries, 0, userId, sessionId, locale)],
 				flags: MessageFlags.IsComponentsV2,
 			});
-			if (total === 1) return;
-
-			const collector = response.createMessageComponentCollector({
-				componentType: ComponentType.Button,
-				filter: (i) => i.user.id === interaction.user.id,
-				time: COLLECTOR_TIMEOUT_MS,
-			});
-
-			collector.on("collect", async (i) => {
-				if (i.customId === "ud_prev") {
-					index = Math.max(0, index - 1);
-				} else if (i.customId === "ud_next") {
-					index = Math.min(total - 1, index + 1);
-				}
-
-				await i.update({
-					components: [
-						buildContainer(
-							entries[index],
-							index,
-							total,
-						).addActionRowComponents(
-							buildButtons(index, total, entries[index].permalink),
-						),
-					],
-					flags: MessageFlags.IsComponentsV2,
-				});
-			});
-
-			collector.on("end", async () => {
-				try {
-					await interaction.editReply({
-						components: [
-							buildContainer(
-								entries[index],
-								index,
-								total,
-							).addActionRowComponents(
-								buildButtons(
-									index,
-									total,
-									entries[index].permalink,
-									true,
-								),
-							),
-						],
-						flags: MessageFlags.IsComponentsV2,
-					});
-				} catch {
-					// message may have been deleted; ignore
-				}
-			});
 		} catch {
-			await interaction.editReply({
+			await editReply(interaction, client, {
 				components: [
-					errorContainer(
-						"Something went wrong fetching that definition. Try again shortly.",
-					),
+					errorContainer(t(locale, "utility.dictionary.fetchError"), locale),
 				],
 				flags: MessageFlags.IsComponentsV2,
 			});

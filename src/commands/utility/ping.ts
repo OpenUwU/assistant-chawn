@@ -5,36 +5,33 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import {
-	ApplicationIntegrationType,
-	InteractionContextType,
-	SlashCommandBuilder,
-} from "discord.js";
-import type { Command } from "../../types/index.js";
+import { slashCommand } from "../../discord/builders.js";
+import type { Command } from "../../discord/client.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import { editReply } from "../../lib/interactions.js";
+
+const DISCORD_EPOCH = 1420070400000;
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("ping")
-		.setDescription("Check the bot latency.")
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
+	data: slashCommand(["info", "ping"], "Check the bot latency."),
 
 	execute: async (interaction, client) => {
-		const roundtrip = Date.now() - interaction.createdTimestamp;
+		const locale = resolveLocale(interaction);
+		const createdTimestamp =
+			Number(BigInt(interaction.id) >> 22n) + DISCORD_EPOCH;
+		const roundtrip = Math.max(0, Date.now() - createdTimestamp);
+		const wsPing = client.gateway.getPing();
+		const wsPingDisplay =
+			wsPing >= 0 ? `${wsPing}ms` : t(locale, "utility.ping.measuring");
 
-		let MsgContent = `>>> 🏓 Pong! \n Websocket: ${client.ws.ping}ms (Roundtrip: ${roundtrip}ms) `;
+		let msgContent = `>>> 🏓 ${t(locale, "utility.ping.title")}\n${t(locale, "utility.ping.websocket")}: ${wsPingDisplay} (${t(locale, "utility.ping.roundtrip")}: ${roundtrip}ms)`;
 		if (client.readyTimestamp) {
-			MsgContent += `\n Ready since  <t:${Math.floor(client.readyTimestamp / 1000)}:F>`;
+			const uptimeSec = Math.floor(client.uptime / 1000);
+			msgContent += `\n${t(locale, "utility.ping.readySince", { timestamp: Math.floor(client.readyTimestamp / 1000) })} (${t(locale, "utility.ping.uptime")}: ${uptimeSec}s)`;
 		}
-		await interaction.editReply({
-			content: MsgContent,
+
+		await editReply(interaction, client, {
+			content: msgContent,
 		});
 	},
 };

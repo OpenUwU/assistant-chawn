@@ -5,72 +5,93 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { slashCommand, userOption } from "../../discord/builders.js";
+import type { Command } from "../../discord/client.js";
 import {
-	ApplicationIntegrationType,
-	AttachmentBuilder,
-	InteractionContextType,
+	type APIUser,
+	type AttachmentFile,
 	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
-import type { Command } from "../../types/index.js";
+} from "../../discord/types.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import { editReply, getUserOption } from "../../lib/interactions.js";
 import {
 	ActionRow,
 	errorContainer,
 	linkButton,
 } from "../../utils/components.js";
 
+function getAvatarUrl(user: APIUser, size: number, ext: string): string {
+	if (user.avatar) {
+		return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=${size}`;
+	}
+	const defaultIndex =
+		user.discriminator && user.discriminator !== "0"
+			? Number(user.discriminator) % 5
+			: Number((BigInt(user.id) >> 22n) % 6n);
+	return `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
+}
+
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("avatar")
-		.setDescription("Get a user's avatar.")
-		.addUserOption((opt) =>
-			opt
-				.setName("user")
-				.setDescription("The user to get the avatar of")
-				.setRequired(true),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
-	execute: async (interaction) => {
-		const user = interaction.options.getUser("user", true);
+	data: slashCommand(["utility", "avatar"], "Get a user's avatar.", [
+		userOption("user", "The user to get the avatar of", true),
+	]),
+
+	execute: async (interaction, client) => {
+		const locale = resolveLocale(interaction);
+		const user = getUserOption(interaction, "user");
+		if (!user) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.avatar.resolveError"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+			});
+			return;
+		}
+
 		try {
 			const isAnimated = user.avatar?.startsWith("a_") ?? false;
 			const extension = isAnimated ? "gif" : "png";
 
-			const avatar1024 = user.displayAvatarURL({ size: 1024, extension });
-			const avatar2048 = user.displayAvatarURL({ size: 2048, extension });
-			const avatar4096 = user.displayAvatarURL({ size: 4096, extension });
+			const avatar1024 = getAvatarUrl(user, 1024, extension);
+			const avatar2048 = getAvatarUrl(user, 2048, extension);
+			const avatar4096 = getAvatarUrl(user, 4096, extension);
 
-			const res = await fetch(avatar1024);
-			const arrayBuffer = await res.arrayBuffer();
-			const attachment = new AttachmentBuilder(Buffer.from(arrayBuffer), {
-				name: `avatar.${extension}`,
+			const res = await fetch(avatar1024, {
+				signal: AbortSignal.timeout(10_000),
 			});
+			if (!res.ok) {
+				await res.body?.cancel().catch(() => {});
+				throw new Error(`HTTP ${res.status}`);
+			}
+			const arrayBuffer = await res.arrayBuffer();
+			const file: AttachmentFile = {
+				name: `avatar.${extension}`,
+				data: new Uint8Array(arrayBuffer),
+				contentType: isAnimated ? "image/gif" : "image/png",
+			};
 
-			const row = ActionRow().addComponents(
+			const row = ActionRow([
 				linkButton("1024x", avatar1024),
 				linkButton("2048x", avatar2048),
 				linkButton("4096x", avatar4096),
-			);
+			]);
 
-			await interaction.editReply({
-				content: `${user.username}'s avatar:`,
-				files: [attachment],
-				components: [row],
-			});
+			await editReply(
+				interaction,
+				client,
+				{
+					content: t(locale, "utility.avatar.title", {
+						username: user.username,
+					}),
+					components: [row],
+				},
+				[file],
+			);
 		} catch {
-			await interaction.editReply({
+			await editReply(interaction, client, {
 				components: [
-					errorContainer(
-						"Something went wrong fetching that avatar. Try again shortly.",
-					),
+					errorContainer(t(locale, "utility.avatar.fetchError"), locale),
 				],
 				flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
 			});

@@ -1,0 +1,142 @@
+{
+	"help": {
+		"title": "Assistant Chawn — Ayuda",
+		"whatTitle": "Que es esto?",
+		"whatBody": "Assistant Chawn es un bot ligero de Discord instalable por el usuario, hecho para **MDs del Bot** y **Canales Privados** (MDs y grupos).",
+		"startTitle": "Primeros pasos",
+		"startLine1": "Haz clic en **Instalar** abajo para autorizar la app en tu cuenta de Discord.",
+		"startLine2": "Usa los comandos directamente en tus MDs con el bot o en cualquier MD privado o grupo.",
+		"startLine3": "Ejecuta {commands} para explorar todos los comandos por categoria.",
+		"installBtn": "Instalar",
+		"supportBtn": "Servidor de Soporte"
+	},
+	"commands": {
+		"title": "Explorador de Comandos",
+		"subtitle": "Selecciona una categoria para ver los comandos.",
+		"placeholder": "Selecciona una categoria",
+		"allLabel": "Todos los comandos",
+		"empty": "No se encontraron comandos en esta categoria.",
+		"footer": "Pagina {page} de {total} • {count} comandos",
+		"first": "primero",
+		"prev": "anterior",
+		"next": "siguiente",
+		"last": "ultimo"
+	},
+	"botinfo": {
+		"title": "Info del Bot",
+		"what": "Que es esto?",
+		"desc": "Assistant Chawn es una app instalable por el usuario para Discord con comandos y utilidades.",
+		"commands": "Comandos",
+		"uptime": "Tiempo activo",
+		"unknown": "desconocido",
+		"memory": "Memoria",
+		"memoryValue": "{rss} MB RSS ({heap} MB heap)",
+		"loc": "Lineas de codigo",
+		"deps": "Dependencias",
+		"websocket": "Websocket",
+		"runtime": "Entorno",
+		"measuring": "Midiendo...",
+		"footer": "Assistant Chawn — por The OpenUwU Project"
+	},
+	"github": {
+		"btn": "Repositorio en GitHub",
+		"orgBtn": "OpenUwU",
+		"repoBtn": "Assistant Chawn"
+	},
+	"install": {
+		"installBtn": "Instalar"
+	},
+	"support": {
+		"serverBtn": "Servidor de Soporte"
+	},
+	"color": {
+		"invalidHex": "Color hexadecimal invalido. Usa 6 digitos hexadecimales como `ffcc99`.",
+		"defaultName": "Color",
+		"hex": "Hex",
+		"rgb": "RGB",
+		"hsl": "HSL",
+		"brightened": "Aclarado",
+		"na": "N/D",
+		"fetchError": "No se pudo obtener la informacion del color."
+	},
+	"country": {
+		"missingName": "Por favor, indica el nombre de un pais.",
+		"unknown": "Desconocido",
+		"capital": "Capital",
+		"region": "Region",
+		"population": "Poblacion",
+		"area": "Superficie",
+		"currency": "Moneda",
+		"callingCode": "Codigo telefonico",
+		"tld": "Dominio (TLD)",
+		"notFound": "No se encontro el pais `{name}`."
+	},
+	"element": {
+		"missingQuery": "Por favor, indica un elemento.",
+		"atomicNumber": "Numero atomico",
+		"atomicMass": "Masa atomica",
+		"period": "Periodo",
+		"phase": "Estado",
+		"discoveredBy": "Descubierto por",
+		"notFound": "No se encontro el elemento `{query}`."
+	},
+	"githubuser": {
+		"missingUsername": "Por favor, indica un nombre de usuario de GitHub.",
+		"defaultType": "Usuario",
+		"type": "Tipo",
+		"repos": "Repositorios",
+		"gists": "Gists",
+		"followers": "Seguidores",
+		"following": "Siguiendo",
+		"company": "Empresa",
+		"location": "Ubicacion",
+		"openProfile": "Ver perfil",
+		"notFound": "No se encontro el usuario de GitHub `{username}`."
+	},
+	"imdb": {
+		"missingTitle": "Por favor, indica el titulo de una pelicula o serie.",
+		"na": "N/D",
+		"rated": "Clasificacion",
+		"runtime": "Duracion",
+		"genres": "Generos",
+		"director": "Director",
+		"ratings": "Calificaciones",
+		"imdbBtn": "IMDb",
+		"notFound": "No hay resultados en IMDb para `{title}`."
+	},
+	"npm": {
+		"missingPackage": "Por favor, indica el nombre de un paquete.",
+		"unknown": "desconocida",
+		"version": "Version",
+		"author": "Autor",
+		"downloads1y": "Descargas (1a)",
+		"keywords": "Palabras clave",
+		"npmBtn": "npm",
+		"notFound": "No se encontro el paquete de npm `{pkg}`."
+	},
+	"steam": {
+		"missingGame": "Por favor, indica el titulo de un juego.",
+		"price": "Precio",
+		"freeOrUnknown": "Gratis / Desconocido",
+		"developers": "Desarrolladores",
+		"publishers": "Editores",
+		"websiteBtn": "Sitio web",
+		"notFound": "No se encontro el juego de Steam `{game}`."
+	},
+	"weather": {
+		"missingLocation": "Por favor, indica una ubicacion.",
+		"title": "Clima — {location}",
+		"unknown": "Desconocido",
+		"condition": "Condicion",
+		"temperature": "Temperatura",
+		"feelsLike": "(Sensacion termica de {feels}°{deg})",
+		"humidity": "Humedad",
+		"wind": "Viento",
+		"notFound": "No se pudo encontrar el clima para `{location}`."
+	},
+	"wikipedia": {
+		"missingTopic": "Por favor, indica un tema.",
+		"readBtn": "Leer en Wikipedia",
+		"notFound": "No se encontro ningun articulo de Wikipedia para `{topic}`."
+	}
+}

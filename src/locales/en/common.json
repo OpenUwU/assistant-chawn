@@ -1,0 +1,11 @@
+{
+	"errorTitle": "Something Went Wrong!",
+	"commandError": "Something went wrong running that command.",
+	"interactionError": "Something went wrong handling that interaction.",
+	"cooldown": "Slow down — try again in {seconds}s.",
+	"unsupportedContext": "This bot only works in Bot DMs and Private Channels.",
+	"expired": "This interaction has expired. Please run the command again.",
+	"notYourCommand": "You cannot interact with someone else's command.",
+	"lyricsFetchError": "Something went wrong fetching lyrics. Try again shortly.",
+	"noGifsAvailable": "No GIFs available for this action."
+}

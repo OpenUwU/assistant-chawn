@@ -1,0 +1,22 @@
+services:
+  ui-bot:
+    build: .
+    container_name: ui-bot
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    volumes:
+      - ./data/db:/app/data/db
+    mem_limit: 160m
+    memswap_limit: 160m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

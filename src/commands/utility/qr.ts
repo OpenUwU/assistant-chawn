@@ -5,16 +5,29 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { decodeQrRgba, encodeQrMatrix } from "../../lib/qr.js";
 import {
-	ApplicationIntegrationType,
-	AttachmentBuilder,
-	InteractionContextType,
+	attachmentOption,
+	mediaGallery,
+	slashCommand,
+	stringOption,
+	subcommand,
+} from "../../discord/builders.js";
+import type { BotClient } from "../../discord/client.js";
+import {
+	type APIInteraction,
+	type AttachmentFile,
 	MessageFlags,
-	SlashCommandBuilder,
-} from "discord.js";
-import encodeQR from "qr";
-import decodeQR from "qr/decode.js";
-import sharp from "sharp";
+} from "../../discord/types.js";
+import { matrixToGif } from "../../lib/gif.js";
+import { resolveLocale, t } from "../../lib/i18n.js";
+import {
+	editReply,
+	getAttachmentOption,
+	getStringOption,
+	getSubcommand,
+} from "../../lib/interactions.js";
+import { decodePng } from "../../lib/png.js";
 import type { Command } from "../../types/index.js";
 import {
 	baseContainer,
@@ -25,17 +38,14 @@ import {
 import { logger } from "../../utils/logger.js";
 
 function buildQrBuffer(text: string): Buffer {
-	const gifBytes = encodeQR(text, "gif", { scale: 8 });
-	return Buffer.from(gifBytes);
+	const matrix = encodeQrMatrix(text);
+	return matrixToGif(matrix, 8);
 }
 
-async function scanQrFromBuffer(buffer: Buffer): Promise<string | null> {
-	const { data, info } = await sharp(buffer)
-		.ensureAlpha()
-		.raw()
-		.toBuffer({ resolveWithObject: true });
+function scanQrFromBuffer(buffer: Buffer): string | null {
 	try {
-		return decodeQR({ width: info.width, height: info.height, data });
+		const { width, height, data } = decodePng(buffer);
+		return decodeQrRgba(data, width, height);
 	} catch {
 		return null;
 	}
@@ -47,99 +57,107 @@ function trimText(text: string, max: number): string {
 
 function isValidUrl(url: string): boolean {
 	try {
-		new URL(url);
-		return true;
+		const parsed = new URL(url);
+		return parsed.protocol === "http:" || parsed.protocol === "https:";
 	} catch {
 		return false;
 	}
 }
 
 const command: Command = {
-	data: new SlashCommandBuilder()
-		.setName("qr")
-		.setDescription("QR code tools.")
-		.addSubcommand((sub) =>
-			sub
-				.setName("scan")
-				.setDescription("Scan a QR code from an image.")
-				.addAttachmentOption((o) =>
-					o
-						.setName("image")
-						.setDescription("Image containing a QR code")
-						.setRequired(true),
-				),
-		)
-		.addSubcommand((sub) =>
-			sub
-				.setName("url")
-				.setDescription("Generate a QR code for a URL.")
-				.addStringOption((o) =>
-					o
-						.setName("url")
-						.setDescription("URL to encode")
-						.setRequired(true),
-				),
-		)
-		.addSubcommand((sub) =>
-			sub
-				.setName("text")
-				.setDescription("Generate a QR code for any text.")
-				.addStringOption((o) =>
-					o
-						.setName("text")
-						.setDescription("Text to encode (max 500 chars)")
-						.setRequired(true)
-						.setMaxLength(500),
-				),
-		)
-		.setIntegrationTypes(
-			ApplicationIntegrationType.UserInstall,
-			ApplicationIntegrationType.GuildInstall,
-		)
-		.setContexts(
-			InteractionContextType.Guild,
-			InteractionContextType.BotDM,
-			InteractionContextType.PrivateChannel,
-		),
+	data: slashCommand(["utility", "qr"], "QR code tools.", [
+		subcommand("scan", "Scan a QR code from an image.", [
+			attachmentOption("image", "Image containing a QR code", true),
+		]),
+		subcommand("url", "Generate a QR code for a URL.", [
+			stringOption("url", "URL to encode", true),
+		]),
+		subcommand("text", "Generate a QR code for any text.", [
+			stringOption("text", "Text to encode (max 500 chars)", true, {
+				maxLength: 500,
+			}),
+		]),
+	]),
+	cooldown: 10_000,
 
-	execute: async (interaction) => {
-		const sub = interaction.options.getSubcommand();
+	execute: async (interaction: APIInteraction, client: BotClient) => {
+		const locale = resolveLocale(interaction);
+		const sub = getSubcommand(interaction);
 
 		if (sub === "scan") {
-			const attachment = interaction.options.getAttachment("image", true);
+			const attachment = getAttachmentOption(interaction, "image");
 
-			if (!attachment.contentType?.startsWith("image/")) {
-				await interaction.editReply({
+			if (!attachment?.content_type?.startsWith("image/")) {
+				await editReply(interaction, client, {
 					components: [
-						errorContainer("You must provide a valid image attachment."),
+						errorContainer(t(locale, "utility.qr.invalidImage"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});
 				return;
 			}
 
-			const res = await fetch(attachment.url);
-			const buffer = Buffer.from(await res.arrayBuffer());
-			const result = await scanQrFromBuffer(buffer);
+			let imageUrl = attachment.url;
+			if (attachment.proxy_url) {
+				try {
+					const u = new URL(attachment.proxy_url);
+					u.searchParams.set("format", "png");
+					imageUrl = u.toString();
+				} catch {
+					imageUrl = attachment.proxy_url;
+				}
+			}
+
+			let buffer: Buffer;
+			try {
+				const res = await fetch(imageUrl, {
+					signal: AbortSignal.timeout(10_000),
+				});
+				if (!res.ok) {
+					await res.body?.cancel().catch(() => {});
+					await editReply(interaction, client, {
+						components: [
+							errorContainer(t(locale, "utility.qr.downloadError"), locale),
+						],
+						flags: MessageFlags.IsComponentsV2,
+					});
+					return;
+				}
+				buffer = Buffer.from(await res.arrayBuffer());
+			} catch (err) {
+				logger.error(`QR scan download error: ${err}`);
+				await editReply(interaction, client, {
+					components: [
+						errorContainer(t(locale, "utility.qr.downloadError"), locale),
+					],
+					flags: MessageFlags.IsComponentsV2,
+				});
+				return;
+			}
+
+			const result = scanQrFromBuffer(buffer);
 
 			if (!result) {
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer("Could not find a QR code in the image."),
+						errorContainer(t(locale, "utility.qr.notFound"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});
 				return;
 			}
 
-			await interaction.editReply({
+			const safeResult = trimText(
+				result.replace(/`{3,}/g, (match) => match.split("").join("\u200b")),
+				1900,
+			);
+			await editReply(interaction, client, {
 				components: [
-					baseContainer()
-						.addTextDisplayComponents(TextDisplay("### QR Scan Result"))
-						.addSeparatorComponents(Separator())
-						.addTextDisplayComponents(
-							TextDisplay(`\`\`\`\n${trimText(result, 1900)}\n\`\`\``),
-						),
+					baseContainer([
+						TextDisplay(`### ${t(locale, "utility.qr.scanTitle")}`),
+						Separator(),
+						TextDisplay(`\`\`\`\n${safeResult}\n\`\`\``),
+					]),
 				],
 				flags: MessageFlags.IsComponentsV2,
 			});
@@ -147,14 +165,12 @@ const command: Command = {
 		}
 
 		if (sub === "url") {
-			const url = interaction.options.getString("url", true);
+			const url = getStringOption(interaction, "url") ?? "";
 
 			if (!isValidUrl(url)) {
-				await interaction.editReply({
+				await editReply(interaction, client, {
 					components: [
-						errorContainer(
-							"Invalid URL — must start with `http://` or `https://`.",
-						),
+						errorContainer(t(locale, "utility.qr.invalidUrl"), locale),
 					],
 					flags: MessageFlags.IsComponentsV2,
 				});
@@ -163,17 +179,29 @@ const command: Command = {
 
 			try {
 				const buffer = buildQrBuffer(url);
-				const attachment = new AttachmentBuilder(buffer, {
+				const file: AttachmentFile = {
 					name: "qr.gif",
-				});
+					data: buffer,
+					contentType: "image/gif",
+				};
 
-				await interaction.editReply({
-					files: [attachment],
-				});
+				await editReply(
+					interaction,
+					client,
+					{
+						components: [
+							mediaGallery([{ media: { url: "attachment://qr.gif" } }]),
+						],
+						flags: MessageFlags.IsComponentsV2,
+					},
+					[file],
+				);
 			} catch (err) {
 				logger.error(`QR url error: ${err}`);
-				await interaction.editReply({
-					components: [errorContainer("Failed to generate QR code.")],
+				await editReply(interaction, client, {
+					components: [
+						errorContainer(t(locale, "utility.qr.generateError"), locale),
+					],
 					flags: MessageFlags.IsComponentsV2,
 				});
 			}
@@ -181,21 +209,33 @@ const command: Command = {
 		}
 
 		if (sub === "text") {
-			const text = interaction.options.getString("text", true);
+			const text = getStringOption(interaction, "text") ?? "";
 
 			try {
 				const buffer = buildQrBuffer(text);
-				const attachment = new AttachmentBuilder(buffer, {
+				const file: AttachmentFile = {
 					name: "qr.gif",
-				});
+					data: buffer,
+					contentType: "image/gif",
+				};
 
-				await interaction.editReply({
-					files: [attachment],
-				});
+				await editReply(
+					interaction,
+					client,
+					{
+						components: [
+							mediaGallery([{ media: { url: "attachment://qr.gif" } }]),
+						],
+						flags: MessageFlags.IsComponentsV2,
+					},
+					[file],
+				);
 			} catch (err) {
 				logger.error(`QR text error: ${err}`);
-				await interaction.editReply({
-					components: [errorContainer("Failed to generate QR code.")],
+				await editReply(interaction, client, {
+					components: [
+						errorContainer(t(locale, "utility.qr.generateError"), locale),
+					],
 					flags: MessageFlags.IsComponentsV2,
 				});
 			}
