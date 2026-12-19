@@ -25,5 +25,10 @@
 		"trxUnactivated": "Nicht aktiviertes Konto (kein On-Chain-Guthaben)",
 		"xrpUnactivated": "Konto im XRP Ledger nicht aktiviert",
 		"xlmUnfunded": "Konto auf Stellar nicht gedeckt"
+	},
+	"trending": {
+		"title": "Trends auf CoinGecko",
+		"empty": "Keine Trend-Coins gefunden.",
+		"fetchError": "Abrufen der Trends fehlgeschlagen."
 	}
 }

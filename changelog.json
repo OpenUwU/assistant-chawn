@@ -1,5 +1,17 @@
 [
 	{
+		"version": "2.3.0",
+		"date": "2026-12-20",
+		"title": "Dev Utilities, CoinGecko Trending & AniList Characters",
+		"changes": [
+			"Added `/utility http` to explain HTTP status codes and common causes",
+			"Added `/utility case` to convert text across `camelCase`, `PascalCase`, `snake_case`, `kebab-case`, `CONSTANT_CASE`, and `Title Case`",
+			"Added `/crypto trending` for live CoinGecko trending coins",
+			"Added `/info docker` for Docker Hub image stats and pulls",
+			"Added `/info character` for AniList character lookups with `Collapsible` bio"
+		]
+	},
+	{
 		"version": "2.2.0",
 		"date": "2026-12-20",
 		"title": "Steam Overhaul & 11 New Utility/Info Commands",

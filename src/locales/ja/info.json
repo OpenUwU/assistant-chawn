@@ -250,5 +250,23 @@
 		"subjects": "テーマ",
 		"details": "概要とテーマ",
 		"openBtn": "Open Library で開く"
+	},
+	"docker": {
+		"invalid": "`image` または `namespace/image` 形式で入力してください。",
+		"notFound": "Docker Hub イメージ `{image}` が見つかりませんでした。",
+		"noDesc": "説明はありません。",
+		"pulls": "プル数",
+		"stars": "スター",
+		"updated": "最終更新",
+		"openBtn": "Docker Hub で開く"
+	},
+	"character": {
+		"missingName": "キャラクター名を入力してください。",
+		"notFound": "`{name}` のキャラクターが見つかりませんでした。",
+		"native": "原語名",
+		"favorites": "お気に入り",
+		"appearances": "登場作品",
+		"bio": "プロフィール",
+		"openBtn": "AniList で開く"
 	}
 }

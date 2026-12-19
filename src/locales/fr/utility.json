@@ -388,5 +388,16 @@
 		"tracking": "suivi",
 		"paramsLabel": "Paramètres ({count})",
 		"openBtn": "Ouvrir l'URL nettoyée"
+	},
+	"http": {
+		"invalid": "Indiquez un code HTTP entre 100 et 599.",
+		"category": "Catégorie",
+		"meaning": "Signification",
+		"causes": "Causes fréquentes",
+		"uncommon": "Code HTTP peu courant ou personnalisé."
+	},
+	"case": {
+		"title": "Convertisseur de casse",
+		"empty": "Veuillez fournir un texte à convertir."
 	}
 }

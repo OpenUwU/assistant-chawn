@@ -25,5 +25,10 @@
 		"trxUnactivated": "असक्रिय खाता (ऑन-चेन बैलेंस नहीं)",
 		"xrpUnactivated": "XRP Ledger पर खाता सक्रिय नहीं है",
 		"xlmUnfunded": "Stellar पर खाते में फंड नहीं है"
+	},
+	"trending": {
+		"title": "CoinGecko पर ट्रेंडिंग",
+		"empty": "कोई ट्रेंडिंग कॉइन नहीं मिला।",
+		"fetchError": "ट्रेंडिंग कॉइन लाने में विफल।"
 	}
 }

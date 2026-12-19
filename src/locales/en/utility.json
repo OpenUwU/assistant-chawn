@@ -388,5 +388,16 @@
 		"tracking": "tracking",
 		"paramsLabel": "Query Parameters ({count})",
 		"openBtn": "Open Clean URL"
+	},
+	"http": {
+		"invalid": "Provide an HTTP status code between 100 and 599.",
+		"category": "Category",
+		"meaning": "Meaning",
+		"causes": "Common Causes",
+		"uncommon": "Uncommon or custom HTTP status code."
+	},
+	"case": {
+		"title": "Case Converter",
+		"empty": "Please provide text to convert."
 	}
 }

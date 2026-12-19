@@ -25,5 +25,10 @@
 		"trxUnactivated": "未有効化アカウント（オンチェーン残高なし）",
 		"xrpUnactivated": "XRP Ledger上で有効化されていないアカウント",
 		"xlmUnfunded": "Stellar上で資金が入金されていないアカウント"
+	},
+	"trending": {
+		"title": "CoinGecko トレンド",
+		"empty": "トレンドのコインが見つかりませんでした。",
+		"fetchError": "トレンド情報の取得に失敗しました。"
 	}
 }

@@ -250,5 +250,23 @@
 		"subjects": "Sujets",
 		"details": "Résumé et sujets",
 		"openBtn": "Ouvrir sur Open Library"
+	},
+	"docker": {
+		"invalid": "Utilisez le format `image` ou `utilisateur/image`.",
+		"notFound": "Image Docker Hub `{image}` introuvable.",
+		"noDesc": "Aucune description.",
+		"pulls": "Téléchargements",
+		"stars": "Étoiles",
+		"updated": "Mis à jour",
+		"openBtn": "Ouvrir sur Docker Hub"
+	},
+	"character": {
+		"missingName": "Veuillez indiquer un nom de personnage.",
+		"notFound": "Aucun personnage AniList trouvé pour `{name}`.",
+		"native": "Nom original",
+		"favorites": "Favoris",
+		"appearances": "Apparaît dans",
+		"bio": "Biographie",
+		"openBtn": "Ouvrir sur AniList"
 	}
 }

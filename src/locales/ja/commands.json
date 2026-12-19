@@ -862,6 +862,26 @@
 		"steam.user": {
 			"name": "user",
 			"description": "Steam ユーザープロフィールを検索します（APIキー必要）。"
+		},
+		"utility.http": {
+			"name": "http",
+			"description": "HTTP ステータスコードと主な原因を解説します。"
+		},
+		"utility.case": {
+			"name": "case",
+			"description": "camelCase・snake_case・kebab-case などに一括変換します。"
+		},
+		"crypto.trending": {
+			"name": "trending",
+			"description": "CoinGecko のトレンドコインを表示します。"
+		},
+		"info.docker": {
+			"name": "docker",
+			"description": "Docker Hub のパブリックイメージを検索します。"
+		},
+		"info.character": {
+			"name": "character",
+			"description": "AniList でアニメ・マンガのキャラクターを検索します。"
 		}
 	}
 }

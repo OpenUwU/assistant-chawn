@@ -250,5 +250,23 @@
 		"subjects": "Subjects",
 		"details": "Summary & Subjects",
 		"openBtn": "Open on Open Library"
+	},
+	"docker": {
+		"invalid": "Use `image` (e.g. `nginx`) or `namespace/image` format.",
+		"notFound": "Docker Hub image `{image}` not found.",
+		"noDesc": "No description provided.",
+		"pulls": "Pulls",
+		"stars": "Stars",
+		"updated": "Last Updated",
+		"openBtn": "Open on Docker Hub"
+	},
+	"character": {
+		"missingName": "Please provide a character name.",
+		"notFound": "No AniList character found for `{name}`.",
+		"native": "Native Name",
+		"favorites": "Favorites",
+		"appearances": "Appears In",
+		"bio": "Biography",
+		"openBtn": "Open on AniList"
 	}
 }

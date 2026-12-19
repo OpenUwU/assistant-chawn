@@ -388,5 +388,16 @@
 		"tracking": "Tracking",
 		"paramsLabel": "Parameter ({count})",
 		"openBtn": "Bereinigte URL öffnen"
+	},
+	"http": {
+		"invalid": "Gib einen HTTP-Statuscode zwischen 100 und 599 an.",
+		"category": "Kategorie",
+		"meaning": "Bedeutung",
+		"causes": "Häufige Ursachen",
+		"uncommon": "Ungewöhnlicher oder benutzerdefinierter HTTP-Statuscode."
+	},
+	"case": {
+		"title": "Schreibweisen-Konverter",
+		"empty": "Bitte gib einen Text zum Konvertieren an."
 	}
 }

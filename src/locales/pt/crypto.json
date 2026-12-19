@@ -25,5 +25,10 @@
 		"trxUnactivated": "Conta não ativada (sem saldo on-chain)",
 		"xrpUnactivated": "Conta não ativada no XRP Ledger",
 		"xlmUnfunded": "Conta sem fundos na Stellar"
+	},
+	"trending": {
+		"title": "Em alta no CoinGecko",
+		"empty": "Nenhuma moeda em alta encontrada.",
+		"fetchError": "Falha ao buscar tendências."
 	}
 }

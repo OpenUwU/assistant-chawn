@@ -388,5 +388,16 @@
 		"tracking": "rastreamento",
 		"paramsLabel": "Parâmetros ({count})",
 		"openBtn": "Abrir URL limpa"
+	},
+	"http": {
+		"invalid": "Informe um código HTTP entre 100 e 599.",
+		"category": "Categoria",
+		"meaning": "Significado",
+		"causes": "Causas comuns",
+		"uncommon": "Código HTTP incomum ou personalizado."
+	},
+	"case": {
+		"title": "Conversor de formato",
+		"empty": "Informe um texto para converter."
 	}
 }

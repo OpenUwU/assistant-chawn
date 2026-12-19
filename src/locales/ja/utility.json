@@ -388,5 +388,16 @@
 		"tracking": "トラッキング",
 		"paramsLabel": "クエリパラメータ ({count})",
 		"openBtn": "クリーン URL を開く"
+	},
+	"http": {
+		"invalid": "100〜599 の HTTP ステータスコードを入力してください。",
+		"category": "カテゴリ",
+		"meaning": "意味",
+		"causes": "主な原因",
+		"uncommon": "一般的でない、またはカスタムの HTTP ステータスコードです。"
+	},
+	"case": {
+		"title": "ケース変換",
+		"empty": "変換するテキストを入力してください。"
 	}
 }

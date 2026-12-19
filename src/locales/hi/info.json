@@ -250,5 +250,23 @@
 		"subjects": "विषय",
 		"details": "सारांश और विषय",
 		"openBtn": "Open Library पर खोलें"
+	},
+	"docker": {
+		"invalid": "`image` या `namespace/image` फ़ॉर्मेट का उपयोग करें।",
+		"notFound": "Docker Hub इमेज `{image}` नहीं मिली।",
+		"noDesc": "कोई विवरण नहीं।",
+		"pulls": "पुल्स",
+		"stars": "स्टार्स",
+		"updated": "अंतिम अपडेट",
+		"openBtn": "Docker Hub पर खोलें"
+	},
+	"character": {
+		"missingName": "कृपया किसी किरदार का नाम दें।",
+		"notFound": "`{name}` के लिए कोई AniList किरदार नहीं मिला।",
+		"native": "मूल नाम",
+		"favorites": "पसंदीदा",
+		"appearances": "प्रमुख उपस्थिति",
+		"bio": "परिचय",
+		"openBtn": "AniList पर खोलें"
 	}
 }

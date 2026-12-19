@@ -862,6 +862,26 @@
 		"steam.user": {
 			"name": "user",
 			"description": "Steam उपयोगकर्ता प्रोफ़ाइल खोजें (API कुंजी आवश्यक)।"
+		},
+		"utility.http": {
+			"name": "http",
+			"description": "किसी भी HTTP स्टेटस कोड और उसके कारणों को समझाएँ।"
+		},
+		"utility.case": {
+			"name": "case",
+			"description": "टेक्स्ट को camelCase, snake_case, kebab-case आदि में बदलें।"
+		},
+		"crypto.trending": {
+			"name": "trending",
+			"description": "CoinGecko पर अभी के ट्रेंडिंग कॉइन देखें।"
+		},
+		"info.docker": {
+			"name": "docker",
+			"description": "Docker Hub की सार्वजनिक इमेज खोजें।"
+		},
+		"info.character": {
+			"name": "character",
+			"description": "AniList पर एनीमे या मंगा किरदार खोजें।"
 		}
 	}
 }

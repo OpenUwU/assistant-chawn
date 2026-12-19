@@ -862,6 +862,26 @@
 		"steam.user": {
 			"name": "usuario",
 			"description": "Consulte um perfil de usuário do Steam (requer API key)."
+		},
+		"utility.http": {
+			"name": "http",
+			"description": "Explica um código de status HTTP e suas causas."
+		},
+		"utility.case": {
+			"name": "case",
+			"description": "Converte texto entre camelCase, snake_case, kebab-case e mais."
+		},
+		"crypto.trending": {
+			"name": "trending",
+			"description": "Veja as moedas em alta no CoinGecko agora."
+		},
+		"info.docker": {
+			"name": "docker",
+			"description": "Consulta uma imagem pública do Docker Hub."
+		},
+		"info.character": {
+			"name": "character",
+			"description": "Busca um personagem de anime ou mangá no AniList."
 		}
 	}
 }

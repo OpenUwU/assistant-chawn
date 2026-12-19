@@ -862,6 +862,26 @@
 		"steam.user": {
 			"name": "nutzer",
 			"description": "Suche ein Steam-Profil (benötigt API-Key)."
+		},
+		"utility.http": {
+			"name": "http",
+			"description": "Erklärt einen HTTP-Statuscode und häufige Ursachen."
+		},
+		"utility.case": {
+			"name": "case",
+			"description": "Konvertiert Text in camelCase, snake_case, kebab-case usw."
+		},
+		"crypto.trending": {
+			"name": "trending",
+			"description": "Zeigt aktuelle Trend-Coins auf CoinGecko."
+		},
+		"info.docker": {
+			"name": "docker",
+			"description": "Sucht ein öffentliches Docker-Hub-Image."
+		},
+		"info.character": {
+			"name": "character",
+			"description": "Sucht einen Anime-/Manga-Charakter auf AniList."
 		}
 	}
 }
