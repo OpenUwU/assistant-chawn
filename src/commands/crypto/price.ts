@@ -40,9 +40,31 @@ export interface CoinEntry {
 	name: string;
 }
 
-const coins: CoinEntry[] = JSON.parse(
+interface IndexedCoinEntry extends CoinEntry {
+	idLower: string;
+	symbolLower: string;
+	nameLower: string;
+}
+
+const rawCoins: CoinEntry[] = JSON.parse(
 	readFileSync(join(process.cwd(), "data", "coins.json"), "utf8"),
 ) as CoinEntry[];
+
+const coins: IndexedCoinEntry[] = rawCoins.map((c) => ({
+	...c,
+	idLower: c.id.toLowerCase(),
+	symbolLower: c.symbol.toLowerCase(),
+	nameLower: c.name.toLowerCase(),
+}));
+
+const COIN_BY_ID = new Map<string, CoinEntry>();
+const COIN_BY_SYMBOL = new Map<string, CoinEntry>();
+const COIN_BY_NAME = new Map<string, CoinEntry>();
+for (const c of coins) {
+	if (!COIN_BY_ID.has(c.idLower)) COIN_BY_ID.set(c.idLower, c);
+	if (!COIN_BY_SYMBOL.has(c.symbolLower)) COIN_BY_SYMBOL.set(c.symbolLower, c);
+	if (!COIN_BY_NAME.has(c.nameLower)) COIN_BY_NAME.set(c.nameLower, c);
+}
 
 interface CurrencyEntry {
 	code: string;
@@ -162,35 +184,35 @@ function formatChangePercent(change: number | undefined): string {
 }
 
 function matchCoinsForAutocomplete(query: string): CoinEntry[] {
-	const list = coins as CoinEntry[];
-	if (!query) return list.slice(0, 25);
+	if (!query) return coins.slice(0, 25);
 
 	const exactSymbol: CoinEntry[] = [];
 	const exactOther: CoinEntry[] = [];
 	const prefixMatch: CoinEntry[] = [];
 	const substringMatch: CoinEntry[] = [];
 
-	for (const coin of list) {
-		const sym = coin.symbol.toLowerCase();
-		const name = coin.name.toLowerCase();
-		const id = coin.id.toLowerCase();
+	for (const coin of coins) {
+		const sym = coin.symbolLower;
+		const name = coin.nameLower;
+		const id = coin.idLower;
 
 		if (sym === query) {
 			exactSymbol.push(coin);
+			if (exactSymbol.length >= 25) break;
 		} else if (id === query || name === query) {
-			exactOther.push(coin);
+			if (exactOther.length < 25) exactOther.push(coin);
 		} else if (
 			sym.startsWith(query) ||
 			name.startsWith(query) ||
 			id.startsWith(query)
 		) {
-			prefixMatch.push(coin);
+			if (prefixMatch.length < 25) prefixMatch.push(coin);
 		} else if (
 			sym.includes(query) ||
 			name.includes(query) ||
 			id.includes(query)
 		) {
-			substringMatch.push(coin);
+			if (substringMatch.length < 25) substringMatch.push(coin);
 		}
 	}
 
@@ -229,15 +251,9 @@ async function resolveCoin(input: string): Promise<CoinEntry | null> {
 	const q = input.trim().toLowerCase();
 	if (!q) return null;
 
-	const list = coins as CoinEntry[];
-	const byId = list.find((c) => c.id.toLowerCase() === q);
-	if (byId) return byId;
-
-	const bySymbol = list.find((c) => c.symbol.toLowerCase() === q);
-	if (bySymbol) return bySymbol;
-
-	const byName = list.find((c) => c.name.toLowerCase() === q);
-	if (byName) return byName;
+	const local =
+		COIN_BY_ID.get(q) ?? COIN_BY_SYMBOL.get(q) ?? COIN_BY_NAME.get(q);
+	if (local) return local;
 
 	const searchUrl = `${COINGECKO_BASE}/search?query=${encodeURIComponent(input.trim())}`;
 	const data = await fetchJson<CoinGeckoSearchResponse>(searchUrl, {}, 10_000);
@@ -251,10 +267,17 @@ async function resolveCoin(input: string): Promise<CoinEntry | null> {
 		return null;
 	}
 
+	const id = top.id.trim();
+	const name = top.name.trim().slice(0, 100);
+	const symbol = top.symbol.trim().slice(0, 30).toUpperCase();
+	if (!id || !name || !symbol) {
+		return null;
+	}
+
 	return {
-		id: top.id,
-		symbol: top.symbol.toUpperCase(),
-		name: top.name,
+		id,
+		symbol,
+		name,
 	};
 }
 
@@ -318,10 +341,12 @@ const command: Command = {
 			return;
 		}
 
-		const choices = matchCoinsForAutocomplete(query).map((coin) => ({
-			name: `${coin.name} (${coin.symbol})`.slice(0, 100),
-			value: coin.id,
-		}));
+		const choices = matchCoinsForAutocomplete(query)
+			.filter((coin) => coin.id && coin.id.length <= 100)
+			.map((coin) => ({
+				name: (`${coin.name} (${coin.symbol})`.trim() || coin.id).slice(0, 100),
+				value: coin.id,
+			}));
 		await respondAutocomplete(interaction, client, choices);
 	},
 

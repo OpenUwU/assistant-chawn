@@ -168,7 +168,7 @@ function buildFeaturesText(
 		}
 	}
 
-	return lines.join("\n");
+	return lines.join("\n").slice(0, 3900);
 }
 
 function buildGuildIconUrl(
@@ -268,10 +268,7 @@ const command: Command = {
 
 	execute: async (interaction, client) => {
 		const locale = resolveLocale(interaction);
-		const rawInvite = getStringOption(interaction, "invite");
-		if (!rawInvite) {
-			return;
-		}
+		const rawInvite = getStringOption(interaction, "invite") ?? "";
 
 		const code = extractInviteCode(rawInvite);
 		if (!code) {
@@ -341,7 +338,7 @@ const command: Command = {
 
 		const session: ServerSession = {
 			guildName: guild.name,
-			description: truncate(guild.description ?? none, 1024),
+			description: truncate(guild.description || none, 1024),
 			iconUrl: buildGuildIconUrl(guild.id, guild.icon),
 			bannerUrl: buildGuildBannerUrl(guild.id, guild.banner),
 			infoText: infoLines.join("\n"),

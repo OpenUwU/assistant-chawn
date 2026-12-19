@@ -16,8 +16,10 @@ interface CacheEntry<T> {
 export class MemoryCache<T> {
 	private store = new Map<string, CacheEntry<T>>();
 	private sweepInterval: NodeJS.Timeout | null = null;
+	private readonly maxSize: number;
 
-	constructor(sweepIntervalMs = 60000) {
+	constructor(sweepIntervalMs = 60000, maxSize = 10_000) {
+		this.maxSize = maxSize;
 		if (sweepIntervalMs > 0) {
 			this.sweepInterval = setInterval(() => this.sweep(), sweepIntervalMs);
 			// Allow process to exit even if sweep is pending
@@ -40,7 +42,29 @@ export class MemoryCache<T> {
 	}
 
 	set(key: string, value: T, ttlMs?: number): void {
-		const expiresAt = ttlMs !== undefined ? Date.now() + ttlMs : null;
+		let expiresAt: number | null = null;
+		if (ttlMs !== undefined) {
+			if (!Number.isFinite(ttlMs)) {
+				expiresAt = null;
+			} else if (ttlMs <= 0) {
+				this.store.delete(key);
+				return;
+			} else {
+				expiresAt = Date.now() + ttlMs;
+			}
+		}
+
+		if (this.store.has(key)) {
+			this.store.delete(key);
+		} else if (this.maxSize > 0 && this.store.size >= this.maxSize) {
+			this.sweep();
+			while (this.store.size >= this.maxSize) {
+				const oldestKey = this.store.keys().next().value;
+				if (oldestKey === undefined) break;
+				this.store.delete(oldestKey);
+			}
+		}
+
 		this.store.set(key, { value, expiresAt });
 	}
 
@@ -93,5 +117,6 @@ export class MemoryCache<T> {
 			clearInterval(this.sweepInterval);
 			this.sweepInterval = null;
 		}
+		this.store.clear();
 	}
 }

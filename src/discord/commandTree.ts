@@ -118,22 +118,23 @@ export function buildDeployPayload(
 				description: cmd.data.description,
 			};
 			if (cmd.data.options !== undefined) {
-				subOpt.options = cmd.data.options;
+				subOpt.options = cmd.data.options.slice(0, 25);
 			}
-			groupOpt.options!.push(subOpt);
+			if (groupOpt.options!.length < 25) {
+				groupOpt.options!.push(subOpt);
+			}
 		}
 
 		payload.push({
-			name: root,
-			description: `${root} commands`,
+			name: root.toLowerCase().slice(0, 32),
+			description: `${root} commands`.slice(0, 100),
 			type: ApplicationCommandType.ChatInput,
 			integration_types: [ApplicationIntegrationType.UserInstall],
 			contexts: [
-				InteractionContextType.Guild,
 				InteractionContextType.BotDM,
 				InteractionContextType.PrivateChannel,
 			],
-			options,
+			options: options.slice(0, 25),
 		});
 	}
 

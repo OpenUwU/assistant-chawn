@@ -56,26 +56,14 @@ function formatCategoryLabel(
 	return category.charAt(0).toUpperCase() + category.slice(1);
 }
 
-const CATALOG_CACHE_KEY = "commands:byCategory";
-
-function getCatalogByCategory(
-	client: BotClient,
-): Map<string, CommandCatalogEntry[]> {
-	const cached = client.cache.get(CATALOG_CACHE_KEY) as
-		Map<string, CommandCatalogEntry[]> | undefined;
-	if (cached) return cached;
-
-	const map = new Map<string, CommandCatalogEntry[]>();
-	for (const entry of commandCatalog) {
-		const existing = map.get(entry.category);
-		if (existing) {
-			existing.push(entry);
-		} else {
-			map.set(entry.category, [entry]);
-		}
+const CATALOG_BY_CATEGORY = new Map<string, CommandCatalogEntry[]>();
+for (const entry of commandCatalog) {
+	const existing = CATALOG_BY_CATEGORY.get(entry.category);
+	if (existing) {
+		existing.push(entry);
+	} else {
+		CATALOG_BY_CATEGORY.set(entry.category, [entry]);
 	}
-	client.cache.set(CATALOG_CACHE_KEY, map);
-	return map;
 }
 
 const AVAILABLE_CATEGORIES: string[] = [
@@ -90,13 +78,13 @@ export function isCommandCategory(value: string): value is CommandCategory {
 }
 
 export function getFilteredCommands(
-	client: BotClient,
+	_client: BotClient,
 	category: CommandCategory,
 ): CommandCatalogEntry[] {
 	if (category === "all") {
 		return commandCatalog;
 	}
-	return getCatalogByCategory(client).get(category) ?? [];
+	return CATALOG_BY_CATEGORY.get(category) ?? [];
 }
 
 function formatCommandEntry(
@@ -125,14 +113,20 @@ export function buildCommandsBrowser(
 ): APIMessageComponent[] {
 	const items = getFilteredCommands(client, category);
 	const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-	const page = Math.max(0, Math.min(totalPages - 1, requestedPage));
+	const safeRequestedPage = Number.isFinite(requestedPage)
+		? Math.trunc(requestedPage)
+		: 0;
+	const page = Math.max(0, Math.min(totalPages - 1, safeRequestedPage));
 	const start = page * PAGE_SIZE;
 	const slice = items.slice(start, start + PAGE_SIZE);
 
 	const categoryOptions: SelectOption[] = AVAILABLE_CATEGORIES.slice(0, 25).map(
 		(cat) => ({
-			label: formatCategoryLabel(cat, locale),
-			value: cat,
+			label: (formatCategoryLabel(cat, locale) || cat || "Category").slice(
+				0,
+				100,
+			),
+			value: (cat || "all").slice(0, 100),
 			default: category === cat,
 		}),
 	);
@@ -142,7 +136,7 @@ export function buildCommandsBrowser(
 		TextDisplay(t(locale, "info.commands.subtitle")),
 		ActionRow([
 			SelectMenu(
-				t(locale, "info.commands.placeholder"),
+				t(locale, "info.commands.placeholder").slice(0, 150),
 				categoryOptions,
 				buildCustomId("cmd_cat", userId, sessionId),
 				1,
@@ -151,19 +145,21 @@ export function buildCommandsBrowser(
 		]),
 	]);
 
-	const bodyText =
+	const emptyText = t(locale, "info.commands.empty");
+	const bodyText = (
 		slice.length > 0
 			? slice
 					.map((entry, idx) =>
 						formatCommandEntry(entry, start + idx + 1, client, locale),
 					)
 					.join("\n\n")
-			: t(locale, "info.commands.empty");
+			: emptyText
+	).slice(0, 4000);
 
 	const bottomContainer = baseContainer([
-		TextDisplay(`### ${formatCategoryLabel(category, locale)}`),
+		TextDisplay(`### ${formatCategoryLabel(category, locale).slice(0, 3900)}`),
 		Separator(),
-		TextDisplay(bodyText),
+		TextDisplay(bodyText || emptyText),
 		Separator(),
 		TextDisplay(
 			t(locale, "info.commands.footer", {
@@ -174,27 +170,27 @@ export function buildCommandsBrowser(
 		),
 		ActionRow([
 			secondaryButton(
-				t(locale, "info.commands.first"),
+				t(locale, "info.commands.first").slice(0, 80),
 				buildCustomId("cmd_first", userId, `${sessionId}:${page}`),
 				page <= 0,
 			),
 			secondaryButton(
-				t(locale, "info.commands.prev"),
+				t(locale, "info.commands.prev").slice(0, 80),
 				buildCustomId("cmd_prev", userId, `${sessionId}:${page}`),
 				page <= 0,
 			),
 			secondaryButton(
-				`${page + 1}/${totalPages}`,
+				`${page + 1}/${totalPages}`.slice(0, 80),
 				buildCustomId("cmd_page", userId, sessionId),
 				true,
 			),
 			secondaryButton(
-				t(locale, "info.commands.next"),
+				t(locale, "info.commands.next").slice(0, 80),
 				buildCustomId("cmd_next", userId, `${sessionId}:${page}`),
 				page >= totalPages - 1,
 			),
 			secondaryButton(
-				t(locale, "info.commands.last"),
+				t(locale, "info.commands.last").slice(0, 80),
 				buildCustomId("cmd_last", userId, `${sessionId}:${page}`),
 				page >= totalPages - 1,
 			),

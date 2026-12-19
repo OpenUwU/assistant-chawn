@@ -274,5 +274,24 @@
 	},
 	"advice": {
 		"failed": "Failed to fetch advice right now."
+	},
+	"tag": {
+		"invalidName": "Tag name must be 1-{max} characters with no line breaks.",
+		"invalidContent": "Tag content must be 1-{max} characters.",
+		"alreadyExists": "Tag `{name}` already exists. Use `/tag edit` or `/tag set`.",
+		"notFound": "Tag `{name}` was not found.",
+		"limitReached": "You reached the limit of {max} tags. Delete one first.",
+		"created": "Saved tag `{name}` ({count}/{max}).",
+		"updated": "Updated tag `{name}` ({count}/{max}).",
+		"renamed": "Renamed tag `{oldName}` to `{newName}`.",
+		"deleted": "Deleted tag `{name}` ({count}/{max}).",
+		"cleared": "Deleted {count} tag(s).",
+		"empty": "You don't have any saved tags yet. Use `/tag set` to create one.",
+		"listTitle": "Your Tags ({count}/{max})",
+		"usesCount": "{count} uses",
+		"usesLabel": "Uses",
+		"lengthLabel": "Length",
+		"createdLabel": "Created",
+		"updatedLabel": "Updated"
 	}
 }

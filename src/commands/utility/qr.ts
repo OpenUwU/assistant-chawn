@@ -37,6 +37,8 @@ import {
 } from "../../utils/components.js";
 import { logger } from "../../utils/logger.js";
 
+const MAX_QR_IMAGE_BYTES = 10 * 1024 * 1024;
+
 function buildQrBuffer(text: string): Buffer {
 	const matrix = encodeQrMatrix(text);
 	return matrixToGif(matrix, 8);
@@ -87,7 +89,10 @@ const command: Command = {
 		if (sub === "scan") {
 			const attachment = getAttachmentOption(interaction, "image");
 
-			if (!attachment?.content_type?.startsWith("image/")) {
+			if (
+				!attachment?.content_type?.startsWith("image/") ||
+				attachment.size > MAX_QR_IMAGE_BYTES
+			) {
 				await editReply(interaction, client, {
 					components: [
 						errorContainer(t(locale, "utility.qr.invalidImage"), locale),

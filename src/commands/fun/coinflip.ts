@@ -27,7 +27,8 @@ const command: Command = {
 	execute: async (interaction, client) => {
 		const locale = resolveLocale(interaction);
 		const rawCount = getIntegerOption(interaction, "count") ?? 1;
-		const count = Math.max(1, Math.min(10, rawCount));
+		const safeCount = Number.isFinite(rawCount) ? Math.trunc(rawCount) : 1;
+		const count = Math.max(1, Math.min(10, safeCount));
 
 		if (count === 1) {
 			const side =

@@ -216,9 +216,7 @@ async function fetchEthWallet(address: string): Promise<WalletResult> {
 		[address, "latest"],
 	);
 
-	const balance = balRes.result
-		? bigIntUnitsToNumber(BigInt(balRes.result), 18)
-		: 0;
+	const balance = balRes.result ? bigIntUnitsToNumber(balRes.result, 18) : 0;
 
 	return { chain: CHAINS.ETH, address, balance };
 }

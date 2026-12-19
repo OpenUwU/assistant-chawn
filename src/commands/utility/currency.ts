@@ -299,6 +299,15 @@ const command: Command = {
 		}
 
 		const result = amount * rate;
+		if (!Number.isFinite(result)) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.currency.invalidAmount"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2,
+			});
+			return;
+		}
 		const formattedResult = formatConvertedAmount(result);
 		const fromName = CURRENCY_BY_CODE.get(fromCode)?.name;
 		const toName = CURRENCY_BY_CODE.get(toCode)?.name;

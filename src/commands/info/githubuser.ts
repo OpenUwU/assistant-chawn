@@ -77,12 +77,24 @@ const command: Command = {
 				.filter(Boolean)
 				.join("\n");
 
-			const header = TextDisplay(`### ${user.name ?? username}`);
+			const header = TextDisplay(
+				`### ${(user.name || username).slice(0, 200)}`,
+			);
 			const body = TextDisplay(details.slice(0, 3800));
+			const rawAvatar = user.avatar?.trim();
 			const avatarUrl =
-				user.avatar && /^https?:\/\//i.test(user.avatar) ? user.avatar : null;
+				rawAvatar &&
+				/^https?:\/\/\S+$/i.test(rawAvatar) &&
+				rawAvatar.length <= 2048
+					? rawAvatar
+					: null;
+			const rawProfile = user.url?.trim();
 			const profileUrl =
-				user.url && /^https?:\/\//i.test(user.url) ? user.url : null;
+				rawProfile &&
+				/^https?:\/\/\S+$/i.test(rawProfile) &&
+				rawProfile.length <= 512
+					? rawProfile
+					: null;
 			const children = [
 				avatarUrl
 					? baseSection([header, body], Thumbnail("GitHub avatar", avatarUrl))

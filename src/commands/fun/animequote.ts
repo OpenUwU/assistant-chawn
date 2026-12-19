@@ -6,7 +6,8 @@
  */
 
 import { randomInt } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { slashCommand, stringOption } from "../../discord/builders.js";
 import type { Command } from "../../discord/client.js";
@@ -45,18 +46,21 @@ const QUOTES_DIR = join(DATA_DIR, "quotes");
 
 let cachedEntries: AnimeIndexEntry[] | null = null;
 let cachedUniqueIds: number[] | null = null;
+let cachedIdSet: Set<number> | null = null;
 let cachedTitleMap: Map<string, number> | null = null;
 let cachedCharEntries: Array<[string, number[]]> | null = null;
 
 function ensureAnimeIndex(): {
 	entries: AnimeIndexEntry[];
 	uniqueIds: number[];
+	idSet: Set<number>;
 	titleMap: Map<string, number>;
 } {
-	if (cachedEntries && cachedUniqueIds && cachedTitleMap) {
+	if (cachedEntries && cachedUniqueIds && cachedIdSet && cachedTitleMap) {
 		return {
 			entries: cachedEntries,
 			uniqueIds: cachedUniqueIds,
+			idSet: cachedIdSet,
 			titleMap: cachedTitleMap,
 		};
 	}
@@ -65,13 +69,14 @@ function ensureAnimeIndex(): {
 	const idSet = new Set<number>();
 	const titleMap = new Map<string, number>();
 
-	if (existsSync(CACHE_PATH)) {
+	if (existsSync(CACHE_PATH) && existsSync(QUOTES_DIR)) {
 		try {
+			const availableFiles = new Set(readdirSync(QUOTES_DIR));
 			const raw = readFileSync(CACHE_PATH, "utf8");
 			const parsed = JSON.parse(raw) as Record<string, number | null>;
 			for (const [title, id] of Object.entries(parsed)) {
 				if (!title || typeof id !== "number" || !Number.isFinite(id)) continue;
-				if (!existsSync(join(QUOTES_DIR, `${id}.json`))) continue;
+				if (!availableFiles.has(`${id}.json`)) continue;
 				const lower = title.toLowerCase();
 				entries.push({ title, lower, id });
 				idSet.add(id);
@@ -87,20 +92,21 @@ function ensureAnimeIndex(): {
 	entries.sort((a, b) => a.title.localeCompare(b.title));
 	cachedEntries = entries;
 	cachedUniqueIds = Array.from(idSet);
+	cachedIdSet = idSet;
 	cachedTitleMap = titleMap;
 
 	return {
 		entries: cachedEntries,
 		uniqueIds: cachedUniqueIds,
+		idSet: cachedIdSet,
 		titleMap: cachedTitleMap,
 	};
 }
 
-function readQuotesFile(id: number): AnimeQuotesFile | null {
+async function readQuotesFile(id: number): Promise<AnimeQuotesFile | null> {
 	const filePath = join(QUOTES_DIR, `${id}.json`);
-	if (!existsSync(filePath)) return null;
 	try {
-		const raw = readFileSync(filePath, "utf8");
+		const raw = await readFile(filePath, "utf8");
 		const parsed = JSON.parse(raw) as AnimeQuotesFile;
 		if (!Array.isArray(parsed.quotes) || parsed.quotes.length === 0) {
 			return null;
@@ -127,9 +133,9 @@ function getCharEntries(): Array<[string, number[]]> | null {
 	}
 }
 
-function findRandomQuoteByCharacter(
+async function findRandomQuoteByCharacter(
 	charLower: string,
-): { anime: string; character: string; quote: string } | null {
+): Promise<{ anime: string; character: string; quote: string } | null> {
 	const charEntries = getCharEntries();
 	if (!charEntries) return null;
 
@@ -144,21 +150,30 @@ function findRandomQuoteByCharacter(
 	if (matchingIds.size === 0) return null;
 
 	const idList = Array.from(matchingIds);
-	const chosenId = idList[randomInt(idList.length)]!;
-	const fileData = readQuotesFile(chosenId);
-	if (!fileData) return null;
+	const attempts = Math.min(idList.length, 5);
+	for (let i = 0; i < attempts; i++) {
+		const idx = randomInt(idList.length);
+		const chosenId = idList[idx]!;
+		idList[idx] = idList[idList.length - 1]!;
+		idList.pop();
 
-	const matchingQuotes = fileData.quotes.filter((q) =>
-		q.character.toLowerCase().includes(charLower),
-	);
-	if (matchingQuotes.length === 0) return null;
+		const fileData = await readQuotesFile(chosenId);
+		if (!fileData) continue;
 
-	const picked = matchingQuotes[randomInt(matchingQuotes.length)]!;
-	return {
-		anime: fileData.name,
-		character: picked.character,
-		quote: picked.quote,
-	};
+		const matchingQuotes = fileData.quotes.filter((q) =>
+			q.character.toLowerCase().includes(charLower),
+		);
+		if (matchingQuotes.length === 0) continue;
+
+		const picked = matchingQuotes[randomInt(matchingQuotes.length)]!;
+		return {
+			anime: fileData.name,
+			character: picked.character,
+			quote: picked.quote,
+		};
+	}
+
+	return null;
 }
 
 const command: Command = {
@@ -220,7 +235,7 @@ const command: Command = {
 			getStringOption(interaction, "character") ?? ""
 		).trim();
 
-		const { entries, uniqueIds, titleMap } = ensureAnimeIndex();
+		const { entries, uniqueIds, idSet, titleMap } = ensureAnimeIndex();
 		if (uniqueIds.length === 0) {
 			await editReply(interaction, client, {
 				components: [
@@ -237,7 +252,11 @@ const command: Command = {
 			let targetId: number | null = null;
 			if (/^\d+$/.test(animeInput)) {
 				const numericId = Number(animeInput);
-				if (existsSync(join(QUOTES_DIR, `${numericId}.json`))) {
+				if (
+					Number.isSafeInteger(numericId) &&
+					(idSet.has(numericId) ||
+						existsSync(join(QUOTES_DIR, `${numericId}.json`)))
+				) {
 					targetId = numericId;
 				}
 			}
@@ -261,7 +280,7 @@ const command: Command = {
 				return;
 			}
 
-			const fileData = readQuotesFile(targetId);
+			const fileData = await readQuotesFile(targetId);
 			if (!fileData) {
 				await editReply(interaction, client, {
 					components: [
@@ -302,7 +321,9 @@ const command: Command = {
 				quote: item.quote,
 			};
 		} else if (characterInput) {
-			const found = findRandomQuoteByCharacter(characterInput.toLowerCase());
+			const found = await findRandomQuoteByCharacter(
+				characterInput.toLowerCase(),
+			);
 			if (!found) {
 				await editReply(interaction, client, {
 					components: [
@@ -320,7 +341,7 @@ const command: Command = {
 			picked = found;
 		} else {
 			const randomId = uniqueIds[randomInt(uniqueIds.length)]!;
-			const fileData = readQuotesFile(randomId);
+			const fileData = await readQuotesFile(randomId);
 			if (!fileData) {
 				await editReply(interaction, client, {
 					components: [

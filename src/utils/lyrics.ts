@@ -100,11 +100,12 @@ interface GeniusSection {
 
 export function syncedToPlain(synced: string | null): string | null {
 	if (!synced) return null;
-	return synced
+	const plain = synced
 		.split("\n")
 		.map((l) => l.replace(SYNCED_TIMESTAMP_RE, "").trim())
 		.filter(Boolean)
 		.join("\n");
+	return plain || null;
 }
 
 function cleanText(text: string): string {
@@ -190,7 +191,7 @@ export class LyricsFetcher {
 		const data = await fetchJsonSafe<LrclibCandidate[]>(
 			`https://lrclib.net/api/search?${params}`,
 		);
-		return data ?? [];
+		return Array.isArray(data) ? data : [];
 	}
 
 	/** Score candidates against a target duration (seconds). 100 = exact match. */
@@ -380,7 +381,8 @@ export class LyricsFetcher {
 		if (lyrics.synchronizedWordByWordLines?.length) {
 			const synced = lyrics.synchronizedWordByWordLines
 				.map(
-					(l) => `${lrcTime(l.start)} ${l.words.map((w) => w.word).join(" ")}`,
+					(l) =>
+						`${lrcTime(l.start)} ${l.words?.map((w) => w.word).join(" ") ?? ""}`,
 				)
 				.join("\n");
 			return { synced, plain: syncedToPlain(synced), source: "deezer" };
@@ -406,7 +408,13 @@ export class LyricsFetcher {
 		const songResult = searchData?.response?.sections?.find(
 			(s) => s.type === "song",
 		)?.hits?.[0]?.result;
-		if (!songResult?.path) return null;
+		if (
+			!songResult?.path ||
+			!songResult.path.startsWith("/") ||
+			songResult.path.startsWith("//")
+		) {
+			return null;
+		}
 
 		try {
 			const pageRes = await fetch(`https://genius.com${songResult.path}`, {

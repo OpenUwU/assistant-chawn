@@ -57,27 +57,31 @@ const command: Command = {
 			);
 			const unknown = t(locale, "info.country.unknown");
 
-			const header = TextDisplay(`### ${c.name ?? name}`);
+			const header = TextDisplay(`### ${(c.name || name).slice(0, 200)}`);
 			const currencyStr = c.currency?.name
 				? `${c.currency.name} (${c.currency.short ?? ""}${c.currency.symbol ? ` ${c.currency.symbol}` : ""})`
 				: unknown;
-			const details = TextDisplay(
-				[
-					`**${t(locale, "info.country.capital")}:** ${c.capital ?? unknown}`,
-					`**${t(locale, "info.country.region")}:** ${c.region ?? unknown}`,
-					`**${t(locale, "info.country.population")}:** ${c.population ?? unknown}`,
-					`**${t(locale, "info.country.area")}:** ${c.area ?? unknown}`,
-					`**${t(locale, "info.country.currency")}:** ${currencyStr}`,
-					c.calling_code
-						? `**${t(locale, "info.country.callingCode")}:** ${c.calling_code}`
-						: null,
-					c.domain ? `**${t(locale, "info.country.tld")}:** ${c.domain}` : null,
-				]
-					.filter(Boolean)
-					.join("\n"),
-			);
+			const detailsText = [
+				`**${t(locale, "info.country.capital")}:** ${c.capital ?? unknown}`,
+				`**${t(locale, "info.country.region")}:** ${c.region ?? unknown}`,
+				`**${t(locale, "info.country.population")}:** ${c.population ?? unknown}`,
+				`**${t(locale, "info.country.area")}:** ${c.area ?? unknown}`,
+				`**${t(locale, "info.country.currency")}:** ${currencyStr}`,
+				c.calling_code
+					? `**${t(locale, "info.country.callingCode")}:** ${c.calling_code}`
+					: null,
+				c.domain ? `**${t(locale, "info.country.tld")}:** ${c.domain}` : null,
+			]
+				.filter(Boolean)
+				.join("\n")
+				.slice(0, 3800);
+			const details = TextDisplay(detailsText || unknown);
 
-			const flagUrl = c.flag && /^https?:\/\//i.test(c.flag) ? c.flag : null;
+			const rawFlag = c.flag?.trim();
+			const flagUrl =
+				rawFlag && /^https?:\/\/\S+$/i.test(rawFlag) && rawFlag.length <= 2048
+					? rawFlag
+					: null;
 			const children = flagUrl
 				? [baseSection([header, details], Thumbnail("flag", flagUrl))]
 				: [header, Separator(), details];

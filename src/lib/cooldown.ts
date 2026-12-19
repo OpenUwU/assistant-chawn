@@ -23,6 +23,10 @@ export class Cooldown {
 	}
 
 	applyCooldown(userId: string, durationMs: number): void {
+		if (durationMs <= 0) {
+			this.cache.delete(userId);
+			return;
+		}
 		const expiresAt = Date.now() + durationMs;
 		this.cache.set(userId, expiresAt, durationMs);
 	}

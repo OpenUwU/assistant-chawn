@@ -37,11 +37,18 @@ interface CommandCatalogEntry {
 }
 
 function unescapeStringLiteral(raw: string): string {
-	return raw
-		.replace(/\\"/g, '"')
-		.replace(/\\n/g, "\n")
-		.replace(/\\t/g, "\t")
-		.replace(/\\\\/g, "\\");
+	return raw.replace(/\\(["nt\\])/g, (_, ch: string) => {
+		switch (ch) {
+			case '"':
+				return '"';
+			case "n":
+				return "\n";
+			case "t":
+				return "\t";
+			default:
+				return "\\";
+		}
+	});
 }
 
 function buildCommandCatalog(): CommandCatalogEntry[] {

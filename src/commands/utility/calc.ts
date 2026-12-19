@@ -464,10 +464,7 @@ const command: Command = {
 
 	execute: async (interaction, client) => {
 		const locale = resolveLocale(interaction);
-		const expression = getStringOption(interaction, "expression");
-		if (expression === null) {
-			return;
-		}
+		const expression = getStringOption(interaction, "expression") ?? "";
 
 		const trimmed = expression.trim();
 		if (!trimmed) {
@@ -490,8 +487,8 @@ const command: Command = {
 			});
 		} catch (error) {
 			const message =
-				error instanceof Error
-					? error.message
+				error instanceof Error && error.message
+					? error.message.slice(0, 3900)
 					: t(locale, "utility.calc.evalError");
 			await editReply(interaction, client, {
 				components: [errorContainer(message, locale)],

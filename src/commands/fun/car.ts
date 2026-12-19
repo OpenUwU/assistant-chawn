@@ -30,13 +30,21 @@ const command: Command = {
 		const locale = resolveLocale(interaction);
 		try {
 			const c = await popcatJson<PopcatCar>("/car");
-			if (!c.image) throw new Error("Missing car image");
+			const imageUrl = typeof c.image === "string" ? c.image.trim() : "";
+			if (
+				!imageUrl ||
+				!/^https?:\/\/\S+$/i.test(imageUrl) ||
+				imageUrl.length > 2048
+			) {
+				throw new Error("Missing car image");
+			}
+			const title = typeof c.title === "string" ? c.title.trim() : "";
 
 			await editReply(interaction, client, {
 				components: [
 					baseContainer([
-						...(c.title ? [TextDisplay(`### ${c.title.slice(0, 200)}`)] : []),
-						mediaGallery([{ media: { url: c.image } }]),
+						...(title ? [TextDisplay(`### ${title.slice(0, 200)}`)] : []),
+						mediaGallery([{ media: { url: imageUrl } }]),
 					]),
 				],
 				flags: MessageFlags.IsComponentsV2,

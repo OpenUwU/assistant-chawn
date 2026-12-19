@@ -26,10 +26,15 @@ interface CommandLocaleBundle {
 const ES_BUNDLE = esCommands as CommandLocaleBundle;
 const ES_LOCALES = ["es-ES", "es-419"] as const;
 
-function makeLocMap(value: string): Record<string, string> {
+function makeLocMap(
+	value: string,
+	maxLen: number,
+	lowercase = false,
+): Record<string, string> {
+	const normalized = (lowercase ? value.toLowerCase() : value).slice(0, maxLen);
 	const out: Record<string, string> = {};
 	for (const loc of ES_LOCALES) {
-		out[loc] = value;
+		out[loc] = normalized;
 	}
 	return out;
 }
@@ -43,26 +48,22 @@ function localizeOptions(
 		if (opt.type === 1 || opt.type === 2) {
 			const subPath = `${parentPath}.${opt.name}`;
 			const meta = ES_BUNDLE.commands[subPath];
-			if (meta?.name) opt.name_localizations = makeLocMap(meta.name);
+			if (meta?.name) opt.name_localizations = makeLocMap(meta.name, 32, true);
 			if (meta?.description) {
-				opt.description_localizations = makeLocMap(
-					meta.description.slice(0, 100),
-				);
+				opt.description_localizations = makeLocMap(meta.description, 100);
 			}
 			localizeOptions(opt.options, subPath);
 		} else {
 			const meta = ES_BUNDLE.options[opt.name];
-			if (meta?.name) opt.name_localizations = makeLocMap(meta.name);
+			if (meta?.name) opt.name_localizations = makeLocMap(meta.name, 32, true);
 			if (meta?.description) {
-				opt.description_localizations = makeLocMap(
-					meta.description.slice(0, 100),
-				);
+				opt.description_localizations = makeLocMap(meta.description, 100);
 			}
 			if (opt.choices) {
 				for (const choice of opt.choices) {
 					const locChoice = ES_BUNDLE.choices[String(choice.value)];
 					if (locChoice) {
-						choice.name_localizations = makeLocMap(locChoice.slice(0, 100));
+						choice.name_localizations = makeLocMap(locChoice, 100);
 					}
 				}
 			}
@@ -84,12 +85,13 @@ export function applyCommandLocalizations(
 	payload: RESTPostAPIApplicationCommandsJSONBody[],
 ): RESTPostAPIApplicationCommandsJSONBody[] {
 	for (const root of payload) {
+		const isChatInput = (root.type ?? 1) === 1;
 		const meta = ES_BUNDLE.commands[root.name];
-		if (meta?.name) root.name_localizations = makeLocMap(meta.name);
+		if (meta?.name) {
+			root.name_localizations = makeLocMap(meta.name, 32, isChatInput);
+		}
 		if (meta?.description) {
-			root.description_localizations = makeLocMap(
-				meta.description.slice(0, 100),
-			);
+			root.description_localizations = makeLocMap(meta.description, 100);
 		}
 		localizeOptions(root.options, root.name);
 	}

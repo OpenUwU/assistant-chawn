@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 const activeDbs: JsonDb<unknown>[] = [];
 
 export function flushAllDbs(): void {
-	for (const db of activeDbs) {
+	for (const db of [...activeDbs]) {
 		db.destroy();
 	}
 	activeDbs.length = 0;
@@ -110,6 +110,10 @@ export class JsonDb<T> {
 		if (this.flushInterval) {
 			clearInterval(this.flushInterval);
 			this.flushInterval = null;
+		}
+		const idx = activeDbs.indexOf(this as unknown as JsonDb<unknown>);
+		if (idx !== -1) {
+			activeDbs.splice(idx, 1);
 		}
 	}
 }

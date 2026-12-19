@@ -36,10 +36,11 @@ const command: Command = {
 			const data = await popcatJson<{ text?: string }>(
 				`/mock?text=${encodeURIComponent(text)}`,
 			);
-			if (!data.text) throw new Error("Empty mock result");
+			const mocked = typeof data.text === "string" ? data.text.trim() : "";
+			if (!mocked) throw new Error("Empty mock result");
 
 			await editReply(interaction, client, {
-				content: data.text.slice(0, 2000),
+				content: mocked.slice(0, 2000),
 			});
 		} catch {
 			await editReply(interaction, client, {

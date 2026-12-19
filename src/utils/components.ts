@@ -26,8 +26,9 @@ import {
 import { t } from "../lib/i18n.js";
 
 function parseColorEnv(raw: string | undefined, fallback: number): number {
-	if (!raw) return fallback;
-	const parsed = Number(raw);
+	const trimmed = raw?.trim();
+	if (!trimmed) return fallback;
+	const parsed = Number(trimmed);
 	return Number.isInteger(parsed) && parsed >= 0 && parsed <= 0xffffff
 		? parsed
 		: fallback;

@@ -61,22 +61,32 @@ const command: Command = {
 			const lines = [
 				s.description ? `> ${s.description.slice(0, 400)}` : null,
 				`**${t(locale, "info.steam.price")}:** ${s.price ?? t(locale, "info.steam.freeOrUnknown")}`,
-				s.developers?.length
+				Array.isArray(s.developers) && s.developers.length > 0
 					? `**${t(locale, "info.steam.developers")}:** ${s.developers.slice(0, 3).join(", ")}`
 					: null,
-				s.publishers?.length
+				Array.isArray(s.publishers) && s.publishers.length > 0
 					? `**${t(locale, "info.steam.publishers")}:** ${s.publishers.slice(0, 3).join(", ")}`
 					: null,
 			]
 				.filter(Boolean)
 				.join("\n");
 
+			const rawThumb = s.thumbnail?.trim();
 			const thumbUrl =
-				s.thumbnail && /^https?:\/\//i.test(s.thumbnail) ? s.thumbnail : null;
+				rawThumb &&
+				/^https?:\/\/\S+$/i.test(rawThumb) &&
+				rawThumb.length <= 2048
+					? rawThumb
+					: null;
+			const rawWebsite = s.website?.trim();
 			const websiteUrl =
-				s.website && /^https?:\/\//i.test(s.website) ? s.website : null;
+				rawWebsite &&
+				/^https?:\/\/\S+$/i.test(rawWebsite) &&
+				rawWebsite.length <= 512
+					? rawWebsite
+					: null;
 			const children = [
-				TextDisplay(`### ${s.name ?? game}`),
+				TextDisplay(`### ${(s.name || game).slice(0, 200)}`),
 				Separator(),
 				TextDisplay(lines.slice(0, 3800)),
 				...(thumbUrl ? [mediaGallery([{ media: { url: thumbUrl } }])] : []),
@@ -84,7 +94,10 @@ const command: Command = {
 					? [
 							Separator(),
 							ActionRow([
-								linkButton(t(locale, "info.steam.websiteBtn"), websiteUrl),
+								linkButton(
+									t(locale, "info.steam.websiteBtn").slice(0, 80),
+									websiteUrl,
+								),
 							]),
 						]
 					: []),

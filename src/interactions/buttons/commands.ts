@@ -88,7 +88,7 @@ async function handleCommandsPage(
 	if (action === "first") {
 		targetPage = 0;
 	} else if (action === "prev") {
-		targetPage = Math.max(0, info.index - 1);
+		targetPage = Math.min(totalPages - 1, Math.max(0, info.index - 1));
 	} else if (action === "next") {
 		targetPage = Math.min(totalPages - 1, info.index + 1);
 	} else if (action === "last") {

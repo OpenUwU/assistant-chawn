@@ -30,8 +30,97 @@ import { MemoryCache } from "./cache.js";
 const CUSTOM_ID_MAX_LENGTH = 100;
 const CUSTOM_ID_TTL_MS = 15 * 60 * 1000;
 const REF_PREFIX = "~ref:";
+const MESSAGE_CONTENT_MAX = 2000;
+const COMPONENTS_V2_MAX = 40;
 
 const customIdCache = new MemoryCache<string>(60_000);
+
+function truncateText(str: string, max: number): string {
+	if (str.length <= max) return str;
+	return `${str.slice(0, max - 3)}...`;
+}
+
+function countComponents(components: APIMessageComponent[]): number {
+	let count = 0;
+	for (const comp of components) {
+		count += 1;
+		if (comp.accessory) {
+			count += 1;
+			if (comp.accessory.components) {
+				count += countComponents(comp.accessory.components);
+			}
+		}
+		if (comp.components) {
+			count += countComponents(comp.components);
+		}
+	}
+	return count;
+}
+
+function capComponentsTree(
+	components: APIMessageComponent[],
+	budget: { remaining: number },
+): APIMessageComponent[] {
+	const result: APIMessageComponent[] = [];
+	for (const comp of components) {
+		if (budget.remaining <= 0) break;
+		budget.remaining -= 1;
+
+		let nextComp = comp;
+		if (comp.accessory && budget.remaining > 0) {
+			budget.remaining -= 1;
+			nextComp = { ...nextComp };
+		} else if (comp.accessory) {
+			const { accessory: _, ...rest } = nextComp;
+			nextComp = rest;
+		}
+
+		if (comp.components) {
+			nextComp = {
+				...nextComp,
+				components: capComponentsTree(comp.components, budget),
+			};
+		}
+
+		result.push(nextComp);
+	}
+	return result;
+}
+
+function sanitizeMessageData<
+	T extends {
+		content?: string | null;
+		components?: APIMessageComponent[] | null;
+		flags?: number;
+	},
+>(data: T): T {
+	let next = data;
+	if (
+		typeof data.content === "string" &&
+		data.content.length > MESSAGE_CONTENT_MAX
+	) {
+		next = {
+			...next,
+			content: truncateText(data.content, MESSAGE_CONTENT_MAX),
+		};
+	}
+
+	const isV2 = ((data.flags ?? 0) & MessageFlags.IsComponentsV2) !== 0;
+	if (
+		isV2 &&
+		Array.isArray(data.components) &&
+		countComponents(data.components) > COMPONENTS_V2_MAX
+	) {
+		next = {
+			...next,
+			components: capComponentsTree(data.components, {
+				remaining: COMPONENTS_V2_MAX,
+			}),
+		};
+	}
+
+	return next;
+}
 
 /**
  * Build a custom_id string within Discord's 100-character limit.
@@ -232,7 +321,7 @@ export async function replyInteraction(
 		interaction.token,
 		{
 			type: InteractionResponseType.ChannelMessageWithSource,
-			data,
+			data: sanitizeMessageData(data),
 		},
 		files,
 	);
@@ -247,7 +336,7 @@ export async function editReply(
 	return client.rest.editOriginalInteractionResponse(
 		client.applicationId,
 		interaction.token,
-		data,
+		sanitizeMessageData(data),
 		files,
 	);
 }
@@ -263,7 +352,7 @@ export async function updateInteraction(
 		interaction.token,
 		{
 			type: InteractionResponseType.UpdateMessage,
-			data,
+			data: sanitizeMessageData(data),
 		},
 		files,
 	);
@@ -274,12 +363,20 @@ export async function respondAutocomplete(
 	client: BotClient,
 	choices: APIApplicationCommandOptionChoice[],
 ): Promise<void> {
+	const sanitizedChoices = choices.slice(0, 25).map((choice) => ({
+		name: (choice.name || String(choice.value) || "-").slice(0, 100),
+		value:
+			typeof choice.value === "string"
+				? choice.value.slice(0, 100)
+				: choice.value,
+	}));
+
 	await client.rest.createInteractionResponse(
 		interaction.id,
 		interaction.token,
 		{
 			type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-			data: { choices },
+			data: { choices: sanitizedChoices },
 		} as unknown as APIInteractionResponse,
 	);
 }

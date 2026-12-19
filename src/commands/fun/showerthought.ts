@@ -26,8 +26,9 @@ const command: Command = {
 			const thought = data.result?.trim();
 			if (!thought) throw new Error("Empty showerthought");
 
-			const text = data.author
-				? `${thought.slice(0, 1850)}\n-# ${t(locale, "fun.showerthought.by", { author: data.author })}`.slice(
+			const author = data.author?.trim();
+			const text = author
+				? `${thought.slice(0, 1850)}\n-# ${t(locale, "fun.showerthought.by", { author: author.slice(0, 100) })}`.slice(
 						0,
 						2000,
 					)

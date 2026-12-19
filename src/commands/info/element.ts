@@ -59,24 +59,29 @@ const command: Command = {
 			);
 
 			const header = TextDisplay(
-				`### ${el.name ?? query} (${el.symbol ?? "?"})`,
+				`### ${(el.name || query).slice(0, 200)} (${(el.symbol || "?").slice(0, 20)})`,
 			);
-			const details = TextDisplay(
-				[
-					`**${t(locale, "info.element.atomicNumber")}:** ${el.atomic_number ?? "?"}`,
-					`**${t(locale, "info.element.atomicMass")}:** ${el.atomic_mass ?? "?"}`,
-					`**${t(locale, "info.element.period")}:** ${el.period ?? "?"} • **${t(locale, "info.element.phase")}:** ${el.phase ?? "?"}`,
-					el.discovered_by
-						? `**${t(locale, "info.element.discoveredBy")}:** ${el.discovered_by}`
-						: null,
-					el.summary ? `\n> ${el.summary.slice(0, 500)}` : null,
-				]
-					.filter(Boolean)
-					.join("\n"),
-			);
+			const detailsText = [
+				`**${t(locale, "info.element.atomicNumber")}:** ${el.atomic_number ?? "?"}`,
+				`**${t(locale, "info.element.atomicMass")}:** ${el.atomic_mass ?? "?"}`,
+				`**${t(locale, "info.element.period")}:** ${el.period ?? "?"} • **${t(locale, "info.element.phase")}:** ${el.phase ?? "?"}`,
+				el.discovered_by
+					? `**${t(locale, "info.element.discoveredBy")}:** ${el.discovered_by}`
+					: null,
+				el.summary ? `\n> ${el.summary.slice(0, 500)}` : null,
+			]
+				.filter(Boolean)
+				.join("\n")
+				.slice(0, 3800);
+			const details = TextDisplay(detailsText);
 
+			const rawImage = el.image?.trim();
 			const imageUrl =
-				el.image && /^https?:\/\//i.test(el.image) ? el.image : null;
+				rawImage &&
+				/^https?:\/\/\S+$/i.test(rawImage) &&
+				rawImage.length <= 2048
+					? rawImage
+					: null;
 			const children = imageUrl
 				? [baseSection([header, details], Thumbnail("element", imageUrl))]
 				: [header, Separator(), details];

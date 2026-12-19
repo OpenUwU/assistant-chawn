@@ -106,7 +106,6 @@ export class DiscordGateway {
 	private reconnectTimer: NodeJS.Timeout | null = null;
 	private invalidSessionTimer: NodeJS.Timeout | null = null;
 	private reconnectAttempts = 0;
-	private maxReconnectAttempts = 5;
 	private reconnectDelay = 1000;
 	private shouldReconnect = true;
 
@@ -263,7 +262,7 @@ export class DiscordGateway {
 		this.lastHeartbeatAck = true;
 		this.lastHeartbeatSentAt = 0;
 
-		if (!this.heartbeatInterval) {
+		if (!this.heartbeatInterval || this.heartbeatInterval <= 0) {
 			return;
 		}
 
@@ -286,6 +285,9 @@ export class DiscordGateway {
 	}
 
 	private sendHeartbeat(checkAck = true): void {
+		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+			return;
+		}
 		if (checkAck && !this.lastHeartbeatAck) {
 			console.warn("[Gateway] Heartbeat ACK not received, reconnecting");
 			this.reconnect();
@@ -427,7 +429,11 @@ export class DiscordGateway {
 			this.ws.readyState === WebSocket.OPEN ||
 			this.ws.readyState === WebSocket.CONNECTING
 		) {
-			this.ws.close(code, reason);
+			try {
+				this.ws.close(code, reason);
+			} catch {
+				// Ignore close errors on already-closing sockets
+			}
 		}
 		this.ws = null;
 	}
@@ -447,21 +453,17 @@ export class DiscordGateway {
 		// Non-1000/1001 close code preserves the session for RESUME
 		this.cleanupWebSocket(4000, "Reconnecting");
 
-		if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-			console.error(
-				`[Gateway] Max reconnect attempts (${this.maxReconnectAttempts}) reached`,
-			);
-			return;
-		}
-
 		this.reconnectAttempts++;
+		if (this.reconnectAttempts >= 3) {
+			this.resumeGatewayUrl = null;
+		}
 		const delay = Math.min(
-			this.reconnectDelay * 2 ** (this.reconnectAttempts - 1),
-			30_000,
+			this.reconnectDelay * 2 ** Math.min(this.reconnectAttempts - 1, 6),
+			60_000,
 		);
 
 		console.log(
-			`[Gateway] Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`,
+			`[Gateway] Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`,
 		);
 
 		this.reconnectTimer = setTimeout(() => {

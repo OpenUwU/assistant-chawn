@@ -21,10 +21,11 @@ const command: Command = {
 		const locale = resolveLocale(interaction);
 		try {
 			const data = await popcatJson<{ joke?: string }>("/joke");
-			if (!data.joke) throw new Error("Empty joke");
+			const joke = typeof data.joke === "string" ? data.joke.trim() : "";
+			if (!joke) throw new Error("Empty joke");
 
 			await editReply(interaction, client, {
-				content: data.joke.slice(0, 2000),
+				content: joke.slice(0, 2000),
 			});
 		} catch {
 			await editReply(interaction, client, {

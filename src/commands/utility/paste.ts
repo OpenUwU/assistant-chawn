@@ -121,14 +121,18 @@ async function createSourcebin(
 	}
 
 	const data = (await res.json()) as SourcebinPostResponse;
-	if (typeof data?.key !== "string" || !/^[a-zA-Z0-9_-]+$/.test(data.key)) {
+	if (
+		typeof data?.key !== "string" ||
+		data.key.length > 256 ||
+		!/^[a-zA-Z0-9_-]+$/.test(data.key)
+	) {
 		throw new Error(t(locale, "utility.paste.createError"));
 	}
 	return buildSourcebinUrls(data.key);
 }
 
 function isValidHttpUrl(url: string): boolean {
-	if (!url || /\s/.test(url)) return false;
+	if (!url || url.length > 512 || /\s/.test(url)) return false;
 	try {
 		const parsed = new URL(url);
 		return parsed.protocol === "http:" || parsed.protocol === "https:";
@@ -167,8 +171,8 @@ const command: Command = {
 			)
 			.slice(0, 25)
 			.map((lang) => ({
-				name: lang.name,
-				value: String(lang.id),
+				name: (lang.name.trim() || String(lang.id)).slice(0, 100),
+				value: String(lang.id).slice(0, 100),
 			}));
 
 		await respondAutocomplete(interaction, client, choices);

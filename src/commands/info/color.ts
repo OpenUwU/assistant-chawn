@@ -62,27 +62,29 @@ const command: Command = {
 			const accent = Number.parseInt(hexClean, 16);
 			const na = t(locale, "info.color.na");
 
-			const header = TextDisplay(
-				`### ${c.name ?? t(locale, "info.color.defaultName")} (${c.hex ?? ""})`,
-			);
-			const details = TextDisplay(
-				[
-					`**${t(locale, "info.color.hex")}:** \`${c.hex ?? na}\``,
-					`**${t(locale, "info.color.rgb")}:** \`${c.rgb ?? na}\``,
-					c.hsl_string
-						? `**${t(locale, "info.color.hsl")}:** \`${c.hsl_string}\``
-						: null,
-					c.brightened
-						? `**${t(locale, "info.color.brightened")}:** \`${c.brightened}\``
-						: null,
-				]
-					.filter(Boolean)
-					.join("\n"),
-			);
+			const headerText = `### ${c.name || t(locale, "info.color.defaultName")} (${c.hex ?? ""})`;
+			const header = TextDisplay(headerText.slice(0, 4000));
+			const detailsText = [
+				`**${t(locale, "info.color.hex")}:** \`${c.hex ?? na}\``,
+				`**${t(locale, "info.color.rgb")}:** \`${c.rgb ?? na}\``,
+				c.hsl_string
+					? `**${t(locale, "info.color.hsl")}:** \`${c.hsl_string}\``
+					: null,
+				c.brightened
+					? `**${t(locale, "info.color.brightened")}:** \`${c.brightened}\``
+					: null,
+			]
+				.filter(Boolean)
+				.join("\n")
+				.slice(0, 3800);
+			const details = TextDisplay(detailsText || na);
 
+			const rawColorImage = c.color_image?.trim();
 			const colorImage =
-				c.color_image && /^https?:\/\//i.test(c.color_image)
-					? c.color_image
+				rawColorImage &&
+				/^https?:\/\/\S+$/i.test(rawColorImage) &&
+				rawColorImage.length <= 2048
+					? rawColorImage
 					: null;
 			const children = colorImage
 				? [baseSection([header, details], Thumbnail("color", colorImage))]

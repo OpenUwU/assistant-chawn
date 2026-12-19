@@ -26,7 +26,9 @@ const command: Command = {
 		const locale = resolveLocale(interaction);
 		try {
 			const data = await popcatJson<{ ops1?: string; ops2?: string }>("/wyr");
-			if (!data.ops1 || !data.ops2) throw new Error("Empty WYR");
+			const ops1 = typeof data.ops1 === "string" ? data.ops1.trim() : "";
+			const ops2 = typeof data.ops2 === "string" ? data.ops2.trim() : "";
+			if (!ops1 || !ops2) throw new Error("Empty WYR");
 
 			await editReply(interaction, client, {
 				components: [
@@ -34,7 +36,7 @@ const command: Command = {
 						TextDisplay(`### ${t(locale, "fun.wyr.title")}`),
 						Separator(),
 						TextDisplay(
-							`**1.** ${data.ops1.slice(0, 1800)}\n**2.** ${data.ops2.slice(0, 1800)}`,
+							`**1.** ${ops1.slice(0, 1800)}\n**2.** ${ops2.slice(0, 1800)}`,
 						),
 					]),
 				],

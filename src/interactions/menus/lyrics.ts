@@ -75,9 +75,9 @@ const lyricsPickHandler: InteractionHandler = async (interaction, client) => {
 		return;
 	}
 
-	const plain = candidate.syncedLyrics
-		? syncedToPlain(candidate.syncedLyrics)
-		: candidate.plainLyrics;
+	const plain =
+		(candidate.syncedLyrics ? syncedToPlain(candidate.syncedLyrics) : null) ||
+		candidate.plainLyrics;
 
 	if (!plain) {
 		try {

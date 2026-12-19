@@ -1431,9 +1431,19 @@ function sampleGrid(
 			for (let c = 0; c < dimension; c++) {
 				const mx = c + 0.5;
 				const d = h6 * mx + h7 * my + h8;
+				if (Math.abs(d) < 1e-9) {
+					return null;
+				}
 				const ix = Math.round((h0 * mx + h1 * my + h2) / d);
 				const iy = Math.round((h3 * mx + h4 * my + h5) / d);
-				if (ix < 0 || ix >= width || iy < 0 || iy >= height) {
+				if (
+					!Number.isFinite(ix) ||
+					!Number.isFinite(iy) ||
+					ix < 0 ||
+					ix >= width ||
+					iy < 0 ||
+					iy >= height
+				) {
 					return null;
 				}
 				grid[r * dimension + c] = bin[iy * width + ix];
@@ -1454,7 +1464,14 @@ function sampleGrid(
 			const u = (c + 0.5 - 3.5) / span;
 			const ix = Math.round(baseX + u * dxU);
 			const iy = Math.round(baseY + u * dyU);
-			if (ix < 0 || ix >= width || iy < 0 || iy >= height) {
+			if (
+				!Number.isFinite(ix) ||
+				!Number.isFinite(iy) ||
+				ix < 0 ||
+				ix >= width ||
+				iy < 0 ||
+				iy >= height
+			) {
 				return null;
 			}
 			grid[r * dimension + c] = bin[iy * width + ix];

@@ -35,9 +35,10 @@ const command: Command = {
 
 	execute: async (interaction: APIInteraction, client: BotClient) => {
 		const locale = resolveLocale(interaction);
-		const uptime = client.uptime
-			? formatUptime(client.uptime)
-			: t(locale, "info.botinfo.unknown");
+		const uptime =
+			typeof client.uptime === "number" && Number.isFinite(client.uptime)
+				? formatUptime(Math.max(0, client.uptime))
+				: t(locale, "info.botinfo.unknown");
 
 		const avatarUrl = client.user?.avatar
 			? `https://cdn.discordapp.com/avatars/${client.user.id}/${client.user.avatar}.${client.user.avatar.startsWith("a_") ? "gif" : "png"}`

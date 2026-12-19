@@ -62,25 +62,32 @@ const command: Command = {
 			}
 
 			const deg = first.location?.degreetype ?? "C";
-			const locName = first.location?.name ?? location;
+			const locName = (first.location?.name || location).slice(0, 200);
 			const cur = first.current;
 			const unknown = t(locale, "info.weather.unknown");
 
 			const header = TextDisplay(
-				`### ${t(locale, "info.weather.title", { location: locName })}`,
+				`### ${t(locale, "info.weather.title", { location: locName })}`.slice(
+					0,
+					4000,
+				),
 			);
-			const details = TextDisplay(
-				[
-					`**${t(locale, "info.weather.condition")}:** ${cur.skytext ?? unknown}`,
-					`**${t(locale, "info.weather.temperature")}:** ${cur.temperature ?? "?"}°${deg} ${t(locale, "info.weather.feelsLike", { feels: cur.feelslike ?? "?", deg })}`,
-					`**${t(locale, "info.weather.humidity")}:** ${cur.humidity ?? "?"}%`,
-					`**${t(locale, "info.weather.wind")}:** ${cur.winddisplay ?? unknown}`,
-				].join("\n"),
-			);
+			const detailsText = [
+				`**${t(locale, "info.weather.condition")}:** ${cur.skytext ?? unknown}`,
+				`**${t(locale, "info.weather.temperature")}:** ${cur.temperature ?? "?"}°${deg} ${t(locale, "info.weather.feelsLike", { feels: cur.feelslike ?? "?", deg })}`,
+				`**${t(locale, "info.weather.humidity")}:** ${cur.humidity ?? "?"}%`,
+				`**${t(locale, "info.weather.wind")}:** ${cur.winddisplay ?? unknown}`,
+			]
+				.join("\n")
+				.slice(0, 3800);
+			const details = TextDisplay(detailsText);
 
+			const rawImage = cur.imageUrl?.trim();
 			const imageUrl =
-				cur.imageUrl && /^https?:\/\//i.test(cur.imageUrl)
-					? cur.imageUrl
+				rawImage &&
+				/^https?:\/\/\S+$/i.test(rawImage) &&
+				rawImage.length <= 2048
+					? rawImage
 					: null;
 			const children = imageUrl
 				? [baseSection([header, details], Thumbnail("weather", imageUrl))]

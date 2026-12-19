@@ -15,16 +15,24 @@ export class HttpError extends Error {
 	}
 }
 
+const MAX_JSON_BYTES = 5 * 1024 * 1024;
+
 export async function fetchJson<T>(
 	url: string,
 	init: RequestInit = {},
 	timeoutMs = 8000,
+	maxBytes = MAX_JSON_BYTES,
 ): Promise<T> {
+	const safeTimeout =
+		Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 8000;
 	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), timeoutMs);
+	const timer = setTimeout(() => controller.abort(), safeTimeout);
+	const signal = init.signal
+		? AbortSignal.any([init.signal, controller.signal])
+		: controller.signal;
 
 	try {
-		const res = await fetch(url, { ...init, signal: controller.signal });
+		const res = await fetch(url, { ...init, signal });
 		if (!res.ok) {
 			await res.body?.cancel().catch(() => {});
 			throw new HttpError(
@@ -32,7 +40,18 @@ export async function fetchJson<T>(
 				`Request to ${url} failed with status ${res.status}`,
 			);
 		}
-		return (await res.json()) as T;
+		const contentLength = Number(res.headers.get("content-length"));
+		if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+			await res.body?.cancel().catch(() => {});
+			throw new Error(
+				`Response from ${url} exceeds ${maxBytes} bytes (${contentLength})`,
+			);
+		}
+		const text = await res.text();
+		if (Buffer.byteLength(text, "utf8") > maxBytes) {
+			throw new Error(`Response from ${url} exceeds ${maxBytes} bytes`);
+		}
+		return JSON.parse(text) as T;
 	} finally {
 		clearTimeout(timer);
 	}

@@ -36,33 +36,44 @@ const command: Command = {
 		const locale = resolveLocale(interaction);
 		try {
 			const m = await popcatJson<PopcatMeme>("/meme");
-			const imageUrl = m.content?.image;
-			if (!imageUrl) throw new Error("Missing meme image");
+			const imageUrl =
+				typeof m.content?.image === "string" ? m.content.image.trim() : "";
+			if (
+				!imageUrl ||
+				!/^https?:\/\/\S+$/i.test(imageUrl) ||
+				imageUrl.length > 2048
+			) {
+				throw new Error("Missing meme image");
+			}
 
-			const sub = m.subreddit ? `r/${m.subreddit}` : "Reddit";
+			const sub = m.subreddit?.trim() ? `r/${m.subreddit.trim()}` : "Reddit";
+			const author = m.author?.trim();
 			const footer = [
 				sub,
-				m.author ? `u/${m.author}` : null,
+				author ? `u/${author}` : null,
 				m.content?.upvotes !== undefined
 					? t(locale, "fun.meme.upvotes", { count: m.content.upvotes })
 					: null,
 			]
 				.filter(Boolean)
-				.join(" • ");
+				.join(" • ")
+				.slice(0, 300);
 
+			const rawLink = typeof m.link === "string" ? m.link.trim() : "";
 			const hasValidLink =
-				typeof m.link === "string" && /^https?:\/\//i.test(m.link);
+				/^https?:\/\//i.test(rawLink) && rawLink.length <= 512;
+			const title = (
+				m.title?.trim() || t(locale, "fun.meme.fallbackTitle")
+			).slice(0, 200);
 
 			const children = [
-				TextDisplay(
-					`### ${(m.title ?? t(locale, "fun.meme.fallbackTitle")).slice(0, 200)}`,
-				),
+				TextDisplay(`### ${title}`),
 				mediaGallery([{ media: { url: imageUrl } }]),
 				TextDisplay(`-# ${footer}`),
 				...(hasValidLink
 					? [
 							Separator(),
-							ActionRow([linkButton(t(locale, "fun.meme.openPost"), m.link!)]),
+							ActionRow([linkButton(t(locale, "fun.meme.openPost"), rawLink)]),
 						]
 					: []),
 			];

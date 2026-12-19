@@ -28,7 +28,11 @@ import { logger } from "../utils/logger.js";
 const DISCORD_EPOCH = 1420070400000;
 
 function interactionAgeMs(id: string): number {
-	return Date.now() - (Number(BigInt(id) >> 22n) + DISCORD_EPOCH);
+	try {
+		return Date.now() - (Number(BigInt(id) >> 22n) + DISCORD_EPOCH);
+	} catch {
+		return -1;
+	}
 }
 
 let cachedOwnerRaw: string | undefined;
@@ -53,7 +57,6 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 	execute: async (interaction: APIInteraction, client: BotClient) => {
 		if (
 			interaction.context !== undefined &&
-			interaction.context !== InteractionContextType.Guild &&
 			interaction.context !== InteractionContextType.BotDM &&
 			interaction.context !== InteractionContextType.PrivateChannel
 		) {

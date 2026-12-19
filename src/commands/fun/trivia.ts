@@ -67,11 +67,18 @@ const command: Command = {
 				throw new Error("Empty trivia");
 			}
 
-			const question = decodeHtml(item.question).slice(0, 1500);
-			const answer = decodeHtml(item.correct_answer).slice(0, 500);
-			const category = decodeHtml(item.category);
+			const question = decodeHtml(item.question).trim().slice(0, 1500);
+			const answer = decodeHtml(item.correct_answer).trim().slice(0, 500);
+			if (!question || !answer) {
+				throw new Error("Empty trivia");
+			}
+			const category = decodeHtml(item.category ?? "General")
+				.trim()
+				.slice(0, 200);
+			const rawDiff = (item.difficulty ?? "unknown").trim();
 			const difficulty =
-				item.difficulty.charAt(0).toUpperCase() + item.difficulty.slice(1);
+				(rawDiff.charAt(0).toUpperCase() + rawDiff.slice(1)).slice(0, 50) ||
+				"Unknown";
 
 			const container = baseContainer([
 				TextDisplay(`### ${t(locale, "fun.trivia.title")}`),

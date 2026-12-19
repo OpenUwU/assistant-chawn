@@ -40,8 +40,9 @@ const command: Command = {
 		}
 
 		const { animated, name, id } = match.groups;
+		const safeId = id.slice(0, 32);
 		const ext = animated ? "gif" : "png";
-		const url = `https://cdn.discordapp.com/emojis/${id}.${ext}?quality=lossless&`;
+		const url = `https://cdn.discordapp.com/emojis/${safeId}.${ext}?quality=lossless&`;
 
 		await editReply(interaction, client, {
 			components: [

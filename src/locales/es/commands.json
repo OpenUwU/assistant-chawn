@@ -375,6 +375,46 @@
 		"utility.advice": {
 			"name": "consejo",
 			"description": "Obtén un consejo aleatorio."
+		},
+		"tag": {
+			"name": "etiqueta",
+			"description": "Guarda y envía etiquetas de texto personales (hasta 25)."
+		},
+		"tag.send": {
+			"name": "enviar",
+			"description": "Envía una de tus etiquetas guardadas"
+		},
+		"tag.set": {
+			"name": "guardar",
+			"description": "Crea o actualiza una etiqueta"
+		},
+		"tag.create": {
+			"name": "crear",
+			"description": "Crea una nueva etiqueta"
+		},
+		"tag.edit": {
+			"name": "editar",
+			"description": "Edita una etiqueta existente"
+		},
+		"tag.rename": {
+			"name": "renombrar",
+			"description": "Renombra una etiqueta existente"
+		},
+		"tag.info": {
+			"name": "info",
+			"description": "Ver detalles de una etiqueta"
+		},
+		"tag.list": {
+			"name": "lista",
+			"description": "Lista todas tus etiquetas guardadas"
+		},
+		"tag.delete": {
+			"name": "eliminar",
+			"description": "Elimina una etiqueta guardada"
+		},
+		"tag.clear": {
+			"name": "vaciar",
+			"description": "Elimina todas tus etiquetas guardadas"
 		}
 	},
 	"options": {
@@ -569,6 +609,14 @@
 		"character": {
 			"name": "personaje",
 			"description": "Filtro por nombre de personaje"
+		},
+		"content": {
+			"name": "contenido",
+			"description": "Contenido de texto de la etiqueta"
+		},
+		"new_name": {
+			"name": "nuevo_nombre",
+			"description": "Nuevo nombre de la etiqueta"
 		}
 	},
 	"choices": {

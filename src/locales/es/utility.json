@@ -274,5 +274,24 @@
 	},
 	"advice": {
 		"failed": "No se pudo obtener un consejo en este momento."
+	},
+	"tag": {
+		"invalidName": "El nombre de la etiqueta debe tener entre 1 y {max} caracteres sin saltos de línea.",
+		"invalidContent": "El contenido de la etiqueta debe tener entre 1 y {max} caracteres.",
+		"alreadyExists": "La etiqueta `{name}` ya existe. Usa `/tag edit` o `/tag set`.",
+		"notFound": "No se encontró la etiqueta `{name}`.",
+		"limitReached": "Alcanzaste el límite de {max} etiquetas. Elimina una primero.",
+		"created": "Etiqueta `{name}` guardada ({count}/{max}).",
+		"updated": "Etiqueta `{name}` actualizada ({count}/{max}).",
+		"renamed": "Etiqueta `{oldName}` renombrada a `{newName}`.",
+		"deleted": "Etiqueta `{name}` eliminada ({count}/{max}).",
+		"cleared": "Se eliminaron {count} etiqueta(s).",
+		"empty": "Aún no tienes etiquetas guardadas. Usa `/tag set` para crear una.",
+		"listTitle": "Tus Etiquetas ({count}/{max})",
+		"usesCount": "{count} usos",
+		"usesLabel": "Usos",
+		"lengthLabel": "Longitud",
+		"createdLabel": "Creada",
+		"updatedLabel": "Actualizada"
 	}
 }

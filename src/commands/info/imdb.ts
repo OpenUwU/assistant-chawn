@@ -62,18 +62,19 @@ const command: Command = {
 			);
 			const na = t(locale, "info.imdb.na");
 
+			const ratings = (Array.isArray(m.ratings) ? m.ratings : [])
+				.filter((r) => r?.source && r?.value)
+				.slice(0, 3)
+				.map((r) => `${r.source}: ${r.value}`);
 			const ratingText =
-				m.ratings && m.ratings.length > 0
-					? m.ratings
-							.slice(0, 3)
-							.map((r) => `${r.source}: ${r.value}`)
-							.join(" | ")
+				ratings.length > 0
+					? ratings.join(" | ")
 					: m.rating
 						? `IMDb: ${m.rating}`
 						: na;
 
 			const header = TextDisplay(
-				`### ${m.title ?? title}${m.year ? ` (${m.year})` : ""}`,
+				`### ${(m.title || title).slice(0, 200)}${m.year ? ` (${String(m.year).slice(0, 20)})` : ""}`,
 			);
 			const detailsText = [
 				m.plot ? `> ${m.plot.slice(0, 400)}` : null,
@@ -89,10 +90,18 @@ const command: Command = {
 				.slice(0, 3800);
 			const details = TextDisplay(detailsText);
 
+			const rawPoster = m.poster?.trim();
 			const posterUrl =
-				m.poster && /^https?:\/\//i.test(m.poster) ? m.poster : null;
+				rawPoster &&
+				/^https?:\/\/\S+$/i.test(rawPoster) &&
+				rawPoster.length <= 2048
+					? rawPoster
+					: null;
+			const rawImdb = m.imdburl?.trim();
 			const imdbUrl =
-				m.imdburl && /^https?:\/\//i.test(m.imdburl) ? m.imdburl : null;
+				rawImdb && /^https?:\/\/\S+$/i.test(rawImdb) && rawImdb.length <= 512
+					? rawImdb
+					: null;
 			const children = [
 				posterUrl
 					? baseSection([header, details], Thumbnail("poster", posterUrl))

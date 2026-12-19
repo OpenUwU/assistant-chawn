@@ -21,10 +21,11 @@ const command: Command = {
 		const locale = resolveLocale(interaction);
 		try {
 			const data = await popcatJson<{ fact?: string }>("/fact");
-			if (!data.fact) throw new Error("Empty fact");
+			const fact = typeof data.fact === "string" ? data.fact.trim() : "";
+			if (!fact) throw new Error("Empty fact");
 
 			await editReply(interaction, client, {
-				content: data.fact.slice(0, 2000),
+				content: fact.slice(0, 2000),
 			});
 		} catch {
 			await editReply(interaction, client, {

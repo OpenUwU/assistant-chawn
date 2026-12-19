@@ -54,7 +54,8 @@ function cleanUdText(text: string): string {
 }
 
 function truncate(text: string, max: number): string {
-	return text.length > max ? `${text.slice(0, max - 1)}...` : text;
+	if (text.length <= max) return text;
+	return max <= 3 ? text.slice(0, max) : `${text.slice(0, max - 3)}...`;
 }
 
 function isHttpUrl(url: string | undefined): url is string {
@@ -90,9 +91,13 @@ export function buildUdContainer(
 	const authorLine =
 		writtenTs !== null ? `>>> ${author} <t:${writtenTs}:F>` : `>>> ${author}`;
 	const word = entry.word ?? "";
-	const permalink = isHttpUrl(entry.permalink)
-		? entry.permalink
-		: `https://www.urbandictionary.com/define.php?term=${encodeURIComponent(word)}`;
+	const fallbackUrl = `https://www.urbandictionary.com/define.php?term=${encodeURIComponent(word.slice(0, 100))}`;
+	const permalink =
+		isHttpUrl(entry.permalink) && entry.permalink.length <= 512
+			? entry.permalink
+			: fallbackUrl.length <= 512
+				? fallbackUrl
+				: "https://www.urbandictionary.com";
 
 	const prev = secondaryButton(
 		t(locale, "utility.dictionary.prev"),

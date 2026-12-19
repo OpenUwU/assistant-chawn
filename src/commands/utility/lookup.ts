@@ -56,7 +56,7 @@ const command: Command = {
 
 			const domainPattern =
 				/^(https?:\/\/)?(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))+$/;
-			if (!domainPattern.test(domain)) {
+			if (domain.length > 253 || !domainPattern.test(domain)) {
 				await editReply(interaction, client, {
 					components: [
 						errorContainer(t(locale, "utility.lookup.invalidDomain"), locale),
@@ -169,7 +169,9 @@ const command: Command = {
 					await editReply(interaction, client, {
 						components: [
 							errorContainer(
-								data.message ?? t(locale, "utility.lookup.ipResolveError"),
+								(
+									data.message || t(locale, "utility.lookup.ipResolveError")
+								).slice(0, 1000),
 								locale,
 							),
 						],
@@ -179,29 +181,30 @@ const command: Command = {
 				}
 
 				const unknown = t(locale, "utility.lookup.unknown");
+				const field = (val?: string) => (val || unknown).slice(0, 500);
 				const container = baseContainer([
 					TextDisplay(
-						`### ${t(locale, "utility.lookup.ipTitle", { ip: data.query })}`,
+						`### ${t(locale, "utility.lookup.ipTitle", { ip: (data.query || ip).slice(0, 64) })}`,
 					),
 					Separator(),
 					TextDisplay(`**${t(locale, "utility.lookup.ipInfo")}**`),
 					TextDisplay(
-						`>>> **${t(locale, "utility.lookup.country")}:** ${data.country ?? unknown}`,
+						`>>> **${t(locale, "utility.lookup.country")}:** ${field(data.country)}`,
 					),
 					TextDisplay(
-						`>>> **${t(locale, "utility.lookup.region")}:** ${data.regionName ?? unknown}`,
+						`>>> **${t(locale, "utility.lookup.region")}:** ${field(data.regionName)}`,
 					),
 					TextDisplay(
-						`>>> **${t(locale, "utility.lookup.city")}:** ${data.city ?? unknown}`,
+						`>>> **${t(locale, "utility.lookup.city")}:** ${field(data.city)}`,
 					),
 					TextDisplay(
-						`>>> **${t(locale, "utility.lookup.timezone")}:** ${data.timezone ?? unknown}`,
+						`>>> **${t(locale, "utility.lookup.timezone")}:** ${field(data.timezone)}`,
 					),
 					TextDisplay(
-						`>>> **${t(locale, "utility.lookup.isp")}:** ${data.isp ?? unknown}`,
+						`>>> **${t(locale, "utility.lookup.isp")}:** ${field(data.isp)}`,
 					),
 					TextDisplay(
-						`>>> **${t(locale, "utility.lookup.asn")}:** ${data.as ?? unknown}`,
+						`>>> **${t(locale, "utility.lookup.asn")}:** ${field(data.as)}`,
 					),
 				]);
 

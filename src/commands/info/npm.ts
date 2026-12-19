@@ -57,7 +57,7 @@ const command: Command = {
 				`/npm?q=${encodeURIComponent(pkg)}`,
 			);
 
-			const name = data.name ?? pkg;
+			const name = data.name || pkg;
 			const lines = [
 				data.description ? `> ${data.description.slice(0, 300)}` : null,
 				`**${t(locale, "info.npm.version")}:** \`${data.version ?? t(locale, "info.npm.unknown")}\``,
@@ -74,21 +74,23 @@ const command: Command = {
 				.filter(Boolean)
 				.join("\n");
 
+			const npmUrl = `https://www.npmjs.com/package/${encodeURIComponent(name)}`;
+			const children = [
+				TextDisplay(`### ${name.slice(0, 200)}`),
+				Separator(),
+				TextDisplay(lines.slice(0, 3800)),
+				...(npmUrl.length <= 512
+					? [
+							Separator(),
+							ActionRow([
+								linkButton(t(locale, "info.npm.npmBtn").slice(0, 80), npmUrl),
+							]),
+						]
+					: []),
+			];
+
 			await editReply(interaction, client, {
-				components: [
-					baseContainer([
-						TextDisplay(`### ${name}`),
-						Separator(),
-						TextDisplay(lines.slice(0, 3800)),
-						Separator(),
-						ActionRow([
-							linkButton(
-								t(locale, "info.npm.npmBtn"),
-								`https://www.npmjs.com/package/${encodeURIComponent(name)}`,
-							),
-						]),
-					]),
-				],
+				components: [baseContainer(children)],
 				flags: MessageFlags.IsComponentsV2,
 			});
 		} catch {

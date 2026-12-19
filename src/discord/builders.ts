@@ -22,6 +22,39 @@ const commandPaths = new WeakMap<
 	string[]
 >();
 
+function truncate(str: string, max: number): string {
+	if (str.length <= max) return str;
+	if (max <= 3) return str.slice(0, max);
+	return `${str.slice(0, max - 3)}...`;
+}
+
+function nonEmptyText(str: string, max: number, fallback = "\u200b"): string {
+	if (!str) return fallback;
+	return truncate(str, max);
+}
+
+function clampCommandName(name: string, lowercase = true): string {
+	const normalized = lowercase ? name.toLowerCase() : name;
+	return normalized.slice(0, 32);
+}
+
+function clampChoices<T extends { name: string; value: string | number }>(
+	choices: T[],
+): T[] {
+	return choices.slice(0, 25).map((choice) => ({
+		...choice,
+		name: nonEmptyText(
+			choice.name,
+			100,
+			String(choice.value).slice(0, 100) || "-",
+		),
+		value:
+			typeof choice.value === "string"
+				? choice.value.slice(0, 100)
+				: choice.value,
+	}));
+}
+
 /**
  * Get the hierarchical command path stored for a command payload,
  * falling back to `[body.name]` for flat commands.
@@ -34,7 +67,7 @@ export function getCommandPath(
 
 /**
  * Helper to build a slash command JSON payload
- * Defaults to UserInstall only with Guild + BotDM + PrivateChannel contexts
+ * Defaults to UserInstall only and BotDM + PrivateChannel contexts (no servers)
  */
 export function slashCommand(
 	name: string | string[],
@@ -62,20 +95,24 @@ export function slashCommand(
 		leafName = name;
 	}
 
+	const cmdType = config?.type ?? 1;
+	const isChatInput = cmdType === 1;
+
 	const result: RESTPostAPIApplicationCommandsJSONBody = {
-		name: leafName,
-		description,
-		type: config?.type ?? 1,
+		name: clampCommandName(leafName, isChatInput),
+		description: isChatInput
+			? nonEmptyText(description, 100, "-")
+			: description.slice(0, 100),
+		type: cmdType,
 		integration_types: config?.integrationTypes ?? [
 			ApplicationIntegrationType.UserInstall,
 		],
 		contexts: config?.contexts ?? [
-			InteractionContextType.Guild,
 			InteractionContextType.BotDM,
 			InteractionContextType.PrivateChannel,
 		],
 	};
-	if (options !== undefined) result.options = options;
+	if (options !== undefined) result.options = options.slice(0, 25);
 	if (config?.nsfw !== undefined) result.nsfw = config.nsfw;
 	if (path !== null) {
 		commandPaths.set(result, path);
@@ -96,13 +133,14 @@ export function stringOption(
 ): ApplicationCommandOption {
 	const result: ApplicationCommandOption = {
 		type: 3 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 	if (config?.autocomplete !== undefined)
 		result.autocomplete = config.autocomplete;
-	if (config?.choices !== undefined) result.choices = config.choices;
+	if (config?.choices !== undefined)
+		result.choices = clampChoices(config.choices);
 	if (config?.minLength !== undefined) result.min_length = config.minLength;
 	if (config?.maxLength !== undefined) result.max_length = config.maxLength;
 	return result;
@@ -120,11 +158,12 @@ export function integerOption(
 ): ApplicationCommandOption {
 	const result: ApplicationCommandOption = {
 		type: 4 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
-	if (config?.choices !== undefined) result.choices = config.choices;
+	if (config?.choices !== undefined)
+		result.choices = clampChoices(config.choices);
 	if (config?.minValue !== undefined) result.min_value = config.minValue;
 	if (config?.maxValue !== undefined) result.max_value = config.maxValue;
 	return result;
@@ -137,8 +176,8 @@ export function booleanOption(
 ): ApplicationCommandOption {
 	return {
 		type: 5 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 }
@@ -150,8 +189,8 @@ export function userOption(
 ): ApplicationCommandOption {
 	return {
 		type: 6 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 }
@@ -164,8 +203,8 @@ export function channelOption(
 ): ApplicationCommandOption {
 	const result: ApplicationCommandOption = {
 		type: 7 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 	if (channelTypes !== undefined) result.channel_types = channelTypes;
@@ -179,8 +218,8 @@ export function roleOption(
 ): ApplicationCommandOption {
 	return {
 		type: 8 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 }
@@ -192,8 +231,8 @@ export function mentionableOption(
 ): ApplicationCommandOption {
 	return {
 		type: 9 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 }
@@ -210,11 +249,12 @@ export function numberOption(
 ): ApplicationCommandOption {
 	const result: ApplicationCommandOption = {
 		type: 10 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
-	if (config?.choices !== undefined) result.choices = config.choices;
+	if (config?.choices !== undefined)
+		result.choices = clampChoices(config.choices);
 	if (config?.minValue !== undefined) result.min_value = config.minValue;
 	if (config?.maxValue !== undefined) result.max_value = config.maxValue;
 	return result;
@@ -227,8 +267,8 @@ export function attachmentOption(
 ): ApplicationCommandOption {
 	return {
 		type: 11 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 		required,
 	};
 }
@@ -240,10 +280,10 @@ export function subcommand(
 ): ApplicationCommandOption {
 	const result: ApplicationCommandOption = {
 		type: 1 as ApplicationCommandOptionType,
-		name,
-		description,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
 	};
-	if (options !== undefined) result.options = options;
+	if (options !== undefined) result.options = options.slice(0, 25);
 	return result;
 }
 
@@ -254,9 +294,9 @@ export function subcommandGroup(
 ): ApplicationCommandOption {
 	return {
 		type: 2 as ApplicationCommandOptionType,
-		name,
-		description,
-		options: subcommands,
+		name: clampCommandName(name),
+		description: nonEmptyText(description, 100, "-"),
+		options: subcommands.slice(0, 25),
 	};
 }
 
@@ -288,7 +328,7 @@ export function section(
 ): APIMessageComponent {
 	return {
 		type: ComponentType.Section,
-		components,
+		components: components.slice(0, 3),
 		accessory,
 	};
 }
@@ -296,7 +336,7 @@ export function section(
 export function textDisplay(content: string): APIMessageComponent {
 	return {
 		type: ComponentType.TextDisplay,
-		content,
+		content: nonEmptyText(content, 4000),
 	};
 }
 
@@ -310,10 +350,14 @@ export function thumbnail(
 ): APIMessageComponent {
 	const result: APIMessageComponent = {
 		type: ComponentType.Thumbnail,
-		media: { url },
+		media: { url: url.slice(0, 2048) },
 	};
 	if (config?.description !== undefined) {
-		result.description = config.description;
+		if (config.description === null) {
+			result.description = null;
+		} else if (config.description.length > 0) {
+			result.description = truncate(config.description, 1024);
+		}
 	}
 	if (config?.spoiler !== undefined) {
 		result.spoiler = config.spoiler;
@@ -329,7 +373,14 @@ export function mediaGallery(
 ): APIMessageComponent {
 	return {
 		type: ComponentType.MediaGallery,
-		items,
+		items: items.slice(0, 10).map((item) => {
+			if (typeof item.description === "string") {
+				return item.description.length > 0
+					? { ...item, description: truncate(item.description, 1024) }
+					: { ...item, description: undefined };
+			}
+			return item;
+		}),
 	};
 }
 
@@ -350,12 +401,18 @@ export function button(
 		disabled?: boolean;
 	},
 ): APIMessageComponent {
+	const resolvedLabel = config?.emoji
+		? label
+			? truncate(label, 80)
+			: undefined
+		: nonEmptyText(label, 80);
+
 	const result: APIMessageComponent = {
 		type: ComponentType.Button,
 		style: config?.style ?? 1,
-		label,
-		custom_id: customId,
+		custom_id: customId.slice(0, 100),
 	};
+	if (resolvedLabel !== undefined) result.label = resolvedLabel;
 	if (config?.emoji !== undefined) result.emoji = config.emoji;
 	if (config?.disabled !== undefined) result.disabled = config.disabled;
 	return result;
@@ -369,12 +426,18 @@ export function linkButton(
 		disabled?: boolean;
 	},
 ): APIMessageComponent {
+	const resolvedLabel = config?.emoji
+		? label
+			? truncate(label, 80)
+			: undefined
+		: nonEmptyText(label, 80);
+
 	const result: APIMessageComponent = {
 		type: ComponentType.Button,
 		style: 5,
-		label,
-		url,
+		url: url.slice(0, 512),
 	};
+	if (resolvedLabel !== undefined) result.label = resolvedLabel;
 	if (config?.emoji !== undefined) result.emoji = config.emoji;
 	if (config?.disabled !== undefined) result.disabled = config.disabled;
 	return result;
@@ -392,10 +455,12 @@ function applySelectConfig(
 	target: APIMessageComponent,
 	config?: SelectConfig,
 ): APIMessageComponent {
-	if (config?.placeholder !== undefined)
-		target.placeholder = config.placeholder;
-	if (config?.minValues !== undefined) target.min_values = config.minValues;
-	if (config?.maxValues !== undefined) target.max_values = config.maxValues;
+	if (config?.placeholder !== undefined && config.placeholder.length > 0)
+		target.placeholder = truncate(config.placeholder, 150);
+	if (config?.minValues !== undefined)
+		target.min_values = Math.max(0, Math.min(25, config.minValues));
+	if (config?.maxValues !== undefined)
+		target.max_values = Math.max(1, Math.min(25, config.maxValues));
 	if (config?.disabled !== undefined) target.disabled = config.disabled;
 	if (config?.channelTypes !== undefined) {
 		target.channel_types = config.channelTypes;
@@ -419,11 +484,30 @@ export function stringSelectMenu(
 		disabled?: boolean;
 	},
 ): APIMessageComponent {
+	const sanitizedOptions = options.slice(0, 25).map((opt, idx) => {
+		const mapped: {
+			label: string;
+			value: string;
+			description?: string;
+			emoji?: { id?: string; name?: string; animated?: boolean };
+			default?: boolean;
+		} = {
+			label: nonEmptyText(opt.label, 100),
+			value: (opt.value || String(idx)).slice(0, 100),
+		};
+		if (opt.description && opt.description.length > 0) {
+			mapped.description = truncate(opt.description, 100);
+		}
+		if (opt.emoji !== undefined) mapped.emoji = opt.emoji;
+		if (opt.default !== undefined) mapped.default = opt.default;
+		return mapped;
+	});
+
 	return applySelectConfig(
 		{
 			type: ComponentType.StringSelect,
-			custom_id: customId,
-			options,
+			custom_id: customId.slice(0, 100),
+			options: sanitizedOptions,
 		},
 		config,
 	);
@@ -441,7 +525,7 @@ export function userSelectMenu(
 	return applySelectConfig(
 		{
 			type: ComponentType.UserSelect,
-			custom_id: customId,
+			custom_id: customId.slice(0, 100),
 		},
 		config,
 	);
@@ -459,7 +543,7 @@ export function roleSelectMenu(
 	return applySelectConfig(
 		{
 			type: ComponentType.RoleSelect,
-			custom_id: customId,
+			custom_id: customId.slice(0, 100),
 		},
 		config,
 	);
@@ -477,7 +561,7 @@ export function mentionableSelectMenu(
 	return applySelectConfig(
 		{
 			type: ComponentType.MentionableSelect,
-			custom_id: customId,
+			custom_id: customId.slice(0, 100),
 		},
 		config,
 	);
@@ -496,7 +580,7 @@ export function channelSelectMenu(
 	return applySelectConfig(
 		{
 			type: ComponentType.ChannelSelect,
-			custom_id: customId,
+			custom_id: customId.slice(0, 100),
 		},
 		config,
 	);
@@ -507,6 +591,6 @@ export function actionRow(
 ): APIMessageComponent {
 	return {
 		type: 1,
-		components,
+		components: components.slice(0, 5),
 	};
 }

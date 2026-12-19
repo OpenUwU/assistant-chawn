@@ -64,22 +64,30 @@ const command: Command = {
 			const data = (await res.json()) as WikiSummary;
 			if (!data.extract) throw new Error("No summary found");
 
-			const header = TextDisplay(`### ${data.title ?? topic}`);
-			const body = TextDisplay(
-				[
-					data.description ? `-# ${data.description}` : null,
-					data.extract.slice(0, 1500),
-				]
-					.filter(Boolean)
-					.join("\n"),
-			);
+			const header = TextDisplay(`### ${(data.title || topic).slice(0, 200)}`);
+			const bodyText = [
+				data.description ? `-# ${data.description.slice(0, 300)}` : null,
+				data.extract.slice(0, 1500),
+			]
+				.filter(Boolean)
+				.join("\n")
+				.slice(0, 3800);
+			const body = TextDisplay(bodyText);
 
-			const rawPageUrl = data.content_urls?.desktop?.page;
+			const rawPageUrl = data.content_urls?.desktop?.page?.trim();
 			const pageUrl =
-				rawPageUrl && /^https?:\/\//i.test(rawPageUrl) ? rawPageUrl : null;
-			const rawThumb = data.thumbnail?.source;
+				rawPageUrl &&
+				/^https?:\/\/\S+$/i.test(rawPageUrl) &&
+				rawPageUrl.length <= 512
+					? rawPageUrl
+					: null;
+			const rawThumb = data.thumbnail?.source?.trim();
 			const thumb =
-				rawThumb && /^https?:\/\//i.test(rawThumb) ? rawThumb : null;
+				rawThumb &&
+				/^https?:\/\/\S+$/i.test(rawThumb) &&
+				rawThumb.length <= 2048
+					? rawThumb
+					: null;
 			const children = [
 				thumb
 					? baseSection([header, body], Thumbnail("article", thumb))

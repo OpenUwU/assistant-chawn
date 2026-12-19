@@ -58,9 +58,13 @@ const command: Command = {
 				shorturl?: string;
 				errormessage?: string;
 			};
-			if (!data.shorturl || !isValidHttpUrl(data.shorturl)) {
+			if (
+				!data.shorturl ||
+				data.shorturl.length > 512 ||
+				!isValidHttpUrl(data.shorturl)
+			) {
 				throw new Error(
-					data.errormessage ?? t(locale, "utility.shorten.couldNotShorten"),
+					data.errormessage || t(locale, "utility.shorten.couldNotShorten"),
 				);
 			}
 
@@ -73,12 +77,13 @@ const command: Command = {
 				],
 			});
 		} catch (err) {
-			const msg =
-				err instanceof Error
+			const msg = (
+				err instanceof Error && err.message
 					? err.message
-					: t(locale, "utility.shorten.failed");
+					: t(locale, "utility.shorten.failed")
+			).slice(0, 500);
 			await editReply(interaction, client, {
-				components: [errorContainer(msg.slice(0, 500), locale)],
+				components: [errorContainer(msg, locale)],
 				flags: MessageFlags.IsComponentsV2,
 			});
 		}
