@@ -1,5 +1,16 @@
 [
 	{
+		"version": "2.2.0",
+		"date": "2026-12-20",
+		"title": "Steam Overhaul & 11 New Utility/Info Commands",
+		"changes": [
+			"Overhauled `/info steam` with `game`, `prices` (regional comparison in USD), `charts`, `news`, and `user` (optional `STEAM_API_KEY`), autocomplete, caching, and 5-minute rate-limit tracking",
+			"Added `/config steamregion` and integrated Steam Region into `/config setup`",
+			"Added `/utility jwt`, `/utility json`, `/utility regex`, `/utility cron`, `/utility diff`, and `/utility url`",
+			"Added `/info anime`, `/info mcserver`, `/info pypi`, `/info githubrepo`, and `/info book`"
+		]
+	},
+	{
 		"version": "2.1.0",
 		"date": "2026-12-19",
 		"title": "New Components, Custom Colors & Command List",
