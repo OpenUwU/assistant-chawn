@@ -111,6 +111,16 @@
 
 	const onLangChangeCallbacks = [];
 
+	function formatDynamicCounts(str) {
+		if (typeof str !== "string") return str;
+		const cmds = Array.isArray(window.CHAWN_COMMANDS) ? window.CHAWN_COMMANDS : [];
+		if (cmds.length === 0) return str;
+		const catCount = new Set(cmds.map((c) => c.category)).size;
+		return str
+			.replace(/\{count\}/g, String(cmds.length))
+			.replace(/\{cats\}/g, String(catCount));
+	}
+
 	function applyGlobalLang(lang) {
 		currentLang = lang;
 		writeStorage("chawn_lang", lang);
@@ -120,15 +130,30 @@
 			const key = el.getAttribute("data-i18n");
 			if (!key) return;
 			const val = lookupI18n(lang, key);
-			if (val !== null) el.textContent = val;
+			if (val !== null) el.textContent = formatDynamicCounts(val);
 		});
 
 		document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
 			const key = el.getAttribute("data-i18n-placeholder");
 			if (!key) return;
 			const val = lookupI18n(lang, key);
-			if (val !== null) el.setAttribute("placeholder", val);
+			if (val !== null) el.setAttribute("placeholder", formatDynamicCounts(val));
 		});
+
+		if (Array.isArray(window.CHAWN_COMMANDS)) {
+			const catCounts = new Map();
+			for (const c of window.CHAWN_COMMANDS) {
+				catCounts.set(c.category, (catCounts.get(c.category) || 0) + 1);
+			}
+			document.querySelectorAll(".cat-card[href*='cat=']").forEach((card) => {
+				const href = card.getAttribute("href") || "";
+				const m = /[?&]cat=([^&]+)/.exec(href);
+				const countSpan = card.querySelector(".cat-count");
+				if (m && countSpan && catCounts.has(m[1])) {
+					countSpan.textContent = String(catCounts.get(m[1]));
+				}
+			});
+		}
 
 		const globalLangBtn = document.getElementById("lang-toggle");
 		if (globalLangBtn) {
