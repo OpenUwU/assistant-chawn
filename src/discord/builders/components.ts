@@ -22,8 +22,8 @@ export interface ButtonConfig {
 }
 
 export function button(
-	label: string,
 	customId: string,
+	label: string,
 	styleOrConfig: number | ButtonConfig = ButtonStyle.Primary,
 	configArg?: ButtonConfig,
 ): APIMessageComponent {
@@ -34,7 +34,7 @@ export function button(
 			: (styleOrConfig.style ?? ButtonStyle.Primary);
 
 	if (style === ButtonStyle.Link) {
-		return linkButton(label, config?.url ?? customId, {
+		return linkButton(config?.url ?? customId, label, {
 			emoji: config?.emoji,
 			disabled: config?.disabled,
 		});
@@ -66,8 +66,8 @@ export function button(
 }
 
 export function linkButton(
-	label: string,
 	url: string,
+	label: string,
 	config?: {
 		emoji?: { id?: string; name?: string; animated?: boolean };
 		disabled?: boolean;
