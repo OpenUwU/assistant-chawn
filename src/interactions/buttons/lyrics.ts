@@ -10,7 +10,7 @@ import {
 	LYRICS_CACHE_TTL_MS,
 	lyricsCache,
 	runOtherSourcesFlow,
-} from "../../commands/utility/lyrics.js";
+} from "../../commands/media/lyrics.js";
 import type { BotClient } from "../../discord/client.js";
 import { type APIInteraction, MessageFlags } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";

@@ -6,6 +6,7 @@
  */
 
 import { applyCommandLocalizations } from "../lib/cmdLocalizations.js";
+import { logger } from "../utils/logger.js";
 import { getCommandPath } from "./builders.js";
 import type { Command } from "./client.js";
 import {
@@ -123,6 +124,12 @@ export function buildDeployPayload(
 			if (groupOpt.options!.length < 25) {
 				groupOpt.options!.push(subOpt);
 			}
+		}
+
+		if (options.length > 25) {
+			logger.error(
+				`Root command "/${root}" has ${options.length} top-level options (Discord limit is 25); ${options.length - 25} option(s) will be dropped!`,
+			);
 		}
 
 		payload.push({

@@ -12,7 +12,7 @@ import {
 	lyricsCache,
 	paginateLyrics,
 	runOtherSourcesFlow,
-} from "../../commands/utility/lyrics.js";
+} from "../../commands/media/lyrics.js";
 import { MessageFlags } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";
 import {

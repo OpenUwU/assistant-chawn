@@ -10,7 +10,7 @@ import {
 	buildServerInfoContainer,
 	SERVER_CACHE_TTL_MS,
 	serverCache,
-} from "../../commands/utility/server.js";
+} from "../../commands/info/server.js";
 import type { BotClient } from "../../discord/client.js";
 import { type APIInteraction, MessageFlags } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";

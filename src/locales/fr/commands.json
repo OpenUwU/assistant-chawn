@@ -1,5 +1,13 @@
 {
 	"commands": {
+		"dev": {
+			"name": "dev",
+			"description": "Commandes de développement"
+		},
+		"media": {
+			"name": "media",
+			"description": "Commandes multimédia"
+		},
 		"config": {
 			"name": "config",
 			"description": "Commandes de configuration"
@@ -224,11 +232,11 @@
 			"name": "element",
 			"description": "Rechercher un élément du tableau périodique."
 		},
-		"info.github": {
+		"dev.github": {
 			"name": "github",
 			"description": "Obtenir le lien vers le dépôt du code source du bot."
 		},
-		"info.githubuser": {
+		"dev.githubuser": {
 			"name": "utilisateurgithub",
 			"description": "Rechercher un profil d'utilisateur GitHub."
 		},
@@ -236,7 +244,7 @@
 			"name": "aide",
 			"description": "Découvrir le bot et comment commencer."
 		},
-		"info.imdb": {
+		"media.imdb": {
 			"name": "imdb",
 			"description": "Rechercher un film ou une série sur IMDb."
 		},
@@ -244,11 +252,11 @@
 			"name": "installer",
 			"description": "Obtenir un lien pour installer le bot."
 		},
-		"info.npm": {
+		"dev.npm": {
 			"name": "npm",
 			"description": "Rechercher un paquet npm."
 		},
-		"info.steam": {
+		"media.steam": {
 			"name": "steam",
 			"description": "Rechercher un jeu sur Steam."
 		},
@@ -272,15 +280,15 @@
 			"name": "avatar",
 			"description": "Obtenir l'avatar d'un utilisateur."
 		},
-		"utility.base64": {
+		"dev.base64": {
 			"name": "base64",
 			"description": "Encoder ou décoder du texte en base64."
 		},
-		"utility.base64.encode": {
+		"dev.base64.encode": {
 			"name": "encoder",
 			"description": "Encoder du texte en base64."
 		},
-		"utility.base64.decode": {
+		"dev.base64.decode": {
 			"name": "decoder",
 			"description": "Décoder du texte depuis base64."
 		},
@@ -300,7 +308,7 @@
 			"name": "emoji",
 			"description": "Obtenir l'URL CDN d'un emoji Discord."
 		},
-		"utility.hash": {
+		"dev.hash": {
 			"name": "hash",
 			"description": "Hacher du texte avec MD5 ou SHA."
 		},
@@ -316,7 +324,7 @@
 			"name": "ip",
 			"description": "Rechercher des informations sur une adresse IP."
 		},
-		"utility.lyrics": {
+		"media.lyrics": {
 			"name": "paroles",
 			"description": "Rechercher les paroles d'une chanson."
 		},
@@ -352,7 +360,7 @@
 			"name": "texte",
 			"description": "Générer un code QR pour n'importe quel texte."
 		},
-		"utility.server": {
+		"info.server": {
 			"name": "serveur",
 			"description": "Obtenir les infos publiques d'un serveur via son invitation."
 		},
@@ -364,11 +372,11 @@
 			"name": "horodatage",
 			"description": "Générer des balises d'horodatage Discord."
 		},
-		"utility.user": {
+		"info.user": {
 			"name": "utilisateur",
 			"description": "Voir le profil d'un utilisateur Discord."
 		},
-		"utility.uuid": {
+		"dev.uuid": {
 			"name": "uuid",
 			"description": "Générer des valeurs UUID v4 aléatoires."
 		},

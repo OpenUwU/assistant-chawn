@@ -8,7 +8,7 @@
 import {
 	buildBase64Content,
 	buildBase64Row,
-} from "../../commands/utility/base64.js";
+} from "../../commands/dev/base64.js";
 import type { BotClient } from "../../discord/client.js";
 import type { APIInteraction } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";

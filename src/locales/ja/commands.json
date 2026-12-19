@@ -1,5 +1,13 @@
 {
 	"commands": {
+		"dev": {
+			"name": "dev",
+			"description": "開発コマンド"
+		},
+		"media": {
+			"name": "media",
+			"description": "メディアコマンド"
+		},
 		"config": {
 			"name": "設定",
 			"description": "設定コマンド"
@@ -224,11 +232,11 @@
 			"name": "元素",
 			"description": "周期表の元素を検索します。"
 		},
-		"info.github": {
+		"dev.github": {
 			"name": "github",
 			"description": "Botのソースコードリポジトリのリンクを取得します。"
 		},
-		"info.githubuser": {
+		"dev.githubuser": {
 			"name": "githubユーザー",
 			"description": "GitHubのユーザープロフィールを検索します。"
 		},
@@ -236,7 +244,7 @@
 			"name": "ヘルプ",
 			"description": "Botの機能と使い方を表示します。"
 		},
-		"info.imdb": {
+		"media.imdb": {
 			"name": "imdb",
 			"description": "IMDbで映画や番組を検索します。"
 		},
@@ -244,11 +252,11 @@
 			"name": "インストール",
 			"description": "Botをインストールするリンクを取得します。"
 		},
-		"info.npm": {
+		"dev.npm": {
 			"name": "npm",
 			"description": "npmパッケージを検索します。"
 		},
-		"info.steam": {
+		"media.steam": {
 			"name": "steam",
 			"description": "Steamでゲームを検索します。"
 		},
@@ -272,15 +280,15 @@
 			"name": "アバター",
 			"description": "ユーザーのアバターを取得します。"
 		},
-		"utility.base64": {
+		"dev.base64": {
 			"name": "base64",
 			"description": "base64を使ってテキストをエンコードまたはデコードします。"
 		},
-		"utility.base64.encode": {
+		"dev.base64.encode": {
 			"name": "エンコード",
 			"description": "テキストをbase64にエンコードします。"
 		},
-		"utility.base64.decode": {
+		"dev.base64.decode": {
 			"name": "デコード",
 			"description": "base64からテキストをデコードします。"
 		},
@@ -300,7 +308,7 @@
 			"name": "絵文字",
 			"description": "Discord絵文字のCDN URLを取得します。"
 		},
-		"utility.hash": {
+		"dev.hash": {
 			"name": "ハッシュ",
 			"description": "MD5またはSHAでテキストをハッシュ化します。"
 		},
@@ -316,7 +324,7 @@
 			"name": "ip",
 			"description": "IPアドレスの情報を照会します。"
 		},
-		"utility.lyrics": {
+		"media.lyrics": {
 			"name": "歌詞",
 			"description": "曲の歌詞を検索します。"
 		},
@@ -352,7 +360,7 @@
 			"name": "テキスト",
 			"description": "任意のテキストのQRコードを生成します。"
 		},
-		"utility.server": {
+		"info.server": {
 			"name": "サーバー",
 			"description": "招待リンクから公開サーバー情報を取得します。"
 		},
@@ -364,11 +372,11 @@
 			"name": "タイムスタンプ",
 			"description": "Discordのタイムスタンプタグを生成します。"
 		},
-		"utility.user": {
+		"info.user": {
 			"name": "ユーザー",
 			"description": "Discordユーザーのプロフィールを表示します。"
 		},
-		"utility.uuid": {
+		"dev.uuid": {
 			"name": "uuid",
 			"description": "ランダムなUUID v4値を生成します。"
 		},

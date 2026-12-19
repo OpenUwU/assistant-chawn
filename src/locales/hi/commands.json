@@ -1,5 +1,13 @@
 {
 	"commands": {
+		"dev": {
+			"name": "dev",
+			"description": "डेवलपर कमांड"
+		},
+		"media": {
+			"name": "media",
+			"description": "मीडिया कमांड"
+		},
 		"config": {
 			"name": "config",
 			"description": "कॉन्फ़िगरेशन कमांड"
@@ -224,11 +232,11 @@
 			"name": "tatva",
 			"description": "आवर्त सारणी का कोई तत्व खोजें।"
 		},
-		"info.github": {
+		"dev.github": {
 			"name": "github",
 			"description": "बॉट के सोर्स कोड रिपॉजिटरी का लिंक प्राप्त करें।"
 		},
-		"info.githubuser": {
+		"dev.githubuser": {
 			"name": "githubuser",
 			"description": "GitHub उपयोगकर्ता प्रोफ़ाइल खोजें।"
 		},
@@ -236,7 +244,7 @@
 			"name": "madad",
 			"description": "जानें कि बॉट क्या करता है और शुरुआत कैसे करें।"
 		},
-		"info.imdb": {
+		"media.imdb": {
 			"name": "imdb",
 			"description": "IMDb पर कोई फ़िल्म या शो खोजें।"
 		},
@@ -244,11 +252,11 @@
 			"name": "install",
 			"description": "बॉट को इंस्टॉल करने के लिए लिंक प्राप्त करें।"
 		},
-		"info.npm": {
+		"dev.npm": {
 			"name": "npm",
 			"description": "npm पैकेज खोजें।"
 		},
-		"info.steam": {
+		"media.steam": {
 			"name": "steam",
 			"description": "Steam पर कोई गेम खोजें।"
 		},
@@ -272,15 +280,15 @@
 			"name": "avatar",
 			"description": "किसी उपयोगकर्ता का अवतार प्राप्त करें।"
 		},
-		"utility.base64": {
+		"dev.base64": {
 			"name": "base64",
 			"description": "base64 का उपयोग करके टेक्स्ट एनकोड या डिकोड करें।"
 		},
-		"utility.base64.encode": {
+		"dev.base64.encode": {
 			"name": "encode",
 			"description": "टेक्स्ट को base64 में एनकोड करें।"
 		},
-		"utility.base64.decode": {
+		"dev.base64.decode": {
 			"name": "decode",
 			"description": "base64 से टेक्स्ट डिकोड करें।"
 		},
@@ -300,7 +308,7 @@
 			"name": "emoji",
 			"description": "Discord इमोजी का CDN URL प्राप्त करें।"
 		},
-		"utility.hash": {
+		"dev.hash": {
 			"name": "hash",
 			"description": "MD5 या SHA से टेक्स्ट का हैश बनाएं।"
 		},
@@ -316,7 +324,7 @@
 			"name": "ip",
 			"description": "IP पते की जानकारी देखें।"
 		},
-		"utility.lyrics": {
+		"media.lyrics": {
 			"name": "lyrics",
 			"description": "किसी गाने के बोल खोजें।"
 		},
@@ -352,7 +360,7 @@
 			"name": "text",
 			"description": "किसी भी टेक्स्ट के लिए QR कोड बनाएं।"
 		},
-		"utility.server": {
+		"info.server": {
 			"name": "server",
 			"description": "आमंत्रण से सार्वजनिक सर्वर जानकारी प्राप्त करें।"
 		},
@@ -364,11 +372,11 @@
 			"name": "samay",
 			"description": "Discord टाइमस्टैम्प टैग बनाएं।"
 		},
-		"utility.user": {
+		"info.user": {
 			"name": "user",
 			"description": "Discord उपयोगकर्ता की प्रोफ़ाइल देखें।"
 		},
-		"utility.uuid": {
+		"dev.uuid": {
 			"name": "uuid",
 			"description": "रैंडम UUID v4 मान बनाएं।"
 		},
