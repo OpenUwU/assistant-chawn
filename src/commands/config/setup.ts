@@ -9,6 +9,7 @@ import {
 	getUserBrandColor,
 	getUserErrorColor,
 	getUserLanguage,
+	getUserSteamRegion,
 	isUserDmEnabled,
 	type SupportedLocale,
 } from "../../db/users.js";
@@ -43,6 +44,7 @@ import {
 	Separator,
 	TextDisplay,
 } from "../../utils/components.js";
+import { STEAM_REGION_MAP, STEAM_REGIONS } from "../../utils/steam.js";
 
 function formatHex(color: number): string {
 	return `#${color.toString(16).padStart(6, "0").toUpperCase()}`;
@@ -63,8 +65,13 @@ export function buildSetupPanel(
 	const dmEnabled = isUserDmEnabled(userId);
 	const customBrand = getUserBrandColor(userId);
 	const customError = getUserErrorColor(userId);
+	const savedRegion = getUserSteamRegion(userId);
 	const activeBrand = customBrand ?? getBrandColor();
 	const activeError = customError ?? getErrorColor();
+	const regionInfo = savedRegion ? STEAM_REGION_MAP.get(savedRegion) : null;
+	const steamRegionValue = regionInfo
+		? `${regionInfo.name} (${regionInfo.code.toUpperCase()})`
+		: `United States (US) (${t(locale, "config.setup.colorDefault")})`;
 
 	const langValue = savedLang
 		? LANGUAGE_NAMES[savedLang]
@@ -81,6 +88,7 @@ export function buildSetupPanel(
 		`- ${t(locale, "config.setup.dmLabel")}: **${dmValue}**`,
 		`- ${t(locale, "config.setup.brandColorLabel")}: \`${formatHex(activeBrand)}\`${customBrand === null ? ` (${t(locale, "config.setup.colorDefault")})` : ""}`,
 		`- ${t(locale, "config.setup.errorColorLabel")}: \`${formatHex(activeError)}\`${customError === null ? ` (${t(locale, "config.setup.colorDefault")})` : ""}`,
+		`- ${t(locale, "config.setup.steamRegionLabel")}: **${steamRegionValue}**`,
 	];
 
 	const items = [
@@ -174,7 +182,28 @@ export function buildSetupPanel(
 		]),
 	]);
 
-	items.push(ActionRow([langSelect]), actionButtons);
+	const steamRegionSelect = stringSelectMenu(
+		buildCustomId("setup_steamregion", userId),
+		[
+			{
+				label: `Default (United States · USD)`,
+				value: "default",
+				default: savedRegion === null,
+			},
+			...STEAM_REGIONS.map((r) => ({
+				label: `${r.name} (${r.currency})`,
+				value: r.code,
+				default: savedRegion === r.code,
+			})),
+		],
+		{ placeholder: t(locale, "config.setup.steamRegionPlaceholder") },
+	);
+
+	items.push(
+		ActionRow([langSelect]),
+		ActionRow([steamRegionSelect]),
+		actionButtons,
+	);
 
 	return baseContainer(items);
 }

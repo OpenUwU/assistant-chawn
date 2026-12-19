@@ -39,6 +39,13 @@
 		"brandColorDesc": "Cor de destaque para respostas normais (deixe vazio para o padrão).",
 		"errorColorDesc": "Cor de destaque para mensagens de erro (deixe vazio para o padrão).",
 		"colorsSaved": "Suas cores personalizadas foram salvas!",
-		"colorsReset": "Suas cores foram redefinidas para o padrão."
+		"colorsReset": "Suas cores foram redefinidas para o padrão.",
+		"steamRegionLabel": "Região do Steam",
+		"steamRegionPlaceholder": "Alterar região do Steam..."
+	},
+	"steamregion": {
+		"title": "Região do Steam",
+		"set": "Sua região padrão do Steam agora é **{region}**.",
+		"reset": "Sua região do Steam foi redefinida para **Padrão (United States · USD)**."
 	}
 }

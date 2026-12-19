@@ -39,6 +39,13 @@
 		"brandColorDesc": "Accent color used for normal bot responses (leave unset for default).",
 		"errorColorDesc": "Accent color used for error messages (leave unset for default).",
 		"colorsSaved": "Your custom bot colors have been saved!",
-		"colorsReset": "Your bot colors have been reset to default."
+		"colorsReset": "Your bot colors have been reset to default.",
+		"steamRegionLabel": "Steam Region",
+		"steamRegionPlaceholder": "Change Steam region..."
+	},
+	"steamregion": {
+		"title": "Steam Region",
+		"set": "Your default Steam Store region is now **{region}**.",
+		"reset": "Your Steam Store region has been reset to **Default (United States · USD)**."
 	}
 }

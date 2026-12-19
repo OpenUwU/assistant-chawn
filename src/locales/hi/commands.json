@@ -838,6 +838,30 @@
 		"info.book": {
 			"name": "book",
 			"description": "Open Library पर किताब खोजें।"
+		},
+		"config.steamregion": {
+			"name": "steamregion",
+			"description": "अपना डिफ़ॉल्ट Steam स्टोर क्षेत्र सेट करें।"
+		},
+		"steam.game": {
+			"name": "game",
+			"description": "लाइव खिलाड़ियों और विवरण के साथ Steam गेम खोजें।"
+		},
+		"steam.prices": {
+			"name": "prices",
+			"description": "गेम के लिए क्षेत्रीय Steam कीमतों की तुलना करें।"
+		},
+		"steam.charts": {
+			"name": "charts",
+			"description": "Steam के सबसे ज़्यादा खेले जाने वाले और टॉप सेलर्स देखें।"
+		},
+		"steam.news": {
+			"name": "news",
+			"description": "गेम के नवीनतम समाचार और पैच नोट्स देखें।"
+		},
+		"steam.user": {
+			"name": "user",
+			"description": "Steam उपयोगकर्ता प्रोफ़ाइल खोजें (API कुंजी आवश्यक)।"
 		}
 	}
 }

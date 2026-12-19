@@ -39,6 +39,13 @@
 		"brandColorDesc": "通常レスポンスのアクセントカラー（未選択でデフォルト）。",
 		"errorColorDesc": "エラーメッセージのアクセントカラー（未選択でデフォルト）。",
 		"colorsSaved": "カスタムカラーを保存しました！",
-		"colorsReset": "カラーをデフォルトにリセットしました。"
+		"colorsReset": "カラーをデフォルトにリセットしました。",
+		"steamRegionLabel": "Steam リージョン",
+		"steamRegionPlaceholder": "Steam リージョンを変更..."
+	},
+	"steamregion": {
+		"title": "Steam リージョン",
+		"set": "デフォルトの Steam ストア地域を **{region}** に設定しました。",
+		"reset": "Steam ストア地域を **デフォルト (United States · USD)** にリセットしました。"
 	}
 }

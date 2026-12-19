@@ -25,6 +25,7 @@ export interface UserRecord {
 	timezone?: string;
 	brandColor?: number;
 	errorColor?: number;
+	steamRegion?: string;
 }
 
 export const usersDb = new JsonDb<UserRecord>("users");
@@ -161,5 +162,40 @@ export function setUserColors(
 		usersDb.markDirty();
 	} else {
 		usersDb.set(userId, record);
+	}
+}
+
+export function getUserSteamRegion(userId: string): string | null {
+	const region = usersDb.get(userId)?.steamRegion;
+	return typeof region === "string" && /^[a-z]{2}$/.test(region)
+		? region
+		: null;
+}
+
+export function setUserSteamRegion(
+	userId: string,
+	region: string | null,
+): void {
+	if (!region) {
+		const existing = usersDb.get(userId);
+		if (!existing) return;
+		delete existing.steamRegion;
+		if (Object.keys(existing).length === 0) {
+			usersDb.delete(userId);
+		} else {
+			usersDb.markDirty();
+		}
+		return;
+	}
+
+	const normalized = region.trim().toLowerCase();
+	if (!/^[a-z]{2}$/.test(normalized)) return;
+
+	const existing = usersDb.get(userId);
+	if (existing) {
+		existing.steamRegion = normalized;
+		usersDb.markDirty();
+	} else {
+		usersDb.set(userId, { steamRegion: normalized });
 	}
 }

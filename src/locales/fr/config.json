@@ -39,6 +39,13 @@
 		"brandColorDesc": "Couleur d'accentuation des réponses normales (laisser vide par défaut).",
 		"errorColorDesc": "Couleur d'accentuation des erreurs (laisser vide par défaut).",
 		"colorsSaved": "Vos couleurs personnalisées ont été enregistrées !",
-		"colorsReset": "Vos couleurs ont été réinitialisées par défaut."
+		"colorsReset": "Vos couleurs ont été réinitialisées par défaut.",
+		"steamRegionLabel": "Région Steam",
+		"steamRegionPlaceholder": "Changer de région Steam..."
+	},
+	"steamregion": {
+		"title": "Région Steam",
+		"set": "Votre région Steam par défaut est maintenant **{region}**.",
+		"reset": "Votre région Steam a été réinitialisée à **Par défaut (United States · USD)**."
 	}
 }

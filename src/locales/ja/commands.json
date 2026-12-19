@@ -838,6 +838,30 @@
 		"info.book": {
 			"name": "book",
 			"description": "Open Library で書籍を検索します。"
+		},
+		"config.steamregion": {
+			"name": "steamregion",
+			"description": "Steam ストアのデフォルト地域を設定します。"
+		},
+		"steam.game": {
+			"name": "game",
+			"description": "Steam ゲームの同時接続数と詳細を検索します。"
+		},
+		"steam.prices": {
+			"name": "prices",
+			"description": "ゲームの地域別 Steam 価格を比較します。"
+		},
+		"steam.charts": {
+			"name": "charts",
+			"description": "Steam の人気・売上ランキングを表示します。"
+		},
+		"steam.news": {
+			"name": "news",
+			"description": "ゲームの最新ニュースやパッチノートを表示します。"
+		},
+		"steam.user": {
+			"name": "user",
+			"description": "Steam ユーザープロフィールを検索します（APIキー必要）。"
 		}
 	}
 }

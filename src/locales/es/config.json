@@ -39,6 +39,13 @@
 		"brandColorDesc": "Color de acento para respuestas normales (déjalo vacío para el predeterminado).",
 		"errorColorDesc": "Color de acento para mensajes de error (déjalo vacío para el predeterminado).",
 		"colorsSaved": "¡Tus colores personalizados se han guardado!",
-		"colorsReset": "Tus colores se han restablecido a los predeterminados."
+		"colorsReset": "Tus colores se han restablecido a los predeterminados.",
+		"steamRegionLabel": "Región de Steam",
+		"steamRegionPlaceholder": "Cambiar región de Steam..."
+	},
+	"steamregion": {
+		"title": "Región de Steam",
+		"set": "Tu región predeterminada de Steam ahora es **{region}**.",
+		"reset": "Tu región de Steam se restableció a **Predeterminada (United States · USD)**."
 	}
 }

@@ -39,6 +39,13 @@
 		"brandColorDesc": "सामान्य उत्तरों का रंग (डिफ़ॉल्ट के लिए खाली छोड़ें)।",
 		"errorColorDesc": "त्रुटि संदेशों का रंग (डिफ़ॉल्ट के लिए खाली छोड़ें)।",
 		"colorsSaved": "आपके कस्टम बॉट रंग सहेजे गए!",
-		"colorsReset": "आपके बॉट रंग डिफ़ॉल्ट पर रीसेट हो गए हैं।"
+		"colorsReset": "आपके बॉट रंग डिफ़ॉल्ट पर रीसेट हो गए हैं।",
+		"steamRegionLabel": "Steam क्षेत्र",
+		"steamRegionPlaceholder": "Steam क्षेत्र बदलें..."
+	},
+	"steamregion": {
+		"title": "Steam क्षेत्र",
+		"set": "आपका डिफ़ॉल्ट Steam स्टोर क्षेत्र अब **{region}** है।",
+		"reset": "आपका Steam स्टोर क्षेत्र **डिफ़ॉल्ट (United States · USD)** पर रीसेट हो गया है।"
 	}
 }

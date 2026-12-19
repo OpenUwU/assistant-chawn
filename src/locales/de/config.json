@@ -39,6 +39,13 @@
 		"brandColorDesc": "Akzentfarbe für normale Antworten (leer lassen für Standard).",
 		"errorColorDesc": "Akzentfarbe für Fehlermeldungen (leer lassen für Standard).",
 		"colorsSaved": "Deine benutzerdefinierten Farben wurden gespeichert!",
-		"colorsReset": "Deine Farben wurden auf Standard zurückgesetzt."
+		"colorsReset": "Deine Farben wurden auf Standard zurückgesetzt.",
+		"steamRegionLabel": "Steam-Region",
+		"steamRegionPlaceholder": "Steam-Region ändern..."
+	},
+	"steamregion": {
+		"title": "Steam-Region",
+		"set": "Deine Standard-Steam-Region ist jetzt **{region}**.",
+		"reset": "Deine Steam-Region wurde auf **Standard (United States · USD)** zurückgesetzt."
 	}
 }

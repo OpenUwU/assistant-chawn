@@ -838,6 +838,30 @@
 		"info.book": {
 			"name": "book",
 			"description": "Busca un libro en Open Library."
+		},
+		"config.steamregion": {
+			"name": "steamregion",
+			"description": "Configura tu región predeterminada de la tienda Steam."
+		},
+		"steam.game": {
+			"name": "juego",
+			"description": "Busca un juego en Steam con jugadores en vivo y detalles."
+		},
+		"steam.prices": {
+			"name": "precios",
+			"description": "Compara precios regionales de Steam para un juego."
+		},
+		"steam.charts": {
+			"name": "charts",
+			"description": "Mira los juegos más jugados y más vendidos de Steam."
+		},
+		"steam.news": {
+			"name": "noticias",
+			"description": "Mira las últimas noticias y notas de parche de un juego."
+		},
+		"steam.user": {
+			"name": "usuario",
+			"description": "Consulta un perfil de usuario de Steam (requiere API key)."
 		}
 	}
 }
