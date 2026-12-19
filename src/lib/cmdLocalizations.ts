@@ -5,17 +5,14 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { SupportedLocale } from "../db/users.js";
 import type {
 	ApplicationCommandOption,
 	RESTPostAPIApplicationCommandsJSONBody,
 } from "../discord/types.js";
-import esCommands from "../locales/es/commands.json" with { type: "json" };
-import frCommands from "../locales/fr/commands.json" with { type: "json" };
-import ptCommands from "../locales/pt/commands.json" with { type: "json" };
-import deCommands from "../locales/de/commands.json" with { type: "json" };
-import jaCommands from "../locales/ja/commands.json" with { type: "json" };
-import hiCommands from "../locales/hi/commands.json" with { type: "json" };
+import { LOCALES_DIR } from "./i18n.js";
 
 interface LocalizedMeta {
 	name?: string;
@@ -28,14 +25,16 @@ interface CommandLocaleBundle {
 	choices: Record<string, string>;
 }
 
-const BUNDLES: Record<Exclude<SupportedLocale, "en">, CommandLocaleBundle> = {
-	es: esCommands as CommandLocaleBundle,
-	fr: frCommands as CommandLocaleBundle,
-	pt: ptCommands as CommandLocaleBundle,
-	de: deCommands as CommandLocaleBundle,
-	ja: jaCommands as CommandLocaleBundle,
-	hi: hiCommands as CommandLocaleBundle,
-};
+const NON_EN_LOCALES = ["es", "fr", "pt", "de", "ja", "hi"] as const;
+
+const BUNDLES = Object.fromEntries(
+	NON_EN_LOCALES.map((lang) => [
+		lang,
+		JSON.parse(
+			readFileSync(join(LOCALES_DIR, lang, "commands.json"), "utf8"),
+		) as CommandLocaleBundle,
+	]),
+) as Record<Exclude<SupportedLocale, "en">, CommandLocaleBundle>;
 
 const DISCORD_LOCALES: Record<
 	Exclude<SupportedLocale, "en">,
