@@ -1,6 +1,6 @@
 {
 	"name": "assistant-chawn",
-	"version": "2.0.1",
+	"version": "2.0.2",
 	"description": " user-installable Discord bot (Ui) for Bot DMs and Private Channels",
 	"main": "dist/index.js",
 	"type": "module",
