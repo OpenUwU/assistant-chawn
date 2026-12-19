@@ -296,5 +296,20 @@
 		"updated": "Aktualisiert",
 		"crew": "Astronauten aktuell im All ({count})",
 		"fetchError": "ISS-Telemetrie konnte nicht geladen werden."
+	},
+	"apod": {
+		"explanation": "Erklärung",
+		"openBtn": "Vollbild ansehen",
+		"fetchError": "NASA APOD konnte nicht geladen werden."
+	},
+	"itunes": {
+		"missingQuery": "Bitte gib einen Song- oder Albumtitel an.",
+		"notFound": "Keine iTunes-Ergebnisse für `{query}` gefunden.",
+		"artist": "Künstler",
+		"album": "Album",
+		"genre": "Genre",
+		"duration": "Dauer",
+		"released": "Veröffentlicht",
+		"openBtn": "In Apple Music öffnen"
 	}
 }

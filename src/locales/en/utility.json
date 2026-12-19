@@ -413,5 +413,12 @@
 		"numberTitle": "Number Bases",
 		"invalidBinary": "Provide a valid 8-bit binary string (e.g. `01001000 01101001`).",
 		"invalidNumber": "Provide a valid non-negative integer."
+	},
+	"lorem": {
+		"title": "Lorem Ipsum"
+	},
+	"slugify": {
+		"title": "URL Slug",
+		"empty": "Could not generate a slug from that text."
 	}
 }

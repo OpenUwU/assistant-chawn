@@ -413,5 +413,12 @@
 		"numberTitle": "Bases numéricas",
 		"invalidBinary": "Informe uma sequência binária válida de 8 bits.",
 		"invalidNumber": "Informe um inteiro não negativo válido."
+	},
+	"lorem": {
+		"title": "Lorem Ipsum"
+	},
+	"slugify": {
+		"title": "Slug de URL",
+		"empty": "Não foi possível gerar um slug com esse texto."
 	}
 }

@@ -296,5 +296,20 @@
 		"updated": "Updated",
 		"crew": "Astronauts Currently in Space ({count})",
 		"fetchError": "Failed to fetch live ISS telemetry."
+	},
+	"apod": {
+		"explanation": "Explanation",
+		"openBtn": "View Full Media",
+		"fetchError": "Failed to fetch NASA APOD."
+	},
+	"itunes": {
+		"missingQuery": "Please provide a song or album title.",
+		"notFound": "No iTunes results found for `{query}`.",
+		"artist": "Artist",
+		"album": "Album",
+		"genre": "Genre",
+		"duration": "Duration",
+		"released": "Released",
+		"openBtn": "Open in Apple Music"
 	}
 }

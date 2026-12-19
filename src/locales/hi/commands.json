@@ -902,6 +902,22 @@
 		"info.iss": {
 			"name": "iss",
 			"description": "ISS की लाइव स्थिति और अंतरिक्ष यात्री देखें।"
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Lorem Ipsum प्लेसहोल्डर टेक्स्ट जनरेट करें।"
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "किसी भी टेक्स्ट को साफ़ URL स्लग में बदलें।"
+		},
+		"info.apod": {
+			"name": "apod",
+			"description": "NASA की आज की खगोल विज्ञान तस्वीर देखें।"
+		},
+		"info.itunes": {
+			"name": "itunes",
+			"description": "iTunes पर गाने या एल्बम खोजें।"
 		}
 	}
 }

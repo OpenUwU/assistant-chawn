@@ -413,5 +413,12 @@
 		"numberTitle": "基数変換",
 		"invalidBinary": "有効な8ビットの2進数を入力してください。",
 		"invalidNumber": "0以上の有効な整数を入力してください。"
+	},
+	"lorem": {
+		"title": "Lorem Ipsum"
+	},
+	"slugify": {
+		"title": "URL スラッグ",
+		"empty": "そのテキストからスラッグを生成できませんでした。"
 	}
 }

@@ -296,5 +296,20 @@
 		"updated": "更新",
 		"crew": "現在宇宙にいる宇宙飛行士 ({count})",
 		"fetchError": "ISS の位置情報の取得に失敗しました。"
+	},
+	"apod": {
+		"explanation": "解説",
+		"openBtn": "メディアを開く",
+		"fetchError": "NASA APOD の取得に失敗しました。"
+	},
+	"itunes": {
+		"missingQuery": "曲名またはアルバム名を入力してください。",
+		"notFound": "`{query}` の iTunes 検索結果が見つかりませんでした。",
+		"artist": "アーティスト",
+		"album": "アルバム",
+		"genre": "ジャンル",
+		"duration": "再生時間",
+		"released": "リリース日",
+		"openBtn": "Apple Music で開く"
 	}
 }

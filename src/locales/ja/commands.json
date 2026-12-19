@@ -902,6 +902,22 @@
 		"info.iss": {
 			"name": "iss",
 			"description": "国際宇宙ステーション (ISS) の現在位置とクルーを表示します。"
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Lorem Ipsum のダミーテキストを生成します。"
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "テキストをきれいな URL スラッグに変換します。"
+		},
+		"info.apod": {
+			"name": "apod",
+			"description": "NASA の今日の天文写真を表示します。"
+		},
+		"info.itunes": {
+			"name": "itunes",
+			"description": "iTunes で曲やアルバムを検索します。"
 		}
 	}
 }

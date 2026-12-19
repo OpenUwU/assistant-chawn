@@ -413,5 +413,12 @@
 		"numberTitle": "संख्या आधार",
 		"invalidBinary": "मान्य 8-बिट बाइनरी स्ट्रिंग दें।",
 		"invalidNumber": "मान्य गैर-ऋणात्मक पूर्णांक दें।"
+	},
+	"lorem": {
+		"title": "Lorem Ipsum"
+	},
+	"slugify": {
+		"title": "URL स्लग",
+		"empty": "उस टेक्स्ट से स्लग नहीं बन सका।"
 	}
 }

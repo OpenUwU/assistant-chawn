@@ -902,6 +902,22 @@
 		"info.iss": {
 			"name": "iss",
 			"description": "Zeigt die Live-Position der ISS und Crew."
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Erzeugt Lorem-Ipsum-Platzhaltertext."
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "Wandelt Text in einen sauberen URL-Slug um."
+		},
+		"info.apod": {
+			"name": "apod",
+			"description": "Zeigt das NASA-Astronomiebild des Tages."
+		},
+		"info.itunes": {
+			"name": "itunes",
+			"description": "Sucht Songs oder Alben auf iTunes."
 		}
 	}
 }

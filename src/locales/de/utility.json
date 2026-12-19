@@ -413,5 +413,12 @@
 		"numberTitle": "Zahlensysteme",
 		"invalidBinary": "Gib eine gültige 8-Bit-Binärfolge an.",
 		"invalidNumber": "Gib eine gültige nicht-negative Ganzzahl an."
+	},
+	"lorem": {
+		"title": "Lorem Ipsum"
+	},
+	"slugify": {
+		"title": "URL-Slug",
+		"empty": "Aus diesem Text konnte kein Slug erstellt werden."
 	}
 }

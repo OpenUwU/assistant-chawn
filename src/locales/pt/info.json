@@ -296,5 +296,20 @@
 		"updated": "Atualizado",
 		"crew": "Astronautas no espaço agora ({count})",
 		"fetchError": "Falha ao obter telemetria da ISS."
+	},
+	"apod": {
+		"explanation": "Explicação",
+		"openBtn": "Ver mídia completa",
+		"fetchError": "Falha ao obter a imagem do dia da NASA."
+	},
+	"itunes": {
+		"missingQuery": "Informe o título de uma música ou álbum.",
+		"notFound": "Nenhum resultado no iTunes para `{query}`.",
+		"artist": "Artista",
+		"album": "Álbum",
+		"genre": "Gênero",
+		"duration": "Duração",
+		"released": "Lançamento",
+		"openBtn": "Abrir no Apple Music"
 	}
 }

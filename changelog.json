@@ -1,5 +1,16 @@
 [
 	{
+		"version": "2.5.0",
+		"date": "2026-12-20",
+		"title": "Lorem, Slugify, NASA APOD & iTunes",
+		"changes": [
+			"Added `/utility lorem` to generate Lorem Ipsum words, sentences, or paragraphs",
+			"Added `/utility slugify` to convert text into clean URL slugs",
+			"Added `/info apod` for NASA's Astronomy Picture of the Day with `Collapsible` explanation",
+			"Added `/info itunes` to search songs and albums on Apple iTunes"
+		]
+	},
+	{
 		"version": "2.4.0",
 		"date": "2026-12-20",
 		"title": "System Utilities, Crates, Pokédex & Live ISS",

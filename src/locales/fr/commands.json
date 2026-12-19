@@ -902,6 +902,22 @@
 		"info.iss": {
 			"name": "iss",
 			"description": "Position en direct de l'ISS et équipage."
+		},
+		"utility.lorem": {
+			"name": "lorem",
+			"description": "Génère du texte Lorem Ipsum."
+		},
+		"utility.slugify": {
+			"name": "slugify",
+			"description": "Convertit un texte en slug URL propre."
+		},
+		"info.apod": {
+			"name": "apod",
+			"description": "Affiche l'image astronomique du jour de la NASA."
+		},
+		"info.itunes": {
+			"name": "itunes",
+			"description": "Recherche des titres ou albums sur iTunes."
 		}
 	}
 }

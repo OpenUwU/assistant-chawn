@@ -296,5 +296,20 @@
 		"updated": "Mis à jour",
 		"crew": "Astronautes dans l'espace ({count})",
 		"fetchError": "Impossible de récupérer la position de l'ISS."
+	},
+	"apod": {
+		"explanation": "Explication",
+		"openBtn": "Voir le média",
+		"fetchError": "Impossible de récupérer l'image du jour de la NASA."
+	},
+	"itunes": {
+		"missingQuery": "Indiquez un titre de chanson ou d'album.",
+		"notFound": "Aucun résultat iTunes pour `{query}`.",
+		"artist": "Artiste",
+		"album": "Album",
+		"genre": "Genre",
+		"duration": "Durée",
+		"released": "Sortie",
+		"openBtn": "Ouvrir dans Apple Music"
 	}
 }

@@ -296,5 +296,20 @@
 		"updated": "अपडेट",
 		"crew": "अभी अंतरिक्ष में अंतरिक्ष यात्री ({count})",
 		"fetchError": "लाइव ISS डेटा प्राप्त करने में विफल।"
+	},
+	"apod": {
+		"explanation": "विवरण",
+		"openBtn": "पूरा मीडिया देखें",
+		"fetchError": "NASA APOD प्राप्त करने में विफल।"
+	},
+	"itunes": {
+		"missingQuery": "कृपया किसी गाने या एल्बम का नाम दें।",
+		"notFound": "`{query}` के लिए iTunes पर कोई परिणाम नहीं मिला।",
+		"artist": "कलाकार",
+		"album": "एल्बम",
+		"genre": "शैली",
+		"duration": "अवधि",
+		"released": "रिलीज़",
+		"openBtn": "Apple Music में खोलें"
 	}
 }
