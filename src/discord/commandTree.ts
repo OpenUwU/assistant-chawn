@@ -131,6 +131,7 @@ export function buildDeployPayload(
 			type: ApplicationCommandType.ChatInput,
 			integration_types: [ApplicationIntegrationType.UserInstall],
 			contexts: [
+				InteractionContextType.Guild,
 				InteractionContextType.BotDM,
 				InteractionContextType.PrivateChannel,
 			],

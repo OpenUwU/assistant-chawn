@@ -67,7 +67,7 @@ export function getCommandPath(
 
 /**
  * Helper to build a slash command JSON payload
- * Defaults to UserInstall only and BotDM + PrivateChannel contexts (no servers)
+ * Defaults to UserInstall only across Guild, BotDM, and PrivateChannel contexts
  */
 export function slashCommand(
 	name: string | string[],
@@ -108,6 +108,7 @@ export function slashCommand(
 			ApplicationIntegrationType.UserInstall,
 		],
 		contexts: config?.contexts ?? [
+			InteractionContextType.Guild,
 			InteractionContextType.BotDM,
 			InteractionContextType.PrivateChannel,
 		],

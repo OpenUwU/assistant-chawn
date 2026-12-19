@@ -8,7 +8,6 @@
 import type { BotClient } from "../discord/client.js";
 import {
 	type APIInteraction,
-	InteractionContextType,
 	InteractionType,
 	MessageFlags,
 } from "../discord/types.js";
@@ -55,33 +54,6 @@ function isOwner(userId: string): boolean {
 const event: BotEvent<"INTERACTION_CREATE"> = {
 	name: "INTERACTION_CREATE",
 	execute: async (interaction: APIInteraction, client: BotClient) => {
-		if (
-			interaction.context !== undefined &&
-			interaction.context !== InteractionContextType.BotDM &&
-			interaction.context !== InteractionContextType.PrivateChannel
-		) {
-			if (
-				interaction.type === InteractionType.ApplicationCommand ||
-				interaction.type === InteractionType.MessageComponent ||
-				interaction.type === InteractionType.ModalSubmit
-			) {
-				try {
-					const locale = resolveLocale(interaction);
-					await replyInteraction(interaction, client, {
-						components: [
-							errorContainer(t(locale, "common.unsupportedContext"), locale),
-						],
-						flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-					});
-				} catch (err) {
-					logger.error(
-						`Failed to reject unsupported context ${interaction.context}: ${(err as Error).message}`,
-					);
-				}
-			}
-			return;
-		}
-
 		if (interaction.type === InteractionType.ApplicationCommandAutocomplete) {
 			const resolved = client.resolveCommand(interaction);
 			if (!resolved?.command.autocomplete) return;
