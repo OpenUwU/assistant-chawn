@@ -54,15 +54,16 @@ export interface WebSocketShardOptions {
 const FATAL_CLOSE_CODES = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
 const RESET_SESSION_CLOSE_CODES = new Set([1000, 1001, 4003, 4007, 4009]);
 const HELLO_TIMEOUT_MS = 15_000;
+const CONNECT_TIMEOUT_MS = 15_000;
+const MIN_HEARTBEAT_INTERVAL_MS = 1000;
+const MAX_HEARTBEAT_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OUTBOUND_LIMIT = 115;
 const OUTBOUND_WINDOW_MS = 60_000;
 const MAX_PAYLOAD_BYTES = 4096;
-const CONTROL_OPCODES = new Set([
-	GatewayOpcode.Heartbeat,
-	GatewayOpcode.Identify,
-	GatewayOpcode.Resume,
-	GatewayOpcode.PresenceUpdate,
-]);
+// Only heartbeats are exempt from the 120 events/60s connection budget.
+// Identify/Resume are sent on a fresh socket where the window is empty, and
+// presence updates are normal gateway events counted against the budget.
+const CONTROL_OPCODES = new Set([GatewayOpcode.Heartbeat]);
 
 function buildGatewayUrl(baseUrl: string): string {
 	const url = new URL(baseUrl);
@@ -103,6 +104,10 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	private invalidSessionAttempts = 0;
 	private pendingPresence: GatewayPresence | undefined;
 	private outboundTimestamps: number[] = [];
+	private connectingPromise: Promise<void> | null = null;
+	private helloReceived = false;
+	public fatalCloseCode: number | null = null;
+	public fatalError: Error | null = null;
 
 	constructor(options: WebSocketShardOptions);
 	constructor(
@@ -160,11 +165,46 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	}
 
 	async connect(): Promise<void> {
+		if (this.fatalCloseCode !== null) {
+			throw new Error(
+				`Gateway is permanently closed after fatal code ${this.fatalCloseCode}`,
+			);
+		}
+		if (this.connectingPromise) {
+			return this.connectingPromise;
+		}
 		this.shouldReconnect = true;
-		const gw = await this.getGatewayUrl();
-		if (!this.shouldReconnect) return;
-		const baseUrl = typeof gw === "string" ? gw : gw.url;
-		this.openWebSocket(buildGatewayUrl(baseUrl));
+		const attempt = (async () => {
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			try {
+				const gw = await Promise.race([
+					this.getGatewayUrl(),
+					new Promise<never>((_, reject) => {
+						timer = setTimeout(() => {
+							reject(
+								new Error(
+									`Gateway URL lookup timed out after ${CONNECT_TIMEOUT_MS}ms`,
+								),
+							);
+						}, CONNECT_TIMEOUT_MS);
+						timer.unref?.();
+					}),
+				]);
+				if (!this.shouldReconnect || this.fatalCloseCode !== null) return;
+				const baseUrl = typeof gw === "string" ? gw : gw.url;
+				this.openWebSocket(buildGatewayUrl(baseUrl));
+			} finally {
+				if (timer) clearTimeout(timer);
+			}
+		})();
+		this.connectingPromise = attempt;
+		try {
+			await attempt;
+		} finally {
+			if (this.connectingPromise === attempt) {
+				this.connectingPromise = null;
+			}
+		}
 	}
 
 	private clearSession(): void {
@@ -175,6 +215,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 
 	private openWebSocket(url: string): void {
 		this.cleanupSocket();
+		this.helloReceived = false;
 		this.logFn(`Connecting to ${url}`);
 
 		const socket = new WebSocket(url);
@@ -227,23 +268,34 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		}
 		const payload = parsed as GatewayPayload;
 
-		if (payload.s !== null && payload.s !== undefined) {
-			this.sequence = payload.s;
-		}
-
 		switch (payload.op) {
 			case GatewayOpcode.Hello: {
 				if (this.helloTimer) {
 					clearTimeout(this.helloTimer);
 					this.helloTimer = null;
 				}
-				const d = payload.d as { heartbeat_interval?: number } | undefined;
-				if (!d || typeof d.heartbeat_interval !== "number") {
-					this.errFn("Malformed Hello payload; reconnecting...");
+				if (this.helloReceived) {
+					this.errFn("Duplicate Hello received on an active connection; reconnecting...");
 					this.scheduleReconnect(false);
 					break;
 				}
-				this.handleHello(d.heartbeat_interval);
+				const d = payload.d as { heartbeat_interval?: number } | undefined;
+				const interval = d?.heartbeat_interval;
+				if (
+					typeof interval !== "number" ||
+					!Number.isFinite(interval) ||
+					!Number.isInteger(interval) ||
+					interval < MIN_HEARTBEAT_INTERVAL_MS ||
+					interval > MAX_HEARTBEAT_INTERVAL_MS
+				) {
+					this.errFn(
+						`Malformed Hello heartbeat_interval (${String(interval)}); reconnecting...`,
+					);
+					this.scheduleReconnect(false);
+					break;
+				}
+				this.helloReceived = true;
+				this.handleHello(interval);
 				break;
 			}
 			case GatewayOpcode.HeartbeatAck:
@@ -257,17 +309,30 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 				this.sendPayload({ op: GatewayOpcode.Heartbeat, d: this.sequence });
 				break;
 			case GatewayOpcode.Reconnect:
-				this.logFn("Received Reconnect (op 7); reconnecting promptly...");
-				this.scheduleReconnect(true);
+				this.logFn("Received Reconnect (op 7); reconnecting with backoff...");
+				this.scheduleReconnect(false);
 				break;
 			case GatewayOpcode.InvalidSession:
 				this.handleInvalidSession(Boolean(payload.d));
 				break;
-			case GatewayOpcode.Dispatch:
-				if (payload.t) {
-					this.handleDispatch(payload.t, payload.d);
+			case GatewayOpcode.Dispatch: {
+				if (!payload.t) {
+					this.errFn("Ignoring Dispatch payload without an event name");
+					break;
 				}
+				if (
+					typeof payload.s !== "number" ||
+					!Number.isFinite(payload.s)
+				) {
+					this.errFn(
+						`Ignoring Dispatch "${payload.t}" without a valid sequence number`,
+					);
+					break;
+				}
+				this.sequence = payload.s;
+				this.handleDispatch(payload.t, payload.d);
 				break;
+			}
 		}
 	}
 
@@ -381,39 +446,15 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		this.logFn(`Received Invalid Session (resumable: ${resumable})`);
 		this.invalidSessionAttempts++;
 
-		if (
-			resumable &&
-			this.sessionId &&
-			this.sequence !== null &&
-			this.invalidSessionAttempts <= 2
-		) {
-			// Per Discord Gateway spec, reconnect through resume_gateway_url + Hello -> Resume
-			this.scheduleReconnect(true);
+		if (resumable && this.sessionId && this.sequence !== null) {
+			// Preserve the session and retry Resume through the shared backoff path.
+			this.scheduleReconnect(false);
 			return;
 		}
 
+		// Non-resumable Invalid Session requires a fresh Identify.
 		this.clearSession();
-		const baseWait = Math.min(
-			30_000,
-			1000 * 2 ** (this.invalidSessionAttempts - 1),
-		);
-		const jitter = Math.floor(Math.random() * 4000);
-		// Per Discord Gateway spec, disconnect before opening a fresh connection to Identify
-		this.isReconnecting = true;
-		this.cleanupSocket();
-		if (this.reconnectTimer) {
-			clearTimeout(this.reconnectTimer);
-		}
-		this.reconnectTimer = setTimeout(() => {
-			this.reconnectTimer = null;
-			this.isReconnecting = false;
-			if (this.shouldReconnect) {
-				this.connect().catch((err) => {
-					this.errFn("Identify reconnect failed:", err);
-					this.scheduleReconnect(false);
-				});
-			}
-		}, baseWait + jitter);
+		this.scheduleReconnect(false);
 	}
 
 	private handleClose(code: number, reason: string): void {
@@ -429,7 +470,11 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			const err = new Error(`Fatal Gateway close code ${code}: ${reason}`);
 			this.errFn(err.message);
 			this.shouldReconnect = false;
+			this.isReconnecting = false;
+			this.fatalCloseCode = code;
+			this.fatalError = err;
 			this.emit("error", err);
+			this.emit("closed", { code, reason, fatal: true });
 			return;
 		}
 
@@ -440,22 +485,26 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		this.scheduleReconnect(false);
 	}
 
-	private scheduleReconnect(immediate: boolean): void {
-		if (!this.shouldReconnect || this.isReconnecting) return;
+	private scheduleReconnect(_immediate = false): void {
+		if (
+			!this.shouldReconnect ||
+			this.fatalCloseCode !== null ||
+			this.isReconnecting
+		) {
+			return;
+		}
 		this.isReconnecting = true;
 		this.cleanupSocket();
 
-		let delay: number;
-		if (immediate) {
-			delay = 250;
-		} else {
-			this.reconnectAttempts++;
-			if (this.reconnectAttempts >= 2) {
-				// Resume failed: clear session & resumeGatewayUrl so connect() falls back to base URL + Identify
-				this.clearSession();
-			}
-			delay = Math.min(30_000, 1000 * 2 ** (this.reconnectAttempts - 1));
-		}
+		this.reconnectAttempts++;
+		const base = Math.min(
+			30_000,
+			1000 * 2 ** Math.min(this.reconnectAttempts - 1, 5),
+		);
+		const delay = Math.max(
+			250,
+			Math.round(base * (0.75 + Math.random() * 0.5)),
+		);
 
 		this.logFn(
 			`Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`,
@@ -467,9 +516,9 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		this.reconnectTimer = setTimeout(() => {
 			this.reconnectTimer = null;
 			this.isReconnecting = false;
-			if (!this.shouldReconnect) return;
+			if (!this.shouldReconnect || this.fatalCloseCode !== null) return;
 
-			if (this.resumeGatewayUrl) {
+			if (this.resumeGatewayUrl && this.sessionId && this.sequence !== null) {
 				try {
 					this.openWebSocket(buildGatewayUrl(this.resumeGatewayUrl));
 					return;
@@ -488,7 +537,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	setPresence(presence: GatewayPresence): void {
 		this.pendingPresence = presence;
 		if (this.ws?.readyState === WebSocket.OPEN) {
-			this.sendPayload({
+			const sent = this.sendPayload({
 				op: GatewayOpcode.PresenceUpdate,
 				d: {
 					since: presence.since ?? null,
@@ -497,6 +546,11 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					afk: presence.afk ?? false,
 				},
 			});
+			if (!sent) {
+				this.errFn(
+					"Failed to send presence update (budget exhausted or socket error)",
+				);
+			}
 		}
 	}
 
@@ -507,34 +561,38 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	private sendPayload(payload: GatewayPayload): boolean {
 		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
 
-		const encoded = JSON.stringify(payload);
-		if (Buffer.byteLength(encoded, "utf8") > MAX_PAYLOAD_BYTES) {
-			this.errFn(
-				`Gateway payload exceeds ${MAX_PAYLOAD_BYTES} bytes; dropping op ${payload.op}`,
-			);
-			return false;
-		}
-
-		// Reserve capacity for control opcodes (Heartbeat/Identify/Resume/Presence)
-		if (!CONTROL_OPCODES.has(payload.op)) {
-			const now = Date.now();
-			const cutoff = now - OUTBOUND_WINDOW_MS;
-			while (
-				this.outboundTimestamps.length > 0 &&
-				this.outboundTimestamps[0] <= cutoff
-			) {
-				this.outboundTimestamps.shift();
+		try {
+			const encoded = JSON.stringify(payload);
+			if (typeof encoded !== "string") {
+				this.errFn(`Gateway payload could not be serialized; dropping op ${payload.op}`);
+				return false;
 			}
-			if (this.outboundTimestamps.length >= OUTBOUND_LIMIT) {
+			if (Buffer.byteLength(encoded, "utf8") > MAX_PAYLOAD_BYTES) {
 				this.errFn(
-					`Outbound gateway rate limit reached (${OUTBOUND_LIMIT}/min); rejecting op ${payload.op}`,
+					`Gateway payload exceeds ${MAX_PAYLOAD_BYTES} bytes; dropping op ${payload.op}`,
 				);
 				return false;
 			}
-			this.outboundTimestamps.push(now);
-		}
 
-		try {
+			// Only heartbeats bypass the outbound event budget.
+			if (!CONTROL_OPCODES.has(payload.op)) {
+				const now = Date.now();
+				const cutoff = now - OUTBOUND_WINDOW_MS;
+				while (
+					this.outboundTimestamps.length > 0 &&
+					this.outboundTimestamps[0] <= cutoff
+				) {
+					this.outboundTimestamps.shift();
+				}
+				if (this.outboundTimestamps.length >= OUTBOUND_LIMIT) {
+					this.errFn(
+						`Outbound gateway rate limit reached (${OUTBOUND_LIMIT}/min); rejecting op ${payload.op}`,
+					);
+					return false;
+				}
+				this.outboundTimestamps.push(now);
+			}
+
 			this.ws.send(encoded);
 			return true;
 		} catch (err) {
@@ -545,6 +603,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 
 	private cleanupSocket(): void {
 		this.stopHeartbeat();
+		this.helloReceived = false;
 		this.outboundTimestamps = [];
 		if (this.helloTimer) {
 			clearTimeout(this.helloTimer);

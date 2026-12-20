@@ -30,6 +30,16 @@ async function bootstrap(): Promise<void> {
 	const client = new BotClient(token, applicationId);
 	activeClient = client;
 
+	client.on("error", (err) => {
+		logger.error(
+			`Fatal gateway error; shutting down: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
+		);
+		stopReminderScheduler();
+		client.close();
+		flushAllDbs();
+		process.exit(1);
+	});
+
 	const [commands, interactionHandlers, events] = await Promise.all([
 		loadCommands(),
 		loadInteractionHandlers(),

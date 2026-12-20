@@ -52,6 +52,7 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 			onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
 		});
 		this.gateway.on("error", (err) => this.emit("error", err));
+		this.gateway.on("closed", (info) => this.emit("closed", info));
 	}
 
 	private handleReady(ready: APIReadyDispatch): void {
