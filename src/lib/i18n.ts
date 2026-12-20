@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getUserLanguage, type SupportedLocale } from "../db/users.js";
 import type { APIInteraction } from "../discord/types.js";
+import { logger } from "../utils/logger.js";
 import { getInteractionUser } from "./interactions.js";
 
 const VAR_RE = /\{([a-zA-Z0-9_]+)\}/g;
@@ -45,9 +46,16 @@ function loadLocaleTrees(): Record<
 			for (const file of readdirSync(dir)) {
 				if (!file.endsWith(".json") || file === "commands.json") continue;
 				const ns = file.slice(0, -5);
-				namespaces[ns] = JSON.parse(
-					readFileSync(join(dir, file), "utf8"),
-				) as LocaleTree;
+				const filePath = join(dir, file);
+				try {
+					namespaces[ns] = JSON.parse(
+						readFileSync(filePath, "utf8"),
+					) as LocaleTree;
+				} catch (err) {
+					logger.error(
+						`Failed to load locale file "${locale}/${file}": ${(err as Error).message}`,
+					);
+				}
 			}
 		}
 		result[locale] = namespaces;

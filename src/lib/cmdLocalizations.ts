@@ -12,6 +12,7 @@ import type {
 	ApplicationCommandOption,
 	RESTPostAPIApplicationCommandsJSONBody,
 } from "../discord/types.js";
+import { logger } from "../utils/logger.js";
 import { LOCALES_DIR } from "./i18n.js";
 
 interface LocalizedMeta {
@@ -27,13 +28,22 @@ interface CommandLocaleBundle {
 
 const NON_EN_LOCALES = ["es", "fr", "pt", "de", "ja", "hi"] as const;
 
+function loadCommandLocaleBundle(
+	lang: Exclude<SupportedLocale, "en">,
+): CommandLocaleBundle {
+	const filePath = join(LOCALES_DIR, lang, "commands.json");
+	try {
+		return JSON.parse(readFileSync(filePath, "utf8")) as CommandLocaleBundle;
+	} catch (err) {
+		logger.error(
+			`Failed to load command localizations for "${lang}": ${(err as Error).message}`,
+		);
+		return { commands: {}, options: {}, choices: {} };
+	}
+}
+
 const BUNDLES = Object.fromEntries(
-	NON_EN_LOCALES.map((lang) => [
-		lang,
-		JSON.parse(
-			readFileSync(join(LOCALES_DIR, lang, "commands.json"), "utf8"),
-		) as CommandLocaleBundle,
-	]),
+	NON_EN_LOCALES.map((lang) => [lang, loadCommandLocaleBundle(lang)]),
 ) as Record<Exclude<SupportedLocale, "en">, CommandLocaleBundle>;
 
 const DISCORD_LOCALES: Record<
