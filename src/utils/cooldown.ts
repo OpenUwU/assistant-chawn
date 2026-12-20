@@ -21,3 +21,7 @@ export async function applyCooldown(
 	if (durationMs <= 0) return;
 	cooldowns.applyCooldown(key, durationMs);
 }
+
+export async function clearCooldown(key: string): Promise<void> {
+	cooldowns.clearCooldown(key);
+}

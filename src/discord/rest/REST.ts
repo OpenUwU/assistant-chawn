@@ -6,10 +6,12 @@
  */
 
 import { readFileSync } from "node:fs";
+import { sanitizeMessageData } from "../../lib/messageSanitize.js";
 import type {
 	APIApplicationCommand,
 	RESTPostAPIApplicationCommandsJSONBody,
 } from "../types/commands.js";
+import type { APIMessageComponent } from "../types/components.js";
 import type { APIInvite, APIUser } from "../types/entities.js";
 import type { APIGateway, APIGatewayBot } from "../types/gateway.js";
 import type {
@@ -18,6 +20,7 @@ import type {
 	APIModalInteractionResponse,
 } from "../types/interactions.js";
 import type {
+	APIAllowedMentions,
 	APIMessage,
 	AttachmentFile,
 	RESTPatchAPIInteractionOriginalResponseJSONBody,
@@ -931,16 +934,14 @@ export class DiscordREST {
 		recipientId: string,
 		data: {
 			content?: string;
-			components?: unknown[];
+			components?: APIMessageComponent[];
 			flags?: number;
-			allowed_mentions?: unknown;
+			allowed_mentions?: APIAllowedMentions;
 		},
 	): Promise<APIMessage> {
+		const sanitized = sanitizeMessageData({ ...data }, recipientId);
 		const dm = await this.createDM(recipientId);
-		return this.post<APIMessage>(`/channels/${dm.id}/messages`, {
-			...data,
-			allowed_mentions: data.allowed_mentions ?? { parse: [] },
-		});
+		return this.post<APIMessage>(`/channels/${dm.id}/messages`, sanitized);
 	}
 
 	async getInvite(code: string): Promise<APIInvite> {

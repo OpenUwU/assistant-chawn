@@ -25,6 +25,16 @@ export async function fetchJson<T>(
 ): Promise<T> {
 	const safeTimeout =
 		Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 8000;
+	if (
+		typeof maxBytes !== "number" ||
+		!Number.isFinite(maxBytes) ||
+		!Number.isInteger(maxBytes) ||
+		maxBytes <= 0
+	) {
+		throw new RangeError(
+			`fetchJson: maxBytes must be a positive finite integer (got ${String(maxBytes)}).`,
+		);
+	}
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), safeTimeout);
 	const signal = init.signal
