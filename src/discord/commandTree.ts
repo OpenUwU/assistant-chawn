@@ -7,6 +7,7 @@
 
 import { applyCommandLocalizations } from "../lib/cmdLocalizations.js";
 import { getCommandPath } from "./builders/commands.js";
+import { collectOptionListErrors } from "./builders/utils.js";
 import type { Command } from "./client/BotClient.js";
 import {
 	ApplicationCommandOptionType,
@@ -35,131 +36,262 @@ export function getCommandKey(command: Command): string {
 		.join(" ");
 }
 
-/**
- * Build a Discord API v10 deploy payload by grouping hierarchical commands
- * into root commands, subcommand groups, and subcommands.
- */
+const DEFAULT_INTEGRATION_TYPES = [ApplicationIntegrationType.UserInstall];
+const DEFAULT_CONTEXTS = [
+	InteractionContextType.Guild,
+	InteractionContextType.BotDM,
+	InteractionContextType.PrivateChannel,
+];
+
+function normalizeIntegrationTypes(
+	data: RESTPostAPIApplicationCommandsJSONBody,
+): number[] {
+	return [...(data.integration_types ?? DEFAULT_INTEGRATION_TYPES)].sort(
+		(a, b) => a - b,
+	);
+}
+
+function normalizeContexts(
+	data: RESTPostAPIApplicationCommandsJSONBody,
+): number[] {
+	return [...(data.contexts ?? DEFAULT_CONTEXTS)].sort((a, b) => a - b);
+}
+
+function arraysEqual(a: readonly number[], b: readonly number[]): boolean {
+	return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function commandLabel(data: RESTPostAPIApplicationCommandsJSONBody): string {
+	const path = getCommandPath(data);
+	return `/${path.join(" ")}`;
+}
+
+function hasSubcommandDefinitions(data: RESTPostAPIApplicationCommandsJSONBody): boolean {
+	return (
+		Array.isArray(data.options) &&
+		data.options.some(
+			(opt) =>
+				opt.type === ApplicationCommandOptionType.SubCommand ||
+				opt.type === ApplicationCommandOptionType.SubCommandGroup,
+		)
+	);
+}
+
+function validateOptionStructure(
+	data: RESTPostAPIApplicationCommandsJSONBody,
+	path: string[],
+	errors: string[],
+): void {
+	const label = commandLabel(data);
+	const isChatInput =
+		(data.type ?? ApplicationCommandType.ChatInput) ===
+		ApplicationCommandType.ChatInput;
+	if (!isChatInput) {
+		if (data.options !== undefined) {
+			errors.push(
+				`${label}: context/message commands cannot declare options.`,
+			);
+		}
+		return;
+	}
+	if (path.length > 3) {
+		errors.push(`${label}: command path supports at most 3 segments.`);
+		return;
+	}
+	if (path.length === 1) {
+		errors.push(
+			...collectOptionListErrors(
+				data.options ?? [],
+				label,
+				"mixed-root",
+			),
+		);
+		return;
+	}
+	if (path.length === 2 && hasSubcommandDefinitions(data)) {
+		errors.push(
+			...collectOptionListErrors(data.options, label, "subcommands"),
+		);
+		return;
+	}
+	errors.push(...collectOptionListErrors(data.options ?? [], label, "plain"));
+}
+
+interface GroupedCommand {
+	cmd: Command;
+	data: RESTPostAPIApplicationCommandsJSONBody;
+	cmdType: ApplicationCommandType;
+	root: string;
+}
+
 export function buildDeployPayload(
 	commands: Iterable<Command>,
 ): RESTPostAPIApplicationCommandsJSONBody[] {
-	const grouped = new Map<string, Command[]>();
+	const entries = [...commands];
+	const errors: string[] = [];
+	const seenCommandKeys = new Set<string>();
+	const grouped = new Map<string, GroupedCommand[]>();
 
-	for (const cmd of commands) {
-		const cmdType = cmd.data.type ?? ApplicationCommandType.ChatInput;
-		const isChatInput = cmdType === ApplicationCommandType.ChatInput;
-		const path = getCommandPath(cmd.data);
-		const root = normalizeSegment(path[0], isChatInput || path.length > 1);
-		const groupKey = `${cmdType}:${root}`;
-		const list = grouped.get(groupKey);
-		if (list) {
-			list.push(cmd);
-		} else {
-			grouped.set(groupKey, [cmd]);
+	for (const [index, cmd] of entries.entries()) {
+		const data = cmd?.data as RESTPostAPIApplicationCommandsJSONBody | undefined;
+		if (!data || typeof data !== "object") {
+			errors.push(`Command at index ${index}: data must be an object.`);
+			continue;
 		}
+		const cmdType =
+			(data.type ?? ApplicationCommandType.ChatInput) as ApplicationCommandType;
+		if (
+			cmdType !== ApplicationCommandType.ChatInput &&
+			cmdType !== ApplicationCommandType.User &&
+			cmdType !== ApplicationCommandType.Message
+		) {
+			errors.push(
+				`Command at index ${index}: invalid command type ${String(cmdType)}.`,
+			);
+			continue;
+		}
+		const path = getCommandPath(data).map((seg, i, arr) =>
+			normalizeSegment(seg, cmdType === ApplicationCommandType.ChatInput || i < arr.length - 1),
+		);
+		if (path.length === 0 || path.some((seg) => !seg)) {
+			errors.push(`Command at index ${index}: command name path is empty/invalid.`);
+			continue;
+		}
+		const label = commandLabel(data);
+		const identity = `${cmdType}:${path.join(" ")}`;
+		if (seenCommandKeys.has(identity)) {
+			errors.push(`${label}: duplicate command definition (${identity}).`);
+		}
+		seenCommandKeys.add(identity);
+		validateOptionStructure(data, path, errors);
+
+		const root = path[0];
+		const groupKey = `${cmdType}:${root}`;
+		const entry: GroupedCommand = { cmd, data, cmdType, root };
+		const list = grouped.get(groupKey);
+		if (list) list.push(entry);
+		else grouped.set(groupKey, [entry]);
+	}
+
+	if (errors.length > 0) {
+		throw new Error(
+			`Invalid command definitions:\n- ${errors.join("\n- ")}`,
+		);
 	}
 
 	const payload: RESTPostAPIApplicationCommandsJSONBody[] = [];
 
 	for (const [groupKey, cmds] of grouped.entries()) {
-		const root = groupKey.slice(groupKey.indexOf(":") + 1);
+		const root = cmds[0].root;
+		const rootLabel = `/${root}`;
+		const groupErrors: string[] = [];
+
 		if (cmds.length === 1 && getCommandPath(cmds[0].data).length === 1) {
 			payload.push(structuredClone(cmds[0].data));
 			continue;
+		}
+
+		const flatCommands = cmds.filter(
+			(entry) => getCommandPath(entry.data).length === 1,
+		);
+		if (flatCommands.length > 0) {
+			groupErrors.push(
+				`${rootLabel}: flat command cannot coexist with subcommands under the same root.`,
+			);
+		}
+
+		const integrationTypes = normalizeIntegrationTypes(cmds[0].data);
+		const contexts = normalizeContexts(cmds[0].data);
+		const nsfw = cmds[0].data.nsfw ?? false;
+		const defaultMemberPermissions =
+			cmds[0].data.default_member_permissions ?? null;
+		for (const entry of cmds.slice(1)) {
+			if (
+				!arraysEqual(
+					integrationTypes,
+					normalizeIntegrationTypes(entry.data),
+				)
+			) {
+				groupErrors.push(
+					`${rootLabel}: conflicting integration_types among grouped commands (${commandLabel(entry.data)}).`,
+				);
+			}
+			if (!arraysEqual(contexts, normalizeContexts(entry.data))) {
+				groupErrors.push(
+					`${rootLabel}: conflicting contexts among grouped commands (${commandLabel(entry.data)}).`,
+				);
+			}
+			if ((entry.data.nsfw ?? false) !== nsfw) {
+				groupErrors.push(
+					`${rootLabel}: conflicting nsfw flags among grouped commands (${commandLabel(entry.data)}).`,
+				);
+			}
+			if (
+				(entry.data.default_member_permissions ?? null) !==
+				defaultMemberPermissions
+			) {
+				groupErrors.push(
+					`${rootLabel}: conflicting default_member_permissions among grouped commands (${commandLabel(entry.data)}).`,
+				);
+			}
 		}
 
 		const options: ApplicationCommandOption[] = [];
 		const subcommandGroups = new Map<string, ApplicationCommandOption>();
 		const subcommandNames = new Set<string>();
 
-		for (const cmd of cmds) {
-			const path = getCommandPath(cmd.data);
+		for (const entry of cmds) {
+			const path = getCommandPath(entry.data);
+			if (path.length === 1) continue;
+			const data = entry.data;
 
-			if (path.length === 1) {
-				console.error(
-					`Flat command "/${root}" cannot coexist with subcommands under "/${root}"; skipping flat command.`,
-				);
+			if (path.length === 2 && hasSubcommandDefinitions(data)) {
+				const groupName = normalizeSegment(path[1]);
+				if (subcommandNames.has(groupName)) {
+					groupErrors.push(
+						`${rootLabel}: subcommand group "${groupName}" collides with an existing subcommand of the same name.`,
+					);
+					continue;
+				}
+				if (subcommandGroups.has(groupName)) {
+					groupErrors.push(
+						`${rootLabel}: duplicate subcommand group "${groupName}".`,
+					);
+					continue;
+				}
+				const groupOption: ApplicationCommandOption = {
+					type: ApplicationCommandOptionType.SubCommandGroup,
+					name: groupName,
+					description: data.description,
+					options: structuredClone(data.options ?? []),
+				};
+				subcommandGroups.set(groupName, groupOption);
+				options.push(groupOption);
 				continue;
 			}
 
 			if (path.length === 2) {
 				const subName = normalizeSegment(path[1]);
-				const childOptions: ApplicationCommandOption[] | undefined =
-					cmd.data.options;
-				const hasSubcommands =
-					childOptions?.some(
-						(opt) => opt.type === ApplicationCommandOptionType.SubCommand,
-					) ?? false;
-
-				if (hasSubcommands) {
-					if (subcommandNames.has(subName)) {
-						console.error(
-							`Subcommand group "/${root} ${subName}" collides with an existing subcommand of the same name.`,
-						);
-						continue;
-					}
-					const validSubOpts = structuredClone(
-						(childOptions ?? []).filter(
-							(opt) => opt.type === ApplicationCommandOptionType.SubCommand,
-						),
-					);
-					const existingGroup = subcommandGroups.get(subName);
-					if (existingGroup) {
-						existingGroup.description = cmd.data.description;
-						const seenSubs = new Set(
-							(existingGroup.options ?? []).map((o) => o.name),
-						);
-						const merged = [...(existingGroup.options ?? [])];
-						for (const opt of validSubOpts) {
-							if (!seenSubs.has(opt.name)) {
-								seenSubs.add(opt.name);
-								merged.push(opt);
-							}
-						}
-						if (merged.length > 25) {
-							console.error(
-								`Subcommand group "/${root} ${subName}" has ${merged.length} options (Discord limit is 25).`,
-							);
-						}
-						existingGroup.options = merged.slice(0, 25);
-					} else {
-						if (validSubOpts.length > 25) {
-							console.error(
-								`Subcommand group "/${root} ${subName}" has ${validSubOpts.length} options (Discord limit is 25).`,
-							);
-						}
-						const groupOption: ApplicationCommandOption = {
-							type: ApplicationCommandOptionType.SubCommandGroup,
-							name: subName,
-							description: cmd.data.description,
-							options: validSubOpts.slice(0, 25),
-						};
-						subcommandGroups.set(subName, groupOption);
-						options.push(groupOption);
-					}
-					continue;
-				}
-
 				if (subcommandGroups.has(subName)) {
-					console.error(
-						`Subcommand "/${root} ${subName}" collides with an existing subcommand group of the same name.`,
+					groupErrors.push(
+						`${rootLabel}: subcommand "${subName}" collides with an existing subcommand group of the same name.`,
 					);
 					continue;
 				}
 				if (subcommandNames.has(subName)) {
-					console.error(
-						`Duplicate subcommand "/${root} ${subName}"; skipping.`,
+					groupErrors.push(
+						`${rootLabel}: duplicate subcommand "${subName}".`,
 					);
 					continue;
 				}
 				subcommandNames.add(subName);
-
 				const option: ApplicationCommandOption = {
 					type: ApplicationCommandOptionType.SubCommand,
 					name: subName,
-					description: cmd.data.description,
+					description: data.description,
 				};
-				if (childOptions !== undefined) {
-					option.options = structuredClone(childOptions).slice(0, 25);
+				if (data.options !== undefined) {
+					option.options = structuredClone(data.options);
 				}
 				options.push(option);
 				continue;
@@ -168,8 +300,8 @@ export function buildDeployPayload(
 			const groupName = normalizeSegment(path[1]);
 			const subName = normalizeSegment(path[2]);
 			if (subcommandNames.has(groupName)) {
-				console.error(
-					`Subcommand group "/${root} ${groupName}" collides with an existing subcommand of the same name.`,
+				groupErrors.push(
+					`${rootLabel}: subcommand group "${groupName}" collides with an existing subcommand of the same name.`,
 				);
 				continue;
 			}
@@ -178,44 +310,59 @@ export function buildDeployPayload(
 				groupOpt = {
 					type: ApplicationCommandOptionType.SubCommandGroup,
 					name: groupName,
-					description: `${groupName} commands`,
+					description: `${groupName} commands`.slice(0, 100),
 					options: [],
 				};
 				subcommandGroups.set(groupName, groupOpt);
 				options.push(groupOpt);
 			}
-
-			const subOpt: ApplicationCommandOption = {
-				type: ApplicationCommandOptionType.SubCommand,
-				name: subName,
-				description: cmd.data.description,
-			};
-			if (cmd.data.options !== undefined) {
-				subOpt.options = structuredClone(cmd.data.options).slice(0, 25);
-			}
 			if (groupOpt.options!.some((o) => o.name === subName)) {
-				console.error(
-					`Duplicate subcommand "/${root} ${groupName} ${subName}"; skipping.`,
+				groupErrors.push(
+					`${rootLabel}: duplicate subcommand "${groupName} ${subName}".`,
 				);
 				continue;
 			}
-			if (groupOpt.options!.length < 25) {
-				groupOpt.options!.push(subOpt);
-			} else {
-				console.error(
-					`Subcommand group "/${root} ${groupName}" exceeds 25 subcommands; dropping "${subName}".`,
+			const subOpt: ApplicationCommandOption = {
+				type: ApplicationCommandOptionType.SubCommand,
+				name: subName,
+				description: data.description,
+			};
+			if (data.options !== undefined) {
+				subOpt.options = structuredClone(data.options);
+			}
+			groupOpt.options!.push(subOpt);
+		}
+
+		if (options.length > 25) {
+			groupErrors.push(
+				`${rootLabel}: has ${options.length} top-level options (Discord limit is 25).`,
+			);
+		}
+		for (const option of options) {
+			if (
+				option.type === ApplicationCommandOptionType.SubCommandGroup &&
+				(option.options?.length ?? 0) < 1
+			) {
+				groupErrors.push(
+					`${rootLabel} ${option.name}: subcommand group must contain at least one subcommand.`,
+				);
+			}
+			if (
+				option.type === ApplicationCommandOptionType.SubCommandGroup &&
+				(option.options?.length ?? 0) > 25
+			) {
+				groupErrors.push(
+					`${rootLabel} ${option.name}: subcommand group has ${option.options!.length} subcommands (Discord limit is 25).`,
+				);
+			}
+			if ((option.options?.length ?? 0) > 25 && option.type === ApplicationCommandOptionType.SubCommand) {
+				groupErrors.push(
+					`${rootLabel} ${option.name}: has ${option.options!.length} options (Discord limit is 25).`,
 				);
 			}
 		}
 
-		if (options.length > 25) {
-			console.error(
-				`Root command "/${root}" has ${options.length} top-level options (Discord limit is 25); ${options.length - 25} option(s) will be dropped!`,
-			);
-		}
-
-		const firstData = (cmds.find((c) => getCommandPath(c.data).length > 1)
-			?.data ?? cmds[0].data) as RESTPostAPIApplicationCommandsJSONBody;
+		const firstData = cmds[0].data;
 		const rootPayload: RESTPostAPIApplicationCommandsJSONBody = {
 			name: root,
 			description: `${root} commands`.slice(0, 100),
@@ -228,7 +375,7 @@ export function buildDeployPayload(
 				InteractionContextType.BotDM,
 				InteractionContextType.PrivateChannel,
 			],
-			options: options.slice(0, 25),
+			options,
 		};
 		if (firstData.nsfw !== undefined) {
 			rootPayload.nsfw = firstData.nsfw;
@@ -238,10 +385,49 @@ export function buildDeployPayload(
 				firstData.default_member_permissions;
 		}
 
+		if (groupErrors.length > 0) {
+			throw new Error(
+				`Invalid command group ${groupKey}:\n- ${groupErrors.join("\n- ")}`,
+			);
+		}
 		payload.push(rootPayload);
 	}
 
+	const chatInputCount = payload.filter(
+		(cmd) => (cmd.type ?? ApplicationCommandType.ChatInput) === ApplicationCommandType.ChatInput,
+	).length;
+	if (chatInputCount > 100) {
+		throw new Error(
+			`Invalid command definitions: ${chatInputCount} global chat-input commands exceed Discord's limit of 100.`,
+		);
+	}
+
 	return applyCommandLocalizations(payload);
+}
+
+function hasMatchingRootOption(
+	command: Command,
+	type: ApplicationCommandOptionType,
+	name: string,
+	subName?: string,
+): boolean {
+	const options = command.data?.options;
+	if (!Array.isArray(options)) return false;
+	const match = options.find(
+		(opt: ApplicationCommandOption) =>
+			opt.type === type &&
+			normalizeSegment(String(opt.name)) === name,
+	) as ApplicationCommandOption | undefined;
+	if (!match) return false;
+	if (subName === undefined) return true;
+	return (
+		Array.isArray(match.options) &&
+		match.options.some(
+			(opt) =>
+				opt.type === ApplicationCommandOptionType.SubCommand &&
+				normalizeSegment(String(opt.name)) === subName,
+		)
+	);
 }
 
 export function resolveCommandFromInteraction(
@@ -259,23 +445,74 @@ export function resolveCommandFromInteraction(
 
 	const normalizedRoot = normalizeSegment(root);
 	const opt0 = interaction.data?.options?.[0];
+	const opt1 = opt0?.options?.[0];
 
 	if (opt0?.type === ApplicationCommandOptionType.SubCommandGroup) {
-		const opt1 = opt0.options?.[0];
-		if (opt1?.name) {
-			const key = `${normalizedRoot} ${opt0.name} ${opt1.name}`;
+		const groupName = opt0.name ? normalizeSegment(opt0.name) : "";
+		if (groupName && opt1?.name) {
+			const subName = normalizeSegment(opt1.name);
+			const key = `${normalizedRoot} ${groupName} ${subName}`;
 			const cmd = commands.get(key);
 			if (cmd) return { command: cmd, key };
 		}
-		const groupKey = `${normalizedRoot} ${opt0.name}`;
-		const groupCmd = commands.get(groupKey);
-		if (groupCmd) return { command: groupCmd, key: groupKey };
-	} else if (opt0?.type === ApplicationCommandOptionType.SubCommand) {
-		const subKey = `${normalizedRoot} ${opt0.name}`;
+		if (groupName) {
+			const groupKey = `${normalizedRoot} ${groupName}`;
+			const groupCmd = commands.get(groupKey);
+			if (groupCmd) {
+				if (!opt1?.name) {
+					return { command: groupCmd, key: groupKey };
+				}
+				const subName = normalizeSegment(opt1.name);
+				if (
+					Array.isArray(groupCmd.data?.options) &&
+					groupCmd.data.options.some(
+						(opt: ApplicationCommandOption) =>
+							opt.type === ApplicationCommandOptionType.SubCommand &&
+							normalizeSegment(String(opt.name)) === subName,
+					)
+				) {
+					return { command: groupCmd, key: groupKey };
+				}
+				return null;
+			}
+			const rootCmd = commands.get(normalizedRoot);
+			if (
+				rootCmd &&
+				hasMatchingRootOption(
+					rootCmd,
+					ApplicationCommandOptionType.SubCommandGroup,
+					groupName,
+					opt1?.name ? normalizeSegment(opt1.name) : undefined,
+				)
+			) {
+				return { command: rootCmd, key: normalizedRoot };
+			}
+		}
+		return null;
+	}
+
+	if (opt0?.type === ApplicationCommandOptionType.SubCommand) {
+		const subName = opt0.name ? normalizeSegment(opt0.name) : "";
+		if (!subName) return null;
+		const subKey = `${normalizedRoot} ${subName}`;
 		const subCmd = commands.get(subKey);
 		if (subCmd) return { command: subCmd, key: subKey };
+		const rootCmd = commands.get(normalizedRoot);
+		if (
+			rootCmd &&
+			hasMatchingRootOption(
+				rootCmd,
+				ApplicationCommandOptionType.SubCommand,
+				subName,
+			)
+		) {
+			return { command: rootCmd, key: normalizedRoot };
+		}
+		return null;
 	}
 
 	const rootCmd = commands.get(normalizedRoot);
-	return rootCmd ? { command: rootCmd, key: normalizedRoot } : null;
+	if (!rootCmd) return null;
+	if (hasSubcommandDefinitions(rootCmd.data)) return null;
+	return { command: rootCmd, key: normalizedRoot };
 }
