@@ -31,15 +31,16 @@ import {
 	radioGroup,
 	redactPath,
 	section,
+	separator,
 	slashCommand,
 	stringOption,
 	stringSelectMenu,
 	textDisplay,
 	textInput,
 	thumbnail,
-} from "../dist/discord/index.js";
-import { MemoryCache } from "../dist/lib/cache.js";
-import { buildCustomId, parseCustomId } from "../dist/lib/interactions.js";
+} from "../src/discord/index.js";
+import { MemoryCache } from "../src/lib/cache.js";
+import { buildCustomId, parseCustomId } from "../src/lib/interactions.js";
 
 describe("TypedEventEmitter", () => {
 	it("iterates snapshot safely and isolates listener exceptions", () => {
@@ -64,7 +65,7 @@ describe("REST routes, token redaction & rate limits", () => {
 		const webhookPath = "/webhooks/123456789012345678/super_secret_token_value_12345/messages/@original";
 		const parsed = parseRoute("PATCH", webhookPath);
 		assert.equal(parsed.routeKey, "PATCH:/webhooks/123456789012345678/:token/messages/@original");
-		assert.equal(parsed.isInteractionEndpoint, true);
+		assert.equal(parsed.isInteractionEndpoint, false);
 		assert.ok(!parsed.majorParameter.includes("super_secret"));
 		assert.equal(redactPath(webhookPath), "/webhooks/123456789012345678/[REDACTED]/messages/@original");
 
@@ -184,7 +185,7 @@ describe("Builders & CommandTree validation", () => {
 
 	it("enforces V2, Select, Modal, and Command constraints", () => {
 		assert.throws(() => container([]), TypeError);
-		assert.throws(() => mediaGallery([]), TypeError);
+		assert.throws(() => mediaGallery([]), RangeError);
 		assert.throws(() => file("https://example.com/a.png"), TypeError);
 		assert.equal(file("attachment://a.png").type, ComponentType.File);
 
@@ -193,45 +194,76 @@ describe("Builders & CommandTree validation", () => {
 		assert.throws(() => section([textDisplay("hello")], file("attachment://a.png")), TypeError);
 
 		const om = overflowMenu([
-			{ label: "G1", components: Array.from({ length: 5 }, (_, i) => menuActionItem(`A${i}`, { customId: `a${i}` })) },
-			{ label: "G2", components: Array.from({ length: 5 }, (_, i) => menuActionItem(`B${i}`, { customId: `b${i}` })) },
+			{ label: "G1", components: Array.from({ length: 4 }, (_, i) => menuActionItem(`A${i}`, { customId: `a${i}` })) },
+			{ label: "G2", components: Array.from({ length: 4 }, (_, i) => menuActionItem(`B${i}`, { customId: `b${i}` })) },
 		]);
 		assert.equal(om.groups!.reduce((n, g) => n + g.components.length, 0), 8);
-
-		const col = collapsible([
-			{ label: "Bad", components: [collapsible([{ label: "Inner", components: [textDisplay("x")] }])] },
-			{ label: "Good", components: [textDisplay("ok")] },
-		]);
-		assert.equal(col.items!.length, 2);
-		assert.ok(
-			(col.items![0] as { components: Array<{ type: number }> }).components.every(
-				(c) => c.type !== ComponentType.Collapsible,
-			),
+		assert.throws(
+			() =>
+				overflowMenu([
+					{ label: "G1", components: Array.from({ length: 5 }, (_, i) => menuActionItem(`A${i}`, { customId: `a${i}` })) },
+					{ label: "G2", components: Array.from({ length: 5 }, (_, i) => menuActionItem(`B${i}`, { customId: `b${i}` })) },
+				]),
+			RangeError,
 		);
 
-		const sel = stringSelectMenu("s", [{ label: "A", value: "a" }, { label: "B", value: "a" }], { minValues: 0 });
-		assert.equal(sel.min_values, 1);
+		assert.throws(
+			() =>
+				collapsible([
+					{ label: "Bad", components: [collapsible([{ label: "Inner", components: [textDisplay("x")] }])] },
+				]),
+			TypeError,
+		);
+		const col = collapsible([
+			{ label: "Good", components: [textDisplay("ok")] },
+			{ label: "Also good", components: [separator()] },
+		]);
+		assert.equal(col.items!.length, 2);
+
+		assert.throws(
+			() => stringSelectMenu("s", [{ label: "A", value: "a" }, { label: "B", value: "a" }]),
+			RangeError,
+		);
+		const sel = stringSelectMenu("s", [{ label: "A", value: "a" }, { label: "B", value: "b" }], {
+			required: false,
+			minValues: 0,
+		});
+		assert.equal(sel.min_values, 0);
 		assert.notEqual(sel.options![0].value, sel.options![1].value);
 
-		assert.throws(() => actionRow([]), TypeError);
-		assert.throws(() => radioGroup("r", [{ label: "OnlyOne", value: "1" }]), TypeError);
-		assert.throws(() => checkboxGroup("c", []), TypeError);
-		assert.throws(() => modal("m", "Title", []), TypeError);
+		assert.throws(() => actionRow([]), RangeError);
+		assert.throws(() => radioGroup("r", [{ label: "OnlyOne", value: "1" }]), RangeError);
+		assert.throws(() => checkboxGroup("c", []), RangeError);
+		assert.throws(() => modal("m", "Title", []), RangeError);
 		assert.throws(() => labelComponent("L", button("x", "y")), TypeError);
 		const m = modal("m", "Title", [labelComponent("Name", textInput("name"))]);
 		assert.equal(m.components.length, 1);
 
-		const intOpt = integerOption("n", "num", false, { minValue: Number.NaN, maxValue: 10 });
-		assert.equal(intOpt.min_value, undefined);
+		assert.throws(
+			() => integerOption("n", "num", false, { minValue: Number.NaN, maxValue: 10 }),
+			TypeError,
+		);
+		const intOpt = integerOption("n", "num", false, { minValue: 1, maxValue: 10 });
+		assert.equal(intOpt.min_value, 1);
 		assert.equal(intOpt.max_value, 10);
 
+		assert.throws(
+			() =>
+				stringOption("c", "choice", false, {
+					choices: [
+						{ name: "A", value: "a" },
+						{ name: "Dup", value: "a" },
+					],
+				}),
+			RangeError,
+		);
 		const choicesOpt = stringOption("c", "choice", false, {
 			choices: [
 				{ name: "A", value: "a" },
-				{ name: "Dup", value: "a" },
+				{ name: "B", value: "b" },
 			],
 		});
-		assert.equal(choicesOpt.choices!.length, 1);
+		assert.equal(choicesOpt.choices!.length, 2);
 
 		const payload = buildDeployPayload([
 			{ data: slashCommand("ping", "Ping"), execute: async () => {} },
@@ -239,6 +271,7 @@ describe("Builders & CommandTree validation", () => {
 		]);
 		assert.equal(payload.length, 2);
 	});
+
 });
 
 describe("MemoryCache LRU & buildCustomId bounds", () => {
