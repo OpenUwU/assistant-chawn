@@ -22,7 +22,6 @@ export interface DiscordClientOptions {
 	presence?: GatewayPresence;
 	largeThreshold?: number;
 	rest?: Partial<RESTOptions>;
-	keepAlive?: boolean;
 }
 
 /**
@@ -35,12 +34,10 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 	applicationId: string;
 	user: APIUser | null = null;
 	readyTimestamp: number | null = null;
-	private readonly useKeepAlive: boolean;
 
 	constructor(options: DiscordClientOptions) {
 		super();
 		this.applicationId = options.applicationId ?? "";
-		this.useKeepAlive = options.keepAlive ?? false;
 		this.rest = new DiscordREST({
 			token: options.token,
 			...options.rest,
@@ -90,9 +87,6 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 
 	async connect(): Promise<void> {
 		await this.gateway.connect();
-		if (this.useKeepAlive) {
-			this.rest.startKeepAlive();
-		}
 	}
 
 	close(): void {

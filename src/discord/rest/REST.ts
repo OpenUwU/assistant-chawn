@@ -46,7 +46,6 @@ const DEFAULT_MAX_RETRIES = 3;
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_QUEUE_DEPTH = 100;
 const SWEEP_INTERVAL_MS = 60_000;
-const KEEPALIVE_INTERVAL_MS = 25_000;
 
 const IDEMPOTENT_METHODS = new Set(["GET", "HEAD", "PUT", "DELETE", "OPTIONS"]);
 
@@ -71,6 +70,8 @@ export interface RequestOptions {
 	auth?: boolean;
 	/** Override idempotency check (only idempotent methods retry 5xx/network errors by default) */
 	idempotent?: boolean;
+	/** Explicitly mark a documented interaction endpoint as exempt from the global limiter */
+	skipGlobalLimit?: boolean;
 }
 
 interface BucketHandler {
@@ -81,6 +82,25 @@ interface BucketHandler {
 	queueDepth: number;
 	tail: Promise<void>;
 	lastUsedAt: number;
+}
+
+interface RouteBucketMapping {
+	hash: string;
+	lastUsedAt: number;
+}
+
+function requirePositiveInteger(name: string, value: number): number {
+	if (!Number.isFinite(value) || !Number.isInteger(value) || value <= 0) {
+		throw new RangeError(`${name} must be a positive finite integer`);
+	}
+	return value;
+}
+
+function requireNonNegativeInteger(name: string, value: number): number {
+	if (!Number.isFinite(value) || !Number.isInteger(value) || value < 0) {
+		throw new RangeError(`${name} must be a non-negative finite integer`);
+	}
+	return value;
 }
 
 function parseRetryAfterMs(header: string | null, fallbackMs = 1000): number {
@@ -138,6 +158,56 @@ function jitteredBackoff(attempt: number): number {
 	return Math.round(base * (0.75 + Math.random() * 0.5));
 }
 
+async function waitForTurn(
+	prev: Promise<void>,
+	signal: AbortSignal | undefined,
+	deadlineAt: number | undefined,
+	routeKey: string,
+): Promise<void> {
+	if (!signal && deadlineAt === undefined) {
+		await prev;
+		return;
+	}
+	if (deadlineAt !== undefined && Date.now() >= deadlineAt) {
+		throw new RateLimitQueueError(
+			`Request deadline exceeded for ${routeKey}`,
+		);
+	}
+	if (signal?.aborted) {
+		throw signal.reason ?? new DOMException("Aborted", "AbortError");
+	}
+	await new Promise<void>((resolve, reject) => {
+		let settled = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const finish = (fn: () => void) => {
+			if (settled) return;
+			settled = true;
+			if (timer) clearTimeout(timer);
+			signal?.removeEventListener("abort", onAbort);
+			fn();
+		};
+		const onAbort = () => {
+			finish(() =>
+				reject(signal?.reason ?? new DOMException("Aborted", "AbortError")),
+			);
+		};
+		signal?.addEventListener("abort", onAbort, { once: true });
+		if (deadlineAt !== undefined) {
+			const remaining = Math.max(1, deadlineAt - Date.now());
+			timer = setTimeout(() => {
+				finish(() =>
+					reject(
+						new RateLimitQueueError(
+							`Request deadline exceeded for ${routeKey}`,
+						),
+					),
+				);
+			}, remaining);
+		}
+		void prev.then(() => finish(resolve));
+	});
+}
+
 export class DiscordREST {
 	private readonly token: string;
 	private readonly authPrefix: string;
@@ -150,16 +220,15 @@ export class DiscordREST {
 	private readonly maxQueueDepth: number;
 
 	// Shared bucket handlers keyed by `${bucketHash}:${majorParameter}` or fallback `routeKey`
-	private readonly routeToBucketHash = new Map<string, string>();
+	private readonly routeToBucketHash = new Map<string, RouteBucketMapping>();
 	private readonly handlers = new Map<string, BucketHandler>();
+	private totalQueueDepth = 0;
 
-	// Global counter-based rate limiter (50/s documented default, shared delay promise)
+	// Global counter-based rate limiter (50/s documented default)
 	private globalRemaining: number;
 	private globalResetAt = 0;
-	private globalDelay: Promise<void> | null = null;
 
 	private sweepTimer: ReturnType<typeof setInterval> | null = null;
-	private keepAliveTimer: ReturnType<typeof setInterval> | null = null;
 
 	constructor(tokenOrOptions: string | RESTOptions) {
 		const opts: RESTOptions =
@@ -171,15 +240,24 @@ export class DiscordREST {
 		const version = opts.apiVersion ?? DEFAULT_API_VERSION;
 		this.apiBase = opts.apiBase ?? `https://discord.com/api/v${version}`;
 		this.userAgent = opts.userAgent ?? DEFAULT_USER_AGENT;
-		this.defaultTimeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-		this.maxRetries = opts.maxRetries ?? DEFAULT_MAX_RETRIES;
-		this.globalRps = Math.max(
-			1,
+		this.defaultTimeoutMs = requirePositiveInteger(
+			"timeoutMs",
+			opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+		);
+		this.maxRetries = requireNonNegativeInteger(
+			"maxRetries",
+			opts.maxRetries ?? DEFAULT_MAX_RETRIES,
+		);
+		this.globalRps = requirePositiveInteger(
+			"globalRequestsPerSecond",
 			opts.globalRequestsPerSecond ?? DEFAULT_GLOBAL_RPS,
 		);
-		this.offsetMs = Math.max(0, opts.offsetMs ?? DEFAULT_OFFSET_MS);
-		this.maxQueueDepth = Math.max(
-			1,
+		this.offsetMs = requireNonNegativeInteger(
+			"offsetMs",
+			opts.offsetMs ?? DEFAULT_OFFSET_MS,
+		);
+		this.maxQueueDepth = requirePositiveInteger(
+			"maxQueueDepth",
 			opts.maxQueueDepth ?? DEFAULT_MAX_QUEUE_DEPTH,
 		);
 		this.globalRemaining = this.globalRps;
@@ -210,13 +288,24 @@ export class DiscordREST {
 	}
 
 	private resolveHandlerKey(routeKey: string, majorParameter: string): string {
-		const hash = this.routeToBucketHash.get(routeKey);
-		return hash ? `${hash}:${majorParameter}` : routeKey;
+		const mapping = this.routeToBucketHash.get(routeKey);
+		if (!mapping) return routeKey;
+		mapping.lastUsedAt = Date.now();
+		return `${mapping.hash}:${majorParameter}`;
+	}
+
+	private hasActiveBucket(hash: string): boolean {
+		const prefix = `${hash}:`;
+		for (const [key, handler] of this.handlers) {
+			if (key.startsWith(prefix) && handler.queueDepth > 0) return true;
+		}
+		return false;
 	}
 
 	/**
 	 * Active-safe cleanup: only removes handlers whose queue is empty and
-	 * whose rate-limit window has expired.
+	 * whose rate-limit window has expired. Route→hash mappings are swept with
+	 * the same inactivity policy and never while the bucket has queued work.
 	 */
 	private sweepInactive(): void {
 		const now = Date.now();
@@ -229,47 +318,132 @@ export class DiscordREST {
 				this.handlers.delete(key);
 			}
 		}
+		for (const [routeKey, mapping] of this.routeToBucketHash) {
+			if (
+				now - mapping.lastUsedAt > SWEEP_INTERVAL_MS * 5 &&
+				!this.hasActiveBucket(mapping.hash)
+			) {
+				this.routeToBucketHash.delete(routeKey);
+			}
+		}
+	}
+
+	private throwIfDeadlineExceeded(
+		deadlineAt: number | undefined,
+		routeKey: string,
+	): void {
+		if (deadlineAt !== undefined && Date.now() >= deadlineAt) {
+			throw new RateLimitQueueError(
+				`Request deadline exceeded for ${routeKey}`,
+			);
+		}
+	}
+
+	private async sleepWithDeadline(
+		ms: number,
+		deadlineAt: number | undefined,
+		signal: AbortSignal | undefined,
+		routeKey: string,
+	): Promise<void> {
+		const wakeAt = Date.now() + Math.max(0, ms);
+		while (true) {
+			this.throwIfDeadlineExceeded(deadlineAt, routeKey);
+			const remainingWake = wakeAt - Date.now();
+			if (remainingWake <= 0) return;
+			if (deadlineAt !== undefined) {
+				const remainingDeadline = deadlineAt - Date.now();
+				if (remainingDeadline <= 0) {
+					this.throwIfDeadlineExceeded(deadlineAt, routeKey);
+				}
+				await sleep(Math.min(remainingWake, remainingDeadline), signal);
+			} else {
+				await sleep(remainingWake, signal);
+			}
+		}
 	}
 
 	private async enqueueBucket<T>(
 		routeKey: string,
 		majorParameter: string,
 		signal: AbortSignal | undefined,
+		deadlineAt: number | undefined,
 		fn: (handler: BucketHandler) => Promise<T>,
 	): Promise<T> {
-		const handlerKey = this.resolveHandlerKey(routeKey, majorParameter);
-		const handler = this.getOrCreateHandler(handlerKey);
-		if (handler.queueDepth >= this.maxQueueDepth) {
-			throw new RateLimitQueueError(
-				`Rate limit queue full (${this.maxQueueDepth}) for ${routeKey}`,
-			);
-		}
+		while (true) {
+			if (this.totalQueueDepth >= this.maxQueueDepth) {
+				throw new RateLimitQueueError(
+					`Global rate limit queue full (${this.maxQueueDepth}) for ${routeKey}`,
+				);
+			}
+			const handlerKey = this.resolveHandlerKey(routeKey, majorParameter);
+			const handler = this.getOrCreateHandler(handlerKey);
+			if (handler.queueDepth >= this.maxQueueDepth) {
+				throw new RateLimitQueueError(
+					`Rate limit queue full (${this.maxQueueDepth}) for ${routeKey}`,
+				);
+			}
 
-		handler.queueDepth += 1;
-		const prev = handler.tail;
-		let release!: () => void;
-		handler.tail = new Promise<void>((resolve) => {
-			release = resolve;
-		});
+			handler.queueDepth += 1;
+			this.totalQueueDepth += 1;
+			const prev = handler.tail;
+			let release!: () => void;
+			handler.tail = new Promise<void>((resolve) => {
+				release = resolve;
+			});
+			let entered = false;
+			let released = false;
+			const releaseChain = () => {
+				if (released) return;
+				released = true;
+				release();
+			};
+			const cleanup = () => {
+				handler.queueDepth -= 1;
+				this.totalQueueDepth -= 1;
+				handler.lastUsedAt = Date.now();
+			};
 
-		try {
-			await prev;
-			signal?.throwIfAborted?.();
-			return await fn(handler);
-		} finally {
-			handler.queueDepth -= 1;
-			handler.lastUsedAt = Date.now();
-			release();
+			try {
+				await waitForTurn(prev, signal, deadlineAt, routeKey);
+				signal?.throwIfAborted?.();
+				this.throwIfDeadlineExceeded(deadlineAt, routeKey);
+
+				// If a response learned this route's bucket hash while this request
+				// was waiting, move to the shared bucket queue before sending.
+				if (
+					this.resolveHandlerKey(routeKey, majorParameter) !== handlerKey
+				) {
+					cleanup();
+					releaseChain();
+					continue;
+				}
+
+				entered = true;
+				return await fn(handler);
+			} catch (err) {
+				if (!entered) {
+					cleanup();
+					// Keep the queue tail intact for requests behind an aborted waiter.
+					void prev.then(() => releaseChain());
+				}
+				throw err;
+			} finally {
+				if (entered) {
+					cleanup();
+					releaseChain();
+				}
+			}
 		}
 	}
 
-	private async acquireGlobalSlot(signal?: AbortSignal): Promise<void> {
+	private async acquireGlobalSlot(
+		signal: AbortSignal | undefined,
+		deadlineAt: number | undefined,
+		routeKey: string,
+	): Promise<void> {
 		while (true) {
 			signal?.throwIfAborted?.();
-			if (this.globalDelay) {
-				await this.globalDelay;
-				continue;
-			}
+			this.throwIfDeadlineExceeded(deadlineAt, routeKey);
 
 			const now = Date.now();
 			if (this.globalResetAt <= now) {
@@ -282,15 +456,11 @@ export class DiscordREST {
 				return;
 			}
 
-			const waitMs = Math.max(1, this.globalResetAt - now + this.offsetMs);
-			if (!this.globalDelay) {
-				this.globalDelay = sleep(waitMs).finally(() => {
-					this.globalDelay = null;
-					this.globalRemaining = this.globalRps;
-					this.globalResetAt = Date.now() + 1000;
-				});
-			}
-			await this.globalDelay;
+			const waitMs = Math.max(
+				1,
+				this.globalResetAt - now + this.offsetMs,
+			);
+			await this.sleepWithDeadline(waitMs, deadlineAt, signal, routeKey);
 		}
 	}
 
@@ -310,7 +480,10 @@ export class DiscordREST {
 			: currentHandler;
 
 		if (bucketHash) {
-			this.routeToBucketHash.set(routeKey, bucketHash);
+			this.routeToBucketHash.set(routeKey, {
+				hash: bucketHash,
+				lastUsedAt: Date.now(),
+			});
 		}
 
 		if (limitHeader !== null) {
@@ -329,29 +502,14 @@ export class DiscordREST {
 		}
 	}
 
-	startKeepAlive(): void {
-		this.stopKeepAlive();
-		this.keepAliveTimer = setInterval(() => {
-			this.getGateway().catch(() => {});
-		}, KEEPALIVE_INTERVAL_MS);
-		this.keepAliveTimer.unref?.();
-	}
-
-	stopKeepAlive(): void {
-		if (this.keepAliveTimer) {
-			clearInterval(this.keepAliveTimer);
-			this.keepAliveTimer = null;
-		}
-	}
-
 	destroy(): void {
-		this.stopKeepAlive();
 		if (this.sweepTimer) {
 			clearInterval(this.sweepTimer);
 			this.sweepTimer = null;
 		}
 		this.handlers.clear();
 		this.routeToBucketHash.clear();
+		this.totalQueueDepth = 0;
 	}
 
 	async get<T>(path: string, options?: RequestOptions): Promise<T> {
@@ -397,21 +555,30 @@ export class DiscordREST {
 		options?: RequestOptions,
 	): Promise<T> {
 		const upperMethod = method.toUpperCase();
+		const timeoutMs =
+			options?.timeoutMs !== undefined
+				? requirePositiveInteger("timeoutMs", options.timeoutMs)
+				: this.defaultTimeoutMs;
+		const deadlineMs =
+			options?.deadlineMs !== undefined
+				? requireNonNegativeInteger("deadlineMs", options.deadlineMs)
+				: undefined;
 		const { routeKey, majorParameter, isInteractionEndpoint } = parseRoute(
 			upperMethod,
 			path,
 		);
 		const isIdempotent =
 			options?.idempotent ?? IDEMPOTENT_METHODS.has(upperMethod);
+		const skipGlobalLimit =
+			options?.skipGlobalLimit === true || isInteractionEndpoint;
 		const deadlineAt =
-			options?.deadlineMs !== undefined
-				? Date.now() + options.deadlineMs
-				: undefined;
+			deadlineMs !== undefined ? Date.now() + deadlineMs : undefined;
 
 		return this.enqueueBucket(
 			routeKey,
 			majorParameter,
 			options?.signal,
+			deadlineAt,
 			async (handler) => {
 				const headers: Record<string, string> = {
 					"User-Agent": this.userAgent,
@@ -429,15 +596,11 @@ export class DiscordREST {
 					fetchBody = JSON.stringify(body);
 				}
 
-				const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
 				let attempt = 0;
 
 				while (true) {
-					if (deadlineAt !== undefined && Date.now() >= deadlineAt) {
-						throw new RateLimitQueueError(
-							`Request deadline exceeded for ${routeKey}`,
-						);
-					}
+					this.throwIfDeadlineExceeded(deadlineAt, routeKey);
+					options?.signal?.throwIfAborted?.();
 
 					// Refresh active handler in case routeToBucketHash was populated by an earlier request
 					const activeHandler = this.getOrCreateHandler(
@@ -445,16 +608,26 @@ export class DiscordREST {
 					);
 					const now = Date.now();
 					if (activeHandler.resetAt > now && activeHandler.remaining <= 0) {
-						await sleep(activeHandler.resetAt - now, options?.signal);
+						await this.sleepWithDeadline(
+							activeHandler.resetAt - now,
+							deadlineAt,
+							options?.signal,
+							routeKey,
+						);
 					}
 					if (activeHandler.remaining > 0) {
 						activeHandler.remaining -= 1;
 					}
 
-					if (!isInteractionEndpoint) {
-						await this.acquireGlobalSlot(options?.signal);
+					if (!skipGlobalLimit) {
+						await this.acquireGlobalSlot(
+							options?.signal,
+							deadlineAt,
+							routeKey,
+						);
 					}
 
+					this.throwIfDeadlineExceeded(deadlineAt, routeKey);
 					const remainingDeadline =
 						deadlineAt !== undefined
 							? Math.max(1, deadlineAt - Date.now())
@@ -483,7 +656,12 @@ export class DiscordREST {
 							throw err;
 						}
 						attempt++;
-						await sleep(jitteredBackoff(attempt), options?.signal);
+						await this.sleepWithDeadline(
+							jitteredBackoff(attempt),
+							deadlineAt,
+							options?.signal,
+							routeKey,
+						);
 						continue;
 					}
 
@@ -500,7 +678,7 @@ export class DiscordREST {
 							response.headers.get("Retry-After"),
 						);
 						const scope = response.headers.get("X-RateLimit-Scope");
-						const isGlobal =
+						let isGlobal =
 							scope === "global" ||
 							response.headers.get("X-RateLimit-Global") === "true";
 
@@ -510,29 +688,38 @@ export class DiscordREST {
 								retry_after?: number;
 								global?: boolean;
 							};
-							if (errData.retry_after !== undefined) {
-								waitMs = Math.ceil(errData.retry_after * 1000) + this.offsetMs;
+							if (
+								typeof errData.retry_after === "number" &&
+								Number.isFinite(errData.retry_after) &&
+								errData.retry_after >= 0
+							) {
+								waitMs =
+									Math.ceil(errData.retry_after * 1000) + this.offsetMs;
 							}
-							if (isGlobal || errData.global) {
-								this.globalRemaining = 0;
-								this.globalResetAt = Date.now() + waitMs;
-							} else {
-								// Apply sublimit / shared-scope backoff to the active bucket handler too
-								const bucketHandler = this.getOrCreateHandler(
-									this.resolveHandlerKey(routeKey, majorParameter),
-								);
-								bucketHandler.remaining = 0;
-								bucketHandler.resetAt = Date.now() + waitMs;
-							}
+							if (errData.global) isGlobal = true;
 						} catch {
 							await response.body?.cancel().catch(() => {});
-							if (isGlobal) {
-								this.globalRemaining = 0;
-								this.globalResetAt = Date.now() + waitMs;
-							}
 						}
 
-						if (attempt >= this.maxRetries + 2) {
+						const holdUntil = Date.now() + waitMs;
+						if (isGlobal) {
+							this.globalRemaining = 0;
+							this.globalResetAt = Math.max(
+								this.globalResetAt,
+								holdUntil,
+							);
+						} else {
+							const bucketHandler = this.getOrCreateHandler(
+								this.resolveHandlerKey(routeKey, majorParameter),
+							);
+							bucketHandler.remaining = 0;
+							bucketHandler.resetAt = Math.max(
+								bucketHandler.resetAt,
+								holdUntil,
+							);
+						}
+
+						if (attempt >= this.maxRetries) {
 							throw new HTTPError(
 								429,
 								upperMethod,
@@ -541,7 +728,12 @@ export class DiscordREST {
 							);
 						}
 						attempt++;
-						await sleep(waitMs, options?.signal);
+						await this.sleepWithDeadline(
+							waitMs,
+							deadlineAt,
+							options?.signal,
+							routeKey,
+						);
 						continue;
 					}
 
@@ -552,7 +744,12 @@ export class DiscordREST {
 					) {
 						await response.body?.cancel().catch(() => {});
 						attempt++;
-						await sleep(jitteredBackoff(attempt), options?.signal);
+						await this.sleepWithDeadline(
+							jitteredBackoff(attempt),
+							deadlineAt,
+							options?.signal,
+							routeKey,
+						);
 						continue;
 					}
 
@@ -677,7 +874,7 @@ export class DiscordREST {
 			`/interactions/${interactionId}/${interactionToken}/callback`,
 			data,
 			files,
-			{ auth: false },
+			{ auth: false, skipGlobalLimit: true },
 		);
 	}
 
@@ -691,7 +888,7 @@ export class DiscordREST {
 			`/webhooks/${applicationId}/${interactionToken}/messages/@original`,
 			data,
 			files,
-			{ auth: false },
+			{ auth: false, skipGlobalLimit: true },
 		);
 	}
 
@@ -701,7 +898,7 @@ export class DiscordREST {
 	): Promise<void> {
 		return this.delete<void>(
 			`/webhooks/${applicationId}/${interactionToken}/messages/@original`,
-			{ auth: false },
+			{ auth: false, skipGlobalLimit: true },
 		);
 	}
 
@@ -715,7 +912,7 @@ export class DiscordREST {
 			`/webhooks/${applicationId}/${interactionToken}`,
 			data,
 			files,
-			{ auth: false },
+			{ auth: false, skipGlobalLimit: true },
 		);
 	}
 

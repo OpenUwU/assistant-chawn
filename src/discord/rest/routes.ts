@@ -27,6 +27,7 @@ function hashToken(token: string): string {
  * and interaction-exemption flag without leaking raw webhook/interaction tokens.
  */
 export function parseRoute(method: string, path: string): ParsedRoute {
+	const upperMethod = method.toUpperCase();
 	const cleanPath = path.split("?")[0] ?? path;
 	const parts = cleanPath.split("/");
 	const normalized: string[] = [];
@@ -39,13 +40,16 @@ export function parseRoute(method: string, path: string): ParsedRoute {
 
 		const prev = parts[i - 1];
 		const prev2 = parts[i - 2];
+		const isWebhookOrInteractionToken =
+			(prev2 === "webhooks" || prev2 === "interactions") &&
+			Boolean(prev) &&
+			seg.length > 0;
 
-		if ((prev2 === "webhooks" || prev2 === "interactions") && seg.length > 20) {
+		if (isWebhookOrInteractionToken) {
 			const tokenHash = hashToken(seg);
 			normalized.push(":token");
 			// Isolate concurrent interaction/webhook tokens while avoiding token leakage
 			majorParameter = `${prev2}:${prev}:${tokenHash}`;
-			isInteractionEndpoint = true;
 		} else if (/^\d{15,25}$/.test(seg)) {
 			if (prev && MAJOR_RESOURCES.has(prev)) {
 				normalized.push(seg);
@@ -54,7 +58,6 @@ export function parseRoute(method: string, path: string): ParsedRoute {
 				normalized.push(":id");
 				if (prev === "interactions") {
 					majorParameter = `interactions:${seg}`;
-					isInteractionEndpoint = true;
 				}
 			}
 		} else {
@@ -62,13 +65,24 @@ export function parseRoute(method: string, path: string): ParsedRoute {
 		}
 	}
 
+	const nonEmptyParts = parts.filter(Boolean);
+	if (
+		upperMethod === "POST" &&
+		nonEmptyParts.length === 4 &&
+		nonEmptyParts[0] === "interactions" &&
+		Boolean(nonEmptyParts[1]) &&
+		Boolean(nonEmptyParts[2]) &&
+		nonEmptyParts[3] === "callback"
+	) {
+		isInteractionEndpoint = true;
+	}
+
 	return {
-		routeKey: `${method.toUpperCase()}:/${normalized.join("/")}`,
+		routeKey: `${upperMethod}:/${normalized.join("/")}`,
 		majorParameter,
 		isInteractionEndpoint,
 	};
 }
-
 export function getRouteKey(method: string, path: string): string {
 	return parseRoute(method, path).routeKey;
 }
