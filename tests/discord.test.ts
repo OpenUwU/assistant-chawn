@@ -294,3 +294,44 @@ describe("MemoryCache LRU & buildCustomId bounds", () => {
 		assert.equal(parsed?.data.length, 200);
 	});
 });
+
+describe("Observability metrics & 401 circuit breaker", () => {
+	it("trips 401 circuit breaker on authenticated requests and tracks metrics", async () => {
+		const origFetch = globalThis.fetch;
+		let fetchCount = 0;
+		globalThis.fetch = (async () => {
+			fetchCount++;
+			return new Response("Unauthorized", { status: 401 });
+		}) as typeof fetch;
+
+		const rest = new DiscordREST({ token: "bad-token", maxRetries: 1 });
+		try {
+			await assert.rejects(() => rest.get("/users/@me"), HTTPError);
+			assert.equal(fetchCount, 1);
+			assert.equal(rest.getMetrics().tokenInvalidated, true);
+
+			// Second authenticated request fails fast without hitting fetch
+			await assert.rejects(() => rest.get("/users/@me"), HTTPError);
+			assert.equal(fetchCount, 1);
+			assert.equal(rest.getMetrics().requests, 1);
+		} finally {
+			rest.destroy();
+			globalThis.fetch = origFetch;
+		}
+	});
+
+	it("tracks Gateway metrics including outboundDrops", () => {
+		const shard = new WebSocketShard("tok", 0, {
+			getGateway: async () => ({ url: "wss://gateway.discord.gg" }),
+		}) as unknown as {
+			ws: { readyState: number; send: (d: string) => void };
+			send: (p: { op: number; d?: unknown }) => boolean;
+			getMetrics: () => { outboundDrops: number; reconnects: number; fatalCloses: number };
+		};
+		shard.ws = { readyState: 1, send: () => {} };
+		for (let i = 0; i < 116; i++) {
+			shard.send({ op: 8, d: { i } });
+		}
+		assert.equal(shard.getMetrics().outboundDrops, 1);
+	});
+});
