@@ -53,12 +53,23 @@ export async function loadModulesWithSourcesFromDir<
 	const targetExt = extname(callerPath) || ".js";
 	const files = collectFiles(dir, targetExt, options.recursive ?? false);
 
-	return Promise.all(
+	const results = await Promise.allSettled(
 		files.map(async (file) => ({
 			file,
 			module: (await import(pathToFileURL(file).href)) as T,
 		})),
 	);
+
+	const loaded: LoadedModuleWithSource<T>[] = [];
+	for (let i = 0; i < results.length; i++) {
+		const res = results[i];
+		if (res.status === "fulfilled") {
+			loaded.push(res.value);
+		} else {
+			console.error(`Failed to load module ${files[i]}:`, res.reason);
+		}
+	}
+	return loaded;
 }
 
 export async function loadModulesFromDir<T = Record<string, unknown>>(
