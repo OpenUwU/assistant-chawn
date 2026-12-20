@@ -524,6 +524,7 @@ export async function followUp(
 	interaction: APIInteraction,
 	client: BotClient,
 	data: Parameters<BotClient["rest"]["createFollowupMessage"]>[2],
+	files?: AttachmentFile[],
 ): Promise<unknown> {
 	const userId = getInteractionUser(interaction)?.id;
 	return client.rest.createFollowupMessage(
@@ -533,6 +534,7 @@ export async function followUp(
 			data as Parameters<typeof sanitizeMessageData>[0],
 			userId,
 		) as Parameters<BotClient["rest"]["createFollowupMessage"]>[2],
+		files,
 	);
 }
 

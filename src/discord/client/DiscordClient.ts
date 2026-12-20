@@ -96,7 +96,7 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 	}
 
 	close(): void {
-		this.rest.stopKeepAlive();
+		this.rest.destroy();
 		this.gateway.close();
 	}
 }
