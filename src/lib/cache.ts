@@ -38,6 +38,9 @@ export class MemoryCache<T> {
 			return undefined;
 		}
 
+		// Refresh LRU order on read
+		this.store.delete(key);
+		this.store.set(key, entry);
 		return entry.value;
 	}
 

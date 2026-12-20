@@ -172,15 +172,68 @@ function applyUserContainerColors(
 	});
 }
 
+function capV2TextDisplayTotal(
+	components: APIMessageComponent[],
+	budget: { remaining: number },
+): APIMessageComponent[] {
+	return components.map((comp) => {
+		let next = comp;
+		if (
+			comp.type === ComponentType.TextDisplay &&
+			typeof comp.content === "string"
+		) {
+			if (budget.remaining <= 0) {
+				next = { ...next, content: "\u200b" };
+			} else if (comp.content.length > budget.remaining) {
+				next = {
+					...next,
+					content: sliceSafe(comp.content, budget.remaining) || "\u200b",
+				};
+				budget.remaining = 0;
+			} else {
+				budget.remaining -= comp.content.length;
+			}
+		}
+		if (comp.accessory) {
+			next = {
+				...next,
+				accessory: capV2TextDisplayTotal([comp.accessory], budget)[0],
+			};
+		}
+		if (comp.components) {
+			next = {
+				...next,
+				components: capV2TextDisplayTotal(comp.components, budget),
+			};
+		}
+		if (comp.type === ComponentType.Collapsible && Array.isArray(comp.items)) {
+			next = {
+				...next,
+				items: (comp.items as APICollapsibleItem[]).map((item) => ({
+					...item,
+					components: Array.isArray(item.components)
+						? capV2TextDisplayTotal(item.components, budget)
+						: [],
+				})),
+			};
+		}
+		return next;
+	});
+}
+
 function sanitizeMessageData<
 	T extends {
 		content?: string | null;
+		embeds?: unknown[] | null;
 		components?: APIMessageComponent[] | null;
 		flags?: number;
 		allowed_mentions?: unknown;
 	},
 >(data: T, userId?: string): T {
-	let next: T = { ...data, allowed_mentions: { parse: [] } };
+	let next: T = {
+		...data,
+		allowed_mentions: data.allowed_mentions ?? { parse: [] },
+	};
 	if (
 		typeof data.content === "string" &&
 		data.content.length > MESSAGE_CONTENT_MAX
@@ -199,17 +252,25 @@ function sanitizeMessageData<
 	}
 
 	const isV2 = ((data.flags ?? 0) & MessageFlags.IsComponentsV2) !== 0;
-	if (
-		isV2 &&
-		Array.isArray(next.components) &&
-		countComponents(next.components) > COMPONENTS_V2_MAX
-	) {
-		next = {
-			...next,
-			components: capComponentsTree(next.components, {
-				remaining: COMPONENTS_V2_MAX,
-			}),
-		};
+	if (isV2) {
+		if ("content" in next) {
+			delete next.content;
+		}
+		if ("embeds" in next) {
+			delete next.embeds;
+		}
+		if (Array.isArray(next.components)) {
+			let comps = next.components;
+			if (countComponents(comps) > COMPONENTS_V2_MAX) {
+				comps = capComponentsTree(comps, {
+					remaining: COMPONENTS_V2_MAX,
+				});
+			}
+			next = {
+				...next,
+				components: capV2TextDisplayTotal(comps, { remaining: 4000 }),
+			};
+		}
 	}
 
 	return next;
@@ -229,9 +290,18 @@ export function buildCustomId(
 		return full;
 	}
 
-	const key = randomBytes(6).toString("hex");
+	const prefix = `${action}:${userId}:${REF_PREFIX}`;
+	const maxKeyLen = CUSTOM_ID_MAX_LENGTH - prefix.length;
+	if (maxKeyLen < 4) {
+		throw new RangeError(
+			`buildCustomId: action "${action}" and userId "${userId}" exceed ${CUSTOM_ID_MAX_LENGTH} chars.`,
+		);
+	}
+	const key = randomBytes(Math.ceil(maxKeyLen / 2))
+		.toString("hex")
+		.slice(0, Math.min(12, maxKeyLen));
 	customIdCache.set(key, data, CUSTOM_ID_TTL_MS);
-	return `${action}:${userId}:${REF_PREFIX}${key}`;
+	return `${prefix}${key}`;
 }
 
 /**
