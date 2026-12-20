@@ -12,10 +12,9 @@ import { loadModulesWithSourcesFromDir } from "../lib/loader.js";
 import { formatLoaderSource } from "../interactions/loader.js";
 
 /**
- * By default every command is USER_INSTALL only. Deployments that need
- * server-installed bot capabilities (for example reliable proactive DM
- * reminders) can opt in to GUILD_INSTALL as well with
- * ENABLE_GUILD_INSTALL=true and install the bot in a server.
+ * By default every command is USER_INSTALL only. Deployments that also want
+ * commands available to server installations can opt in to GUILD_INSTALL with
+ * ENABLE_GUILD_INSTALL=true. Proactive DM reminders do not require this.
  */
 function applyDeploymentIntegrationTypes(command: Command): void {
 	const raw = process.env.ENABLE_GUILD_INSTALL?.trim().toLowerCase();

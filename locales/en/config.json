@@ -41,8 +41,7 @@
 		"colorsSaved": "Your custom bot colors have been saved!",
 		"colorsReset": "Your bot colors have been reset to default.",
 		"steamRegionLabel": "Steam Region",
-		"steamRegionPlaceholder": "Change Steam region...",
-		"dmVerifyUnsupported": "Proactive DMs are unavailable in user-install-only mode. A server-installed bot is required: set `ENABLE_GUILD_INSTALL=true`, install the bot in a server with the `bot` scope, then try again."
+		"steamRegionPlaceholder": "Change Steam region..."
 	},
 	"steamregion": {
 		"title": "Steam Region",

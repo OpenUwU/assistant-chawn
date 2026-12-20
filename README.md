@@ -12,26 +12,26 @@
 
 # Ui 
 
-A  Discord bot written in TypeScript for **Node.js**. Designed primarily as a **user-installable** application (`ApplicationIntegrationType.UserInstall` by default) usable from servers, Bot DMs, and private channels/GDMs. Server-installed bot actions (proactive DMs) are an explicit opt-in.
+A  Discord bot written in TypeScript for **Node.js**. Designed primarily as a **user-installable** application (`ApplicationIntegrationType.UserInstall` by default) usable from servers, Bot DMs, and private channels/GDMs. Server installation is optional (`ENABLE_GUILD_INSTALL=true`).
 
 ## Features
 
-- **User-install by default:** Works in Bot DMs, private channels/GDMs, and servers without joining a server. Server installation is opt-in for proactive-DM features.
+- **User-install by default:** Works in Bot DMs, private channels/GDMs, and servers without joining a server. DM reminders work in user-install mode once the user has a DM open with the bot and has verified it in `/config setup`.
 - **85 Slash Commands:** Organized across `crypto`, `fun`, `info`, `roleplay`, and `utility`.
 - **Full EN & ES Localization:** Bilingual responses, UI components, and Discord slash command/option/choice localizations (`es-ES`, `es-419`), persisted per user via atomic multi-file JSON (`data/db/users.json`).
 - **Static Website (`web/`)**
 
 ## Installation, context & response model
 
-- **Default install type:** commands are registered with `integration_types: [USER_INSTALL]` and contexts `[GUILD, BOT_DM, PRIVATE_CHANNEL]`. Server installation is opt-in: set `ENABLE_GUILD_INSTALL=true` to add `GUILD_INSTALL` to every command and install the bot in a server (required when server-installed bot actions are needed).
+- **Default install type:** commands are registered with `integration_types: [USER_INSTALL]` and contexts `[GUILD, BOT_DM, PRIVATE_CHANNEL]`. Server installation is optional: set `ENABLE_GUILD_INSTALL=true` to add `GUILD_INSTALL` to every command if you also want the bot available to server installations.
 - **Gateway intents:** `intents: 0`. `INTERACTION_CREATE` is not intent-gated, so slash commands, components, modals, and autocomplete work without guild/member/message events.
 - **Interaction authorization & context matrix:** each interaction reads `context`, `app_permissions`, and `authorizing_integration_owners` to expose the authorizing installation/user identity and enforce command context/install policy.
   - `context`: `GUILD` (server channel), `BOT_DM` (the bot's DM), and `PRIVATE_CHANNEL` (DMs/GDMs with other users). Commands are currently deployed for all three contexts.
-  - `integration_types`: `USER_INSTALL` by default; `GUILD_INSTALL` is added to every command when `ENABLE_GUILD_INSTALL=true`. Server installs are required for bot capabilities such as proactive DMs.
+  - `integration_types`: `USER_INSTALL` by default; `GUILD_INSTALL` is added to every command when `ENABLE_GUILD_INSTALL=true`. Server installs are not required for DM reminders.
   - Components embed and verify the invoking user ID in their `custom_id` state and reject clicks from other users.
 - **Permission-safe replies:** in `GUILD` and `PRIVATE_CHANNEL` contexts, if the app lacks Send Messages in `app_permissions`, non-ephemeral replies/deferrals automatically fall back to ephemeral. A permission error on an initial response is also retried ephemerally where possible.
 - **Follow-ups:** user-install-only interactions are capped at 5 follow-up messages per interaction; the 6th is rejected with a logged warning before an API request. Prefer `editReply` over new follow-ups.
-- **Proactive DMs & reminders:** Discord limits user-installed apps to responding to interactions, so outbound DMs are only supported when the bot is server-installed (`bot` scope). Enable `ENABLE_GUILD_INSTALL=true`, install the bot in a server, and use a shared surface for the user. In the default user-install-only mode `/config setup` reports that proactive DMs are unavailable and `/reminder set` returns a clear configuration error instead of creating reminders that cannot be delivered; the reminder scheduler also skips delivery and logs once. All `sendDM` payloads pass through the shared message sanitizer (2000-character content, V2 component/text caps, `allowed_mentions` default `{ parse: [] }`).
+- **Proactive DMs & reminders:** Reminders are delivered as bot DMs in user-install mode without a server installation. The user must have a DM open with the bot: run `/config setup` and click **Verify DM** (the setup flow sends a test DM and records whether it succeeded). If verification fails because no DM is open, open the bot profile, send the bot a message, then verify again. `/reminder set` requires that verified DM state; failed deliveries disable the DM flag and drop the undeliverable reminder as before. All `sendDM` payloads pass through the shared message sanitizer (2000-character content, V2 component/text caps, `allowed_mentions` default `{ parse: [] }`).
 - **Single-process assumption:** interaction state, cooldown, and overflow `custom_id` payloads live in process memory; restarts lose outstanding overflow references (logged and counted as cache misses). Fatal gateway closes terminate the process so a supervisor can restart it.
 
 ## Prerequisites
@@ -67,7 +67,7 @@ ENABLE_GUILD_INSTALL=false # Set true to add GUILD_INSTALL to deployed commands
 | `BRAND_COLOR`   | Hex int used for default container accent      | No       |
 | `ERROR_COLOR`   | Hex int used for error container accent        | No       |
 | `DEBUG`         | When `true`, enables debug-level logs          | No       |
-| `ENABLE_GUILD_INSTALL` | When `true`, deploys commands for `GUILD_INSTALL` as well as `USER_INSTALL` (for server-installed proactive DMs) | No |
+| `ENABLE_GUILD_INSTALL` | When `true`, also deploys commands for `GUILD_INSTALL` in addition to `USER_INSTALL` | No |
 
 ## Running
 

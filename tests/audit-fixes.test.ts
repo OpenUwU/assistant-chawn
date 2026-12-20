@@ -47,6 +47,10 @@ import {
 } from "../src/discord/index.js";
 import { validateModalData } from "../src/discord/builders/validate.js";
 import { loadCommands } from "../src/commands/index.js";
+import reminderCommand from "../src/commands/utility/reminder.js";
+import { clearReminders, listReminders } from "../src/db/reminders.js";
+import { isUserDmEnabled, setUserDmEnabled } from "../src/db/users.js";
+import setupButtons from "../src/interactions/buttons/setup.js";
 import readyEvent from "../src/events/ready.js";
 import interactionCreateEvent from "../src/events/interactionCreate.js";
 import { loadHandlerEntries } from "../src/interactions/loader.js";
@@ -1157,7 +1161,7 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 		}
 	});
 
-	it("defaults commands to USER_INSTALL and enables proactive DMs only with deployment opt-in", async () => {
+	it("defaults commands to USER_INSTALL and supports explicit GUILD_INSTALL opt-in", async () => {
 		const previous = process.env.ENABLE_GUILD_INSTALL;
 		delete process.env.ENABLE_GUILD_INSTALL;
 		try {
@@ -1174,14 +1178,6 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 				]);
 			}
 
-			const defaultClient = new BotClient({ token: "tok", applicationId: "app" });
-			try {
-				defaultClient.registerCommand(commands[0]);
-				assert.equal(defaultClient.supportsProactiveDms(), false);
-			} finally {
-				defaultClient.close();
-			}
-
 			process.env.ENABLE_GUILD_INSTALL = "true";
 			const enabled = await loadCommands();
 			for (const command of enabled) {
@@ -1191,16 +1187,76 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 					),
 				);
 			}
-			const guildClient = new BotClient({ token: "tok", applicationId: "app" });
-			try {
-				guildClient.registerCommand(enabled[0]);
-				assert.equal(guildClient.supportsProactiveDms(), true);
-			} finally {
-				guildClient.close();
-			}
 		} finally {
 			if (previous === undefined) delete process.env.ENABLE_GUILD_INSTALL;
 			else process.env.ENABLE_GUILD_INSTALL = previous;
+		}
+	});
+
+	it("verifies and uses proactive DMs in user-install-only mode", async () => {
+		const userId = "user-install-reminder-test";
+		clearReminders(userId);
+		setUserDmEnabled(userId, false);
+		try {
+			const { client, calls } = makeFakeClient();
+			const verifyInteraction = makeInteraction({
+				type: InteractionType.MessageComponent,
+				user: {
+					id: userId,
+					username: "User",
+					discriminator: "0",
+					avatar: null,
+				},
+				authorizing_integration_owners: { "1": userId },
+				data: {
+					custom_id: buildCustomId("setup_dm_verify", userId),
+					component_type: ComponentType.Button,
+				},
+			});
+			const verify = setupButtons.setup_dm_verify;
+			if (typeof verify === "function") {
+				await verify(verifyInteraction, client);
+			} else {
+				await verify.execute(verifyInteraction, client);
+			}
+			assert.ok(calls.some((call) => call.kind === "sendDM"));
+			assert.ok(
+				calls.some((call) => call.kind === "editOriginalInteractionResponse"),
+			);
+			assert.equal(isUserDmEnabled(userId), true);
+
+			const reminderInteraction = makeInteraction({
+				user: {
+					id: userId,
+					username: "User",
+					discriminator: "0",
+					avatar: null,
+				},
+				authorizing_integration_owners: { "1": userId },
+				data: {
+					name: "reminder",
+					type: ApplicationCommandType.ChatInput,
+					options: [
+						{
+							name: "set",
+							type: ApplicationCommandOptionType.SubCommand,
+							options: [
+								{ name: "in", type: ApplicationCommandOptionType.String, value: "5m" },
+								{
+									name: "message",
+									type: ApplicationCommandOptionType.String,
+									value: "drink water",
+								},
+							],
+						},
+					],
+				},
+			});
+			await reminderCommand.execute(reminderInteraction, client);
+			assert.equal(listReminders(userId).length, 1);
+		} finally {
+			clearReminders(userId);
+			setUserDmEnabled(userId, false);
 		}
 	});
 
@@ -1214,7 +1270,6 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 				commandIds: new Map<string, string>(),
 				getDeployPayload: () => [],
 				setPresence: () => {},
-				supportsProactiveDms: () => false,
 				rest: {
 					setApplicationCommands: async (applicationId: string) => {
 						deployCalls.push(applicationId);

@@ -52,23 +52,16 @@ const setupDmVerifyHandler: InteractionHandler = async (
 	const authorization = getInteractionAuthorization(interaction);
 	let ok = false;
 	let noticeKey = "config.setup.dmVerifyFailed";
-	if (!client.supportsProactiveDms()) {
+	try {
+		await client.rest.sendDM(user.id, {
+			content: t(locale, "config.setup.dmTestMessage"),
+		});
+		ok = true;
+		noticeKey = "config.setup.dmVerifySuccess";
+	} catch (err) {
 		logger.warn(
-			`Proactive DM verification unavailable for user ${user.id}: deployment has no GUILD_INSTALL commands (context=${String(interaction.context ?? "unknown")}, userInstallOnly=${authorization.isUserInstallOnly}).`,
+			`DM verification failed for user ${user.id} (context=${String(interaction.context ?? "unknown")}, userInstallOnly=${authorization.isUserInstallOnly}): ${(err as Error).message}`,
 		);
-		noticeKey = "config.setup.dmVerifyUnsupported";
-	} else {
-		try {
-			await client.rest.sendDM(user.id, {
-				content: t(locale, "config.setup.dmTestMessage"),
-			});
-			ok = true;
-			noticeKey = "config.setup.dmVerifySuccess";
-		} catch (err) {
-			logger.warn(
-				`Proactive DM verification failed for user ${user.id} (context=${String(interaction.context ?? "unknown")}, userInstallOnly=${authorization.isUserInstallOnly}): ${(err as Error).message}`,
-			);
-		}
 	}
 
 	setUserDmEnabled(user.id, ok);

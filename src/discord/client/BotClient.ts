@@ -12,10 +12,7 @@ import {
 	getCommandKey,
 	resolveCommandFromInteraction,
 } from "../commandTree.js";
-import {
-	ApplicationIntegrationType,
-	type RESTPostAPIApplicationCommandsJSONBody,
-} from "../types/commands.js";
+import type { RESTPostAPIApplicationCommandsJSONBody } from "../types/commands.js";
 import type { APIInteraction } from "../types/interactions.js";
 import { DiscordClient, type DiscordClientOptions } from "./DiscordClient.js";
 
@@ -72,26 +69,6 @@ export class BotClient extends DiscordClient {
 
 	getDeployPayload(): RESTPostAPIApplicationCommandsJSONBody[] {
 		return buildDeployPayload(this.commands.values());
-	}
-
-	/**
-	 * Proactive DMs (outside interaction responses) require a server-installed
-	 * bot. That capability is enabled when at least one registered command is
-	 * deployed with GUILD_INSTALL (see ENABLE_GUILD_INSTALL in commands/index.ts).
-	 */
-	supportsProactiveDms(): boolean {
-		for (const command of this.commands.values()) {
-			const types = (
-				command.data as { integration_types?: unknown } | undefined
-			)?.integration_types;
-			if (
-				Array.isArray(types) &&
-				types.includes(ApplicationIntegrationType.GuildInstall)
-			) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	registerInteractionHandler(
