@@ -51,6 +51,13 @@ export interface WebSocketShardOptions {
 	error?: (message: string, err?: unknown) => void;
 }
 
+export interface GatewayMetrics {
+	reconnects: number;
+	outboundDrops: number;
+	fatalCloses: number;
+	wsPing: number;
+}
+
 const FATAL_CLOSE_CODES = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
 const RESET_SESSION_CLOSE_CODES = new Set([1000, 1001, 4003, 4007, 4009]);
 const HELLO_TIMEOUT_MS = 15_000;
@@ -108,6 +115,11 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	private helloReceived = false;
 	public fatalCloseCode: number | null = null;
 	public fatalError: Error | null = null;
+	private readonly metrics = {
+		reconnects: 0,
+		outboundDrops: 0,
+		fatalCloses: 0,
+	};
 
 	constructor(options: WebSocketShardOptions);
 	constructor(
@@ -162,6 +174,13 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 
 	getPing(): number {
 		return this.wsPing;
+	}
+
+	getMetrics(): GatewayMetrics {
+		return {
+			...this.metrics,
+			wsPing: this.wsPing,
+		};
 	}
 
 	async connect(): Promise<void> {
@@ -466,6 +485,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		}
 
 		if (FATAL_CLOSE_CODES.has(code)) {
+			this.metrics.fatalCloses += 1;
 			const err = new Error(`Fatal Gateway close code ${code}: ${reason}`);
 			this.errFn(err.message);
 			this.shouldReconnect = false;
@@ -493,6 +513,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			return;
 		}
 		this.isReconnecting = true;
+		this.metrics.reconnects += 1;
 		this.cleanupSocket();
 
 		this.reconnectAttempts++;
@@ -586,6 +607,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					this.outboundTimestamps.shift();
 				}
 				if (this.outboundTimestamps.length >= OUTBOUND_LIMIT) {
+					this.metrics.outboundDrops += 1;
 					this.errFn(
 						`Outbound gateway rate limit reached (${OUTBOUND_LIMIT}/min); rejecting op ${payload.op}`,
 					);

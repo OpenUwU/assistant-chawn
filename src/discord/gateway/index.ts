@@ -7,6 +7,7 @@
 
 export {
 	DiscordGateway,
+	type GatewayMetrics,
 	GatewayOpcode,
 	type GatewayPayload,
 	WebSocketShard,
