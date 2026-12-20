@@ -52,11 +52,17 @@ export interface WebSocketShardOptions {
 }
 
 const FATAL_CLOSE_CODES = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
-const RESET_SESSION_CLOSE_CODES = new Set([4003, 4007, 4009]);
+const RESET_SESSION_CLOSE_CODES = new Set([1000, 1001, 4003, 4007, 4009]);
 const HELLO_TIMEOUT_MS = 15_000;
 const OUTBOUND_LIMIT = 115;
 const OUTBOUND_WINDOW_MS = 60_000;
 const MAX_PAYLOAD_BYTES = 4096;
+const CONTROL_OPCODES = new Set([
+	GatewayOpcode.Heartbeat,
+	GatewayOpcode.Identify,
+	GatewayOpcode.Resume,
+	GatewayOpcode.PresenceUpdate,
+]);
 
 function buildGatewayUrl(baseUrl: string): string {
 	const url = new URL(baseUrl);
@@ -208,13 +214,18 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	}
 
 	private handleMessage(raw: string): void {
-		let payload: GatewayPayload;
+		let parsed: unknown;
 		try {
-			payload = JSON.parse(raw) as GatewayPayload;
+			parsed = JSON.parse(raw);
 		} catch (err) {
 			this.errFn("Failed to parse payload:", err);
 			return;
 		}
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+			this.errFn("Ignoring malformed non-object gateway payload");
+			return;
+		}
+		const payload = parsed as GatewayPayload;
 
 		if (payload.s !== null && payload.s !== undefined) {
 			this.sequence = payload.s;
@@ -368,13 +379,20 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 
 	private handleInvalidSession(resumable: boolean): void {
 		this.logFn(`Received Invalid Session (resumable: ${resumable})`);
-		if (resumable && this.sessionId && this.sequence !== null) {
-			this.resume();
+		this.invalidSessionAttempts++;
+
+		if (
+			resumable &&
+			this.sessionId &&
+			this.sequence !== null &&
+			this.invalidSessionAttempts <= 2
+		) {
+			// Per Discord Gateway spec, reconnect through resume_gateway_url + Hello -> Resume
+			this.scheduleReconnect(true);
 			return;
 		}
 
 		this.clearSession();
-		this.invalidSessionAttempts++;
 		const baseWait = Math.min(
 			30_000,
 			1000 * 2 ** (this.invalidSessionAttempts - 1),
@@ -432,10 +450,9 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			delay = 250;
 		} else {
 			this.reconnectAttempts++;
-			if (this.reconnectAttempts >= 10) {
+			if (this.reconnectAttempts >= 2) {
+				// Resume failed: clear session & resumeGatewayUrl so connect() falls back to base URL + Identify
 				this.clearSession();
-			} else if (this.reconnectAttempts >= 2) {
-				this.resumeGatewayUrl = null;
 			}
 			delay = Math.min(30_000, 1000 * 2 ** (this.reconnectAttempts - 1));
 		}
@@ -453,13 +470,18 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			if (!this.shouldReconnect) return;
 
 			if (this.resumeGatewayUrl) {
-				this.openWebSocket(buildGatewayUrl(this.resumeGatewayUrl));
-			} else {
-				this.connect().catch((err) => {
-					this.errFn("Reconnect failed:", err);
-					this.scheduleReconnect(false);
-				});
+				try {
+					this.openWebSocket(buildGatewayUrl(this.resumeGatewayUrl));
+					return;
+				} catch (err) {
+					this.errFn("Failed to open resumeGatewayUrl; falling back:", err);
+					this.clearSession();
+				}
 			}
+			this.connect().catch((err) => {
+				this.errFn("Reconnect failed:", err);
+				this.scheduleReconnect(false);
+			});
 		}, delay);
 	}
 
@@ -478,15 +500,23 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		}
 	}
 
-	send(payload: GatewayPayload): void {
-		this.sendPayload(payload);
+	send(payload: GatewayPayload): boolean {
+		return this.sendPayload(payload);
 	}
 
-	private sendPayload(payload: GatewayPayload): void {
-		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+	private sendPayload(payload: GatewayPayload): boolean {
+		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
 
-		// Skip outbound rate limit for heartbeats so keepalives are never dropped
-		if (payload.op !== GatewayOpcode.Heartbeat) {
+		const encoded = JSON.stringify(payload);
+		if (Buffer.byteLength(encoded, "utf8") > MAX_PAYLOAD_BYTES) {
+			this.errFn(
+				`Gateway payload exceeds ${MAX_PAYLOAD_BYTES} bytes; dropping op ${payload.op}`,
+			);
+			return false;
+		}
+
+		// Reserve capacity for control opcodes (Heartbeat/Identify/Resume/Presence)
+		if (!CONTROL_OPCODES.has(payload.op)) {
 			const now = Date.now();
 			const cutoff = now - OUTBOUND_WINDOW_MS;
 			while (
@@ -497,25 +527,19 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			}
 			if (this.outboundTimestamps.length >= OUTBOUND_LIMIT) {
 				this.errFn(
-					`Outbound gateway rate limit reached (${OUTBOUND_LIMIT}/min); dropping op ${payload.op}`,
+					`Outbound gateway rate limit reached (${OUTBOUND_LIMIT}/min); rejecting op ${payload.op}`,
 				);
-				return;
+				return false;
 			}
 			this.outboundTimestamps.push(now);
 		}
 
-		const encoded = JSON.stringify(payload);
-		if (Buffer.byteLength(encoded, "utf8") > MAX_PAYLOAD_BYTES) {
-			this.errFn(
-				`Gateway payload exceeds ${MAX_PAYLOAD_BYTES} bytes; dropping op ${payload.op}`,
-			);
-			return;
-		}
-
 		try {
 			this.ws.send(encoded);
+			return true;
 		} catch (err) {
 			this.errFn("Failed to send payload:", err);
+			return false;
 		}
 	}
 
@@ -548,6 +572,10 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		this.shouldReconnect = false;
 		this.isReconnecting = false;
 		this.wsPing = -1;
+		this.reconnectAttempts = 0;
+		this.invalidSessionAttempts = 0;
+		this.outboundTimestamps = [];
+		this.clearSession();
 		if (this.reconnectTimer) {
 			clearTimeout(this.reconnectTimer);
 			this.reconnectTimer = null;
