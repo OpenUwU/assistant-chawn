@@ -113,7 +113,9 @@ export function textDisplay(content: string): APIMessageComponent {
 		throw new TypeError("textDisplay: content must be a non-empty string.");
 	}
 	if (content.length > 4000) {
-		throw new RangeError("textDisplay: content must be at most 4000 characters.");
+		throw new RangeError(
+			"textDisplay: content must be at most 4000 characters.",
+		);
 	}
 	return {
 		type: ComponentType.TextDisplay,
@@ -206,13 +208,22 @@ export function mediaGallery(
 		type: ComponentType.MediaGallery,
 		items: items.map((item, index) => {
 			if (!item || typeof item !== "object") {
-				throw new TypeError(`mediaGallery: item at index ${index} must be an object.`);
+				throw new TypeError(
+					`mediaGallery: item at index ${index} must be an object.`,
+				);
 			}
-			if (item.description !== undefined && typeof item.description !== "string") {
-				throw new TypeError(`mediaGallery: item at index ${index} description must be a string.`);
+			if (
+				item.description !== undefined &&
+				typeof item.description !== "string"
+			) {
+				throw new TypeError(
+					`mediaGallery: item at index ${index} description must be a string.`,
+				);
 			}
 			if (item.spoiler !== undefined && typeof item.spoiler !== "boolean") {
-				throw new TypeError(`mediaGallery: item at index ${index} spoiler must be a boolean.`);
+				throw new TypeError(
+					`mediaGallery: item at index ${index} spoiler must be a boolean.`,
+				);
 			}
 			return {
 				media: { url: requireMediaUrl(item.media?.url, "mediaGallery") },
@@ -278,16 +289,27 @@ export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
 	}
 	const mapped = items.map((item, index) => {
 		if (!item || typeof item !== "object") {
-			throw new TypeError(`collapsible: item at index ${index} must be an object.`);
+			throw new TypeError(
+				`collapsible: item at index ${index} must be an object.`,
+			);
 		}
 		if (typeof item.label !== "string") {
-			throw new TypeError(`collapsible: item at index ${index} label must be a string.`);
+			throw new TypeError(
+				`collapsible: item at index ${index} label must be a string.`,
+			);
 		}
-		if (item.description !== undefined && typeof item.description !== "string") {
-			throw new TypeError(`collapsible: item at index ${index} description must be a string.`);
+		if (
+			item.description !== undefined &&
+			typeof item.description !== "string"
+		) {
+			throw new TypeError(
+				`collapsible: item at index ${index} description must be a string.`,
+			);
 		}
 		if (item.expanded !== undefined && typeof item.expanded !== "boolean") {
-			throw new TypeError(`collapsible: item at index ${index} expanded must be a boolean.`);
+			throw new TypeError(
+				`collapsible: item at index ${index} expanded must be a boolean.`,
+			);
 		}
 		if (!Array.isArray(item.components) || item.components.length < 1) {
 			throw new TypeError(
@@ -295,13 +317,19 @@ export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
 			);
 		}
 		if (!item.label.trim()) {
-			throw new TypeError(`collapsible: item at index ${index} label must be a non-empty string.`);
+			throw new TypeError(
+				`collapsible: item at index ${index} label must be a non-empty string.`,
+			);
 		}
 		if (item.label.length > 100) {
-			throw new RangeError(`collapsible: item at index ${index} label must be at most 100 characters.`);
+			throw new RangeError(
+				`collapsible: item at index ${index} label must be at most 100 characters.`,
+			);
 		}
 		if (item.description !== undefined && item.description.length > 100) {
-			throw new RangeError(`collapsible: item at index ${index} description must be at most 100 characters.`);
+			throw new RangeError(
+				`collapsible: item at index ${index} description must be at most 100 characters.`,
+			);
 		}
 		const children = item.components.flatMap((c) => cleanCollapsibleChild(c));
 		if (children.length < 1 || children.length > 10) {
@@ -351,13 +379,18 @@ export function menuActionItem(
 		throw new TypeError("menuActionItem: label must be a non-empty string.");
 	}
 	if (label.length > 80) {
-		throw new RangeError("menuActionItem: label must be at most 80 characters.");
+		throw new RangeError(
+			"menuActionItem: label must be at most 80 characters.",
+		);
 	}
 	if (
 		options.description !== undefined &&
-		(typeof options.description !== "string" || options.description.length > 100)
+		(typeof options.description !== "string" ||
+			options.description.length > 100)
 	) {
-		throw new RangeError("menuActionItem: description must be at most 100 characters.");
+		throw new RangeError(
+			"menuActionItem: description must be at most 100 characters.",
+		);
 	}
 	const item: APIMessageComponent = {
 		type: ComponentType.MenuActionItem,
@@ -395,14 +428,20 @@ export function overflowMenu(
 	const mappedGroups: APIOverflowMenuGroup[] = [];
 	for (const [index, group] of groups.entries()) {
 		if (!group || typeof group !== "object") {
-			throw new TypeError(`overflowMenu: group at index ${index} must be an object.`);
+			throw new TypeError(
+				`overflowMenu: group at index ${index} must be an object.`,
+			);
 		}
 		if (group.label !== undefined) {
 			if (typeof group.label !== "string" || !group.label.trim()) {
-				throw new TypeError(`overflowMenu: group at index ${index} label must be a non-empty string.`);
+				throw new TypeError(
+					`overflowMenu: group at index ${index} label must be a non-empty string.`,
+				);
 			}
 			if (group.label.length > 80) {
-				throw new RangeError(`overflowMenu: group at index ${index} label must be at most 80 characters.`);
+				throw new RangeError(
+					`overflowMenu: group at index ${index} label must be at most 80 characters.`,
+				);
 			}
 		}
 		if (!Array.isArray(group.components) || group.components.length === 0) {

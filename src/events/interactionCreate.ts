@@ -60,7 +60,8 @@ function isOwner(userId: string): boolean {
 }
 
 function describeInteraction(interaction: APIInteraction): string {
-	const userId = interaction.user?.id ?? interaction.member?.user.id ?? "unknown";
+	const userId =
+		interaction.user?.id ?? interaction.member?.user.id ?? "unknown";
 	return [
 		`type=${interaction.type}`,
 		`id=${interaction.id}`,

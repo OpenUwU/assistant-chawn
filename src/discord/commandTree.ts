@@ -66,7 +66,9 @@ function commandLabel(data: RESTPostAPIApplicationCommandsJSONBody): string {
 	return `/${path.join(" ")}`;
 }
 
-function hasSubcommandDefinitions(data: RESTPostAPIApplicationCommandsJSONBody): boolean {
+function hasSubcommandDefinitions(
+	data: RESTPostAPIApplicationCommandsJSONBody,
+): boolean {
 	return (
 		Array.isArray(data.options) &&
 		data.options.some(
@@ -88,9 +90,7 @@ function validateOptionStructure(
 		ApplicationCommandType.ChatInput;
 	if (!isChatInput) {
 		if (data.options !== undefined) {
-			errors.push(
-				`${label}: context/message commands cannot declare options.`,
-			);
+			errors.push(`${label}: context/message commands cannot declare options.`);
 		}
 		return;
 	}
@@ -100,18 +100,12 @@ function validateOptionStructure(
 	}
 	if (path.length === 1) {
 		errors.push(
-			...collectOptionListErrors(
-				data.options ?? [],
-				label,
-				"mixed-root",
-			),
+			...collectOptionListErrors(data.options ?? [], label, "mixed-root"),
 		);
 		return;
 	}
 	if (path.length === 2 && hasSubcommandDefinitions(data)) {
-		errors.push(
-			...collectOptionListErrors(data.options, label, "subcommands"),
-		);
+		errors.push(...collectOptionListErrors(data.options, label, "subcommands"));
 		return;
 	}
 	errors.push(...collectOptionListErrors(data.options ?? [], label, "plain"));
@@ -133,13 +127,14 @@ export function buildDeployPayload(
 	const grouped = new Map<string, GroupedCommand[]>();
 
 	for (const [index, cmd] of entries.entries()) {
-		const data = cmd?.data as RESTPostAPIApplicationCommandsJSONBody | undefined;
+		const data = cmd?.data as
+			RESTPostAPIApplicationCommandsJSONBody | undefined;
 		if (!data || typeof data !== "object") {
 			errors.push(`Command at index ${index}: data must be an object.`);
 			continue;
 		}
-		const cmdType =
-			(data.type ?? ApplicationCommandType.ChatInput) as ApplicationCommandType;
+		const cmdType = (data.type ??
+			ApplicationCommandType.ChatInput) as ApplicationCommandType;
 		if (
 			cmdType !== ApplicationCommandType.ChatInput &&
 			cmdType !== ApplicationCommandType.User &&
@@ -151,10 +146,15 @@ export function buildDeployPayload(
 			continue;
 		}
 		const path = getCommandPath(data).map((seg, i, arr) =>
-			normalizeSegment(seg, cmdType === ApplicationCommandType.ChatInput || i < arr.length - 1),
+			normalizeSegment(
+				seg,
+				cmdType === ApplicationCommandType.ChatInput || i < arr.length - 1,
+			),
 		);
 		if (path.length === 0 || path.some((seg) => !seg)) {
-			errors.push(`Command at index ${index}: command name path is empty/invalid.`);
+			errors.push(
+				`Command at index ${index}: command name path is empty/invalid.`,
+			);
 			continue;
 		}
 		const label = commandLabel(data);
@@ -174,9 +174,7 @@ export function buildDeployPayload(
 	}
 
 	if (errors.length > 0) {
-		throw new Error(
-			`Invalid command definitions:\n- ${errors.join("\n- ")}`,
-		);
+		throw new Error(`Invalid command definitions:\n- ${errors.join("\n- ")}`);
 	}
 
 	const payload: RESTPostAPIApplicationCommandsJSONBody[] = [];
@@ -207,10 +205,7 @@ export function buildDeployPayload(
 			cmds[0].data.default_member_permissions ?? null;
 		for (const entry of cmds.slice(1)) {
 			if (
-				!arraysEqual(
-					integrationTypes,
-					normalizeIntegrationTypes(entry.data),
-				)
+				!arraysEqual(integrationTypes, normalizeIntegrationTypes(entry.data))
 			) {
 				groupErrors.push(
 					`${rootLabel}: conflicting integration_types among grouped commands (${commandLabel(entry.data)}).`,
@@ -279,9 +274,7 @@ export function buildDeployPayload(
 					continue;
 				}
 				if (subcommandNames.has(subName)) {
-					groupErrors.push(
-						`${rootLabel}: duplicate subcommand "${subName}".`,
-					);
+					groupErrors.push(`${rootLabel}: duplicate subcommand "${subName}".`);
 					continue;
 				}
 				subcommandNames.add(subName);
@@ -355,7 +348,10 @@ export function buildDeployPayload(
 					`${rootLabel} ${option.name}: subcommand group has ${option.options!.length} subcommands (Discord limit is 25).`,
 				);
 			}
-			if ((option.options?.length ?? 0) > 25 && option.type === ApplicationCommandOptionType.SubCommand) {
+			if (
+				(option.options?.length ?? 0) > 25 &&
+				option.type === ApplicationCommandOptionType.SubCommand
+			) {
 				groupErrors.push(
 					`${rootLabel} ${option.name}: has ${option.options!.length} options (Discord limit is 25).`,
 				);
@@ -394,7 +390,9 @@ export function buildDeployPayload(
 	}
 
 	const chatInputCount = payload.filter(
-		(cmd) => (cmd.type ?? ApplicationCommandType.ChatInput) === ApplicationCommandType.ChatInput,
+		(cmd) =>
+			(cmd.type ?? ApplicationCommandType.ChatInput) ===
+			ApplicationCommandType.ChatInput,
 	).length;
 	if (chatInputCount > 100) {
 		throw new Error(
@@ -415,8 +413,7 @@ function hasMatchingRootOption(
 	if (!Array.isArray(options)) return false;
 	const match = options.find(
 		(opt: ApplicationCommandOption) =>
-			opt.type === type &&
-			normalizeSegment(String(opt.name)) === name,
+			opt.type === type && normalizeSegment(String(opt.name)) === name,
 	) as ApplicationCommandOption | undefined;
 	if (!match) return false;
 	if (subName === undefined) return true;

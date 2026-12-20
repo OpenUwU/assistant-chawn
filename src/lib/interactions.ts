@@ -131,7 +131,10 @@ export interface InteractionAuthorization {
 	canSendNonEphemeral: boolean;
 }
 
-const authorizationCache = new WeakMap<APIInteraction, InteractionAuthorization>();
+const authorizationCache = new WeakMap<
+	APIInteraction,
+	InteractionAuthorization
+>();
 
 function parseAppPermissions(raw: unknown): bigint {
 	if (typeof raw !== "string" || !/^\d+$/.test(raw.trim())) return 0n;
@@ -169,15 +172,13 @@ export function getInteractionAuthorization(
 		effectiveContext === InteractionContextType.PrivateChannel;
 	const canSendNonEphemeral =
 		!needsSendPermission ||
-		(appPermissions & SEND_MESSAGES_PERMISSION) ===
-			SEND_MESSAGES_PERMISSION;
+		(appPermissions & SEND_MESSAGES_PERMISSION) === SEND_MESSAGES_PERMISSION;
 	const authorization: InteractionAuthorization = {
 		context,
 		appPermissions,
 		authorizingIntegrationOwners: owners,
 		authorizingUserId: hasUserInstall ? owners["1"] : null,
-		guildOwnerId:
-			hasGuildInstall && owners["0"] !== "0" ? owners["0"] : null,
+		guildOwnerId: hasGuildInstall && owners["0"] !== "0" ? owners["0"] : null,
 		isUserInstallOnly: hasUserInstall && !hasGuildInstall,
 		canSendNonEphemeral,
 	};
@@ -389,9 +390,7 @@ export function parseCustomId(
 			// fall through to miss handling
 		}
 		customIdCacheMisses += 1;
-		logger.warn(
-			`Malformed hashed custom ID cache entry for "${customId}".`,
-		);
+		logger.warn(`Malformed hashed custom ID cache entry for "${customId}".`);
 		return null;
 	}
 
@@ -534,14 +533,10 @@ export async function deferReply(
 	const state = requireUnacknowledged(interaction, "defer reply");
 	let effectiveEphemeral = ephemeral || requiresEphemeralResponse(interaction);
 	const send = async (isEphemeral: boolean) =>
-		client.rest.createInteractionResponse(
-			interaction.id,
-			interaction.token,
-			{
-				type: InteractionResponseType.DeferredChannelMessageWithSource,
-				data: isEphemeral ? { flags: MessageFlags.Ephemeral } : undefined,
-			},
-		);
+		client.rest.createInteractionResponse(interaction.id, interaction.token, {
+			type: InteractionResponseType.DeferredChannelMessageWithSource,
+			data: isEphemeral ? { flags: MessageFlags.Ephemeral } : undefined,
+		});
 	try {
 		await send(effectiveEphemeral);
 	} catch (err) {
@@ -849,10 +844,7 @@ export async function respondAutocomplete(
 	client: BotClient,
 	choices: APIApplicationCommandOptionChoice[],
 ): Promise<void> {
-	const state = requireUnacknowledged(
-		interaction,
-		"respond to autocomplete",
-	);
+	const state = requireUnacknowledged(interaction, "respond to autocomplete");
 	const focusedName = getFocusedOption(interaction)?.name ?? null;
 	const expectedType = resolveAutocompleteOptionType(
 		interaction,

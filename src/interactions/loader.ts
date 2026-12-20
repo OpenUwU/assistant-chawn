@@ -6,9 +6,7 @@
  */
 
 import { relative } from "node:path";
-import {
-	loadModulesWithSourcesFromDir,
-} from "../lib/loader.js";
+import { loadModulesWithSourcesFromDir } from "../lib/loader.js";
 import type { InteractionHandler } from "./types.js";
 
 export interface LoadedInteractionHandler {
@@ -24,9 +22,10 @@ export function formatLoaderSource(file: string): string {
 export async function loadHandlerEntries(
 	callerMetaUrl: string,
 ): Promise<Map<string, LoadedInteractionHandler>> {
-	const mods = await loadModulesWithSourcesFromDir<
-		Record<string, Record<string, InteractionHandler> | undefined>
-	>(callerMetaUrl);
+	const mods =
+		await loadModulesWithSourcesFromDir<
+			Record<string, Record<string, InteractionHandler> | undefined>
+		>(callerMetaUrl);
 	const merged = new Map<string, LoadedInteractionHandler>();
 	for (const { file, module: mod } of mods) {
 		const source = formatLoaderSource(file);

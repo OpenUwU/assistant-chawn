@@ -90,7 +90,9 @@ export function requireIntInRange(
 ): number {
 	const n = requireFiniteInt(value, label);
 	if (n < min || n > max) {
-		throw new RangeError(`${label} must be between ${min} and ${max} (got ${n}).`);
+		throw new RangeError(
+			`${label} must be between ${min} and ${max} (got ${n}).`,
+		);
 	}
 	return n;
 }
@@ -262,10 +264,7 @@ export function clampChoices(
 		seenNames.add(name);
 		let val: string | number;
 		if (optionType === ApplicationCommandOptionType.String) {
-			if (
-				typeof choice.value !== "string" ||
-				choice.value.length === 0
-			) {
+			if (typeof choice.value !== "string" || choice.value.length === 0) {
 				throw new TypeError(
 					"STRING option choices must have non-empty string values.",
 				);
@@ -288,10 +287,7 @@ export function clampChoices(
 			}
 			val = choice.value;
 		} else if (optionType === ApplicationCommandOptionType.Number) {
-			if (
-				typeof choice.value !== "number" ||
-				!Number.isFinite(choice.value)
-			) {
+			if (typeof choice.value !== "number" || !Number.isFinite(choice.value)) {
 				throw new TypeError(
 					"NUMBER option choices must have finite numeric values.",
 				);
@@ -337,7 +333,9 @@ export function collectOptionListErrors(
 		);
 	}
 	if (mode === "subcommands" && options.length === 0) {
-		errors.push(`${context}: subcommand group must contain at least one subcommand.`);
+		errors.push(
+			`${context}: subcommand group must contain at least one subcommand.`,
+		);
 	}
 	const seenNames = new Set<string>();
 	let hasSubcommands = false;
@@ -385,17 +383,16 @@ export function collectOptionListErrors(
 		} else {
 			const name = opt.name.trim();
 			if (name.length > 32) {
-				errors.push(`${optContext}: option name must be at most 32 characters.`);
+				errors.push(
+					`${optContext}: option name must be at most 32 characters.`,
+				);
 			}
 			if (seenNames.has(name)) {
 				errors.push(`${context}: duplicate option name "${name}".`);
 			}
 			seenNames.add(name);
 		}
-		if (
-			typeof opt.description !== "string" ||
-			!opt.description.trim()
-		) {
+		if (typeof opt.description !== "string" || !opt.description.trim()) {
 			errors.push(`${optContext}: description must be a non-empty string.`);
 		} else if (opt.description.length > 100) {
 			errors.push(`${optContext}: description must be at most 100 characters.`);
@@ -405,8 +402,7 @@ export function collectOptionListErrors(
 		}
 
 		if (typeValid) {
-			const isSubCommand =
-				opt.type === ApplicationCommandOptionType.SubCommand;
+			const isSubCommand = opt.type === ApplicationCommandOptionType.SubCommand;
 			const isSubGroup =
 				opt.type === ApplicationCommandOptionType.SubCommandGroup;
 			if (isSubCommand || isSubGroup) {
@@ -431,18 +427,14 @@ export function collectOptionListErrors(
 					opt.channel_types !== undefined ||
 					opt.file_types !== undefined
 				) {
-					errors.push(`${optContext}: subcommands cannot have value constraints.`);
+					errors.push(
+						`${optContext}: subcommands cannot have value constraints.`,
+					);
 				}
 				if (opt.options !== undefined) {
-					const subMode: OptionListMode = isSubGroup
-						? "subcommands"
-						: "plain";
+					const subMode: OptionListMode = isSubGroup ? "subcommands" : "plain";
 					errors.push(
-						...collectOptionListErrors(
-							opt.options,
-							optContext,
-							subMode,
-						),
+						...collectOptionListErrors(opt.options, optContext, subMode),
 					);
 				} else if (isSubGroup) {
 					errors.push(
@@ -464,7 +456,9 @@ export function collectOptionListErrors(
 					);
 				}
 				if (opt.options !== undefined) {
-					errors.push(`${optContext}: only subcommands/groups may have options.`);
+					errors.push(
+						`${optContext}: only subcommands/groups may have options.`,
+					);
 				}
 				const isString = opt.type === ApplicationCommandOptionType.String;
 				const isInteger = opt.type === ApplicationCommandOptionType.Integer;
@@ -501,15 +495,15 @@ export function collectOptionListErrors(
 								opt.type as ApplicationCommandOptionType,
 							);
 						} catch (err) {
-							errors.push(
-								`${optContext}: ${(err as Error).message}`,
-							);
+							errors.push(`${optContext}: ${(err as Error).message}`);
 						}
 					}
 				}
 				if (opt.min_length !== undefined || opt.max_length !== undefined) {
 					if (!isString) {
-						errors.push(`${optContext}: min_length/max_length only apply to STRING options.`);
+						errors.push(
+							`${optContext}: min_length/max_length only apply to STRING options.`,
+						);
 					} else {
 						let minLen: number | undefined;
 						let maxLen: number | undefined;
@@ -520,7 +514,9 @@ export function collectOptionListErrors(
 								opt.min_length < 0 ||
 								opt.min_length > 6000
 							) {
-								errors.push(`${optContext}: min_length must be an integer 0-6000.`);
+								errors.push(
+									`${optContext}: min_length must be an integer 0-6000.`,
+								);
 							} else {
 								minLen = opt.min_length;
 							}
@@ -532,19 +528,29 @@ export function collectOptionListErrors(
 								opt.max_length < 1 ||
 								opt.max_length > 6000
 							) {
-								errors.push(`${optContext}: max_length must be an integer 1-6000.`);
+								errors.push(
+									`${optContext}: max_length must be an integer 1-6000.`,
+								);
 							} else {
 								maxLen = opt.max_length;
 							}
 						}
-						if (minLen !== undefined && maxLen !== undefined && maxLen < minLen) {
-							errors.push(`${optContext}: max_length (${maxLen}) must be >= min_length (${minLen}).`);
+						if (
+							minLen !== undefined &&
+							maxLen !== undefined &&
+							maxLen < minLen
+						) {
+							errors.push(
+								`${optContext}: max_length (${maxLen}) must be >= min_length (${minLen}).`,
+							);
 						}
 					}
 				}
 				if (opt.min_value !== undefined || opt.max_value !== undefined) {
 					if (!isInteger && !isNumber) {
-						errors.push(`${optContext}: min_value/max_value only apply to INTEGER/NUMBER options.`);
+						errors.push(
+							`${optContext}: min_value/max_value only apply to INTEGER/NUMBER options.`,
+						);
 					} else {
 						const checkValue = (
 							value: unknown,
@@ -583,10 +589,15 @@ export function collectOptionListErrors(
 				}
 				if (opt.channel_types !== undefined) {
 					if (!isChannel) {
-						errors.push(`${optContext}: channel_types only applies to CHANNEL options.`);
+						errors.push(
+							`${optContext}: channel_types only applies to CHANNEL options.`,
+						);
 					} else {
 						try {
-							validateChannelTypes(opt.channel_types, `${optContext}.channel_types`);
+							validateChannelTypes(
+								opt.channel_types,
+								`${optContext}.channel_types`,
+							);
 						} catch (err) {
 							errors.push((err as Error).message);
 						}
@@ -594,7 +605,9 @@ export function collectOptionListErrors(
 				}
 				if (opt.file_types !== undefined) {
 					if (!isAttachment) {
-						errors.push(`${optContext}: file_types only applies to ATTACHMENT options.`);
+						errors.push(
+							`${optContext}: file_types only applies to ATTACHMENT options.`,
+						);
 					} else {
 						try {
 							validateFileTypes(opt.file_types, `${optContext}.file_types`);

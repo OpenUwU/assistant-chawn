@@ -123,10 +123,7 @@ function assertIntRange(
 	}
 }
 
-function assertRangeOrder(
-	comp: APIMessageComponent,
-	label: string,
-): void {
+function assertRangeOrder(comp: APIMessageComponent, label: string): void {
 	if (
 		typeof comp.min_values === "number" &&
 		typeof comp.max_values === "number" &&
@@ -182,9 +179,7 @@ function validateDefaultValues(
 	const seen = new Set<string>();
 	for (const entry of comp.default_values) {
 		if (!entry || typeof entry !== "object") {
-			throw new TypeError(
-				`${label}.default_values entries must be objects.`,
-			);
+			throw new TypeError(`${label}.default_values entries must be objects.`);
 		}
 		if (typeof entry.id !== "string" || !/^\d{1,25}$/.test(entry.id)) {
 			throw new TypeError(
@@ -206,10 +201,7 @@ function validateDefaultValues(
 	}
 }
 
-function validateSelectOptions(
-	comp: APIMessageComponent,
-	label: string,
-): void {
+function validateSelectOptions(comp: APIMessageComponent, label: string): void {
 	if (!Array.isArray(comp.options)) {
 		throw new TypeError(`${label}.options must be an array.`);
 	}
@@ -221,9 +213,7 @@ function validateSelectOptions(
 	const seen = new Set<string>();
 	for (const [index, opt] of comp.options.entries()) {
 		if (!opt || typeof opt !== "object") {
-			throw new TypeError(
-				`${label}.options[${index}] must be an object.`,
-			);
+			throw new TypeError(`${label}.options[${index}] must be an object.`);
 		}
 		assertString(opt.label, `${label}.options[${index}].label`, {
 			max: 100,
@@ -256,10 +246,7 @@ function validateGroupOptions(
 	if (!Array.isArray(comp.options)) {
 		throw new TypeError(`${label}.options must be an array.`);
 	}
-	if (
-		comp.options.length < minEntries ||
-		comp.options.length > maxEntries
-	) {
+	if (comp.options.length < minEntries || comp.options.length > maxEntries) {
 		throw new RangeError(
 			`${label}.options must contain ${minEntries}-${maxEntries} entries.`,
 		);
@@ -267,9 +254,7 @@ function validateGroupOptions(
 	const seen = new Set<string>();
 	for (const [index, opt] of comp.options.entries()) {
 		if (!opt || typeof opt !== "object") {
-			throw new TypeError(
-				`${label}.options[${index}] must be an object.`,
-			);
+			throw new TypeError(`${label}.options[${index}] must be an object.`);
 		}
 		assertString(opt.label, `${label}.options[${index}].label`, {
 			max: 100,
@@ -299,10 +284,7 @@ export function validateComponentPayload(
 	if (!comp || typeof comp !== "object") {
 		throw new TypeError(`${label} must be an object.`);
 	}
-	if (
-		typeof comp.type !== "number" ||
-		!Number.isInteger(comp.type)
-	) {
+	if (typeof comp.type !== "number" || !Number.isInteger(comp.type)) {
 		throw new TypeError(`${label}.type must be an integer component type.`);
 	}
 
@@ -318,8 +300,7 @@ export function validateComponentPayload(
 			}
 			if (
 				comp.components.some(
-					(c) =>
-						SELECT_TYPES.has(c.type) || c.type === ComponentType.TextInput,
+					(c) => SELECT_TYPES.has(c.type) || c.type === ComponentType.TextInput,
 				) &&
 				comp.components.length > 1
 			) {
@@ -402,7 +383,9 @@ export function validateComponentPayload(
 			}
 			if (comp.channel_types !== undefined) {
 				if (comp.type !== ComponentType.ChannelSelect) {
-					throw new TypeError(`${label}: channel_types only valid on channel selects.`);
+					throw new TypeError(
+						`${label}: channel_types only valid on channel selects.`,
+					);
 				}
 				validateChannelTypes(comp.channel_types, `${label}.channel_types`);
 			}
@@ -417,8 +400,14 @@ export function validateComponentPayload(
 				TextInputStyle.Paragraph,
 				true,
 			);
-			assertString(comp.value, `${label}.value`, { max: 4000, allowEmpty: true });
-			assertString(comp.placeholder, `${label}.placeholder`, { max: 100, allowEmpty: true });
+			assertString(comp.value, `${label}.value`, {
+				max: 4000,
+				allowEmpty: true,
+			});
+			assertString(comp.placeholder, `${label}.placeholder`, {
+				max: 100,
+				allowEmpty: true,
+			});
 			assertRangeOrder(comp, label);
 			if (comp.min_length !== undefined) {
 				assertIntRange(comp.min_length, `${label}.min_length`, 0, 4000);
@@ -508,7 +497,11 @@ export function validateComponentPayload(
 			return;
 		}
 		case ComponentType.Section: {
-			if (!Array.isArray(comp.components) || comp.components.length < 1 || comp.components.length > 3) {
+			if (
+				!Array.isArray(comp.components) ||
+				comp.components.length < 1 ||
+				comp.components.length > 3
+			) {
 				throw new RangeError(
 					`${label}: section must contain 1-3 TextDisplay components.`,
 				);
@@ -548,8 +541,14 @@ export function validateComponentPayload(
 			return;
 		}
 		case ComponentType.MediaGallery: {
-			if (!Array.isArray(comp.items) || comp.items.length < 1 || comp.items.length > 10) {
-				throw new RangeError(`${label}: media gallery must contain 1-10 items.`);
+			if (
+				!Array.isArray(comp.items) ||
+				comp.items.length < 1 ||
+				comp.items.length > 10
+			) {
+				throw new RangeError(
+					`${label}: media gallery must contain 1-10 items.`,
+				);
 			}
 			for (const [index, raw] of comp.items.entries()) {
 				const item = raw as {
@@ -558,11 +557,17 @@ export function validateComponentPayload(
 					spoiler?: unknown;
 				};
 				if (!item || typeof item !== "object" || !item.media) {
-					throw new TypeError(`${label}.items[${index}] must be an object with media.`);
+					throw new TypeError(
+						`${label}.items[${index}] must be an object with media.`,
+					);
 				}
 				requireMediaUrl(item.media.url, `${label}.items[${index}].media.url`);
 				if (item.description !== undefined && item.description !== null) {
-					assertString(item.description, `${label}.items[${index}].description`, { max: 1024 });
+					assertString(
+						item.description,
+						`${label}.items[${index}].description`,
+						{ max: 1024 },
+					);
 				}
 				assertBoolean(item.spoiler, `${label}.items[${index}].spoiler`);
 			}
@@ -597,7 +602,11 @@ export function validateComponentPayload(
 			return;
 		}
 		case ComponentType.Collapsible: {
-			if (!Array.isArray(comp.items) || comp.items.length < 1 || comp.items.length > 10) {
+			if (
+				!Array.isArray(comp.items) ||
+				comp.items.length < 1 ||
+				comp.items.length > 10
+			) {
 				throw new RangeError(`${label}: collapsible must contain 1-10 items.`);
 			}
 			for (const [index, raw] of comp.items.entries()) {
@@ -627,7 +636,9 @@ export function validateComponentPayload(
 						`${label}.items[${index}].components must contain 1-10 entries.`,
 					);
 				}
-				for (const [childIndex, child] of (item.components as APIMessageComponent[]).entries()) {
+				for (const [childIndex, child] of (
+					item.components as APIMessageComponent[]
+				).entries()) {
 					if (!COLLAPSIBLE_CHILD_TYPES.has(child?.type)) {
 						throw new TypeError(
 							`${label}.items[${index}].components[${childIndex}]: invalid collapsible child type ${String(child?.type)}.`,
@@ -667,7 +678,9 @@ export function validateComponentPayload(
 			if (comp.style === MenuActionItemStyle.Link) {
 				requireHttpUrl(comp.url, `${label}.url`);
 				if (comp.custom_id !== undefined) {
-					throw new TypeError(`${label}: link menu items cannot have custom_id.`);
+					throw new TypeError(
+						`${label}: link menu items cannot have custom_id.`,
+					);
 				}
 			} else {
 				requireNonEmptyId(comp.custom_id, label);
@@ -675,19 +688,24 @@ export function validateComponentPayload(
 			return;
 		}
 		case ComponentType.OverflowMenu: {
-			if (!Array.isArray(comp.groups) || comp.groups.length < 1 || comp.groups.length > 8) {
-				throw new RangeError(`${label}: overflow menu must contain 1-8 groups.`);
+			if (
+				!Array.isArray(comp.groups) ||
+				comp.groups.length < 1 ||
+				comp.groups.length > 8
+			) {
+				throw new RangeError(
+					`${label}: overflow menu must contain 1-8 groups.`,
+				);
 			}
 			let itemCount = 0;
 			for (const [index, group] of comp.groups.entries()) {
 				if (!group || typeof group !== "object") {
 					throw new TypeError(`${label}.groups[${index}] must be an object.`);
 				}
-				assertString(group.label, `${label}.groups[${index}].label`, { max: 80 });
-				if (
-					!Array.isArray(group.components) ||
-					group.components.length < 1
-				) {
+				assertString(group.label, `${label}.groups[${index}].label`, {
+					max: 80,
+				});
+				if (!Array.isArray(group.components) || group.components.length < 1) {
 					throw new TypeError(
 						`${label}.groups[${index}].components must be a non-empty array.`,
 					);
@@ -706,12 +724,16 @@ export function validateComponentPayload(
 				}
 			}
 			if (itemCount > 8) {
-				throw new RangeError(`${label}: overflow menu supports at most 8 items.`);
+				throw new RangeError(
+					`${label}: overflow menu supports at most 8 items.`,
+				);
 			}
 			return;
 		}
 		default:
-			throw new TypeError(`${label}: unknown component type ${String(comp.type)}.`);
+			throw new TypeError(
+				`${label}: unknown component type ${String(comp.type)}.`,
+			);
 	}
 }
 

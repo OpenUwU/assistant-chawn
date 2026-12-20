@@ -27,7 +27,10 @@ export async function loadInteractionHandlers(): Promise<
 			),
 		})),
 	);
-	const merged = new Map<string, { handler: InteractionHandler; source: string }>();
+	const merged = new Map<
+		string,
+		{ handler: InteractionHandler; source: string }
+	>();
 	for (const { category, entries } of loaded) {
 		for (const [customId, entry] of entries) {
 			const existing = merged.get(customId);

@@ -172,9 +172,7 @@ async function waitForTurn(
 		return;
 	}
 	if (deadlineAt !== undefined && Date.now() >= deadlineAt) {
-		throw new RateLimitQueueError(
-			`Request deadline exceeded for ${routeKey}`,
-		);
+		throw new RateLimitQueueError(`Request deadline exceeded for ${routeKey}`);
 	}
 	if (signal?.aborted) {
 		throw signal.reason ?? new DOMException("Aborted", "AbortError");
@@ -413,9 +411,7 @@ export class DiscordREST {
 
 				// If a response learned this route's bucket hash while this request
 				// was waiting, move to the shared bucket queue before sending.
-				if (
-					this.resolveHandlerKey(routeKey, majorParameter) !== handlerKey
-				) {
+				if (this.resolveHandlerKey(routeKey, majorParameter) !== handlerKey) {
 					cleanup();
 					releaseChain();
 					continue;
@@ -459,10 +455,7 @@ export class DiscordREST {
 				return;
 			}
 
-			const waitMs = Math.max(
-				1,
-				this.globalResetAt - now + this.offsetMs,
-			);
+			const waitMs = Math.max(1, this.globalResetAt - now + this.offsetMs);
 			await this.sleepWithDeadline(waitMs, deadlineAt, signal, routeKey);
 		}
 	}
@@ -623,11 +616,7 @@ export class DiscordREST {
 					}
 
 					if (!skipGlobalLimit) {
-						await this.acquireGlobalSlot(
-							options?.signal,
-							deadlineAt,
-							routeKey,
-						);
+						await this.acquireGlobalSlot(options?.signal, deadlineAt, routeKey);
 					}
 
 					this.throwIfDeadlineExceeded(deadlineAt, routeKey);
@@ -696,8 +685,7 @@ export class DiscordREST {
 								Number.isFinite(errData.retry_after) &&
 								errData.retry_after >= 0
 							) {
-								waitMs =
-									Math.ceil(errData.retry_after * 1000) + this.offsetMs;
+								waitMs = Math.ceil(errData.retry_after * 1000) + this.offsetMs;
 							}
 							if (errData.global) isGlobal = true;
 						} catch {
@@ -707,10 +695,7 @@ export class DiscordREST {
 						const holdUntil = Date.now() + waitMs;
 						if (isGlobal) {
 							this.globalRemaining = 0;
-							this.globalResetAt = Math.max(
-								this.globalResetAt,
-								holdUntil,
-							);
+							this.globalResetAt = Math.max(this.globalResetAt, holdUntil);
 						} else {
 							const bucketHandler = this.getOrCreateHandler(
 								this.resolveHandlerKey(routeKey, majorParameter),

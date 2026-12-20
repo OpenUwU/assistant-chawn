@@ -275,7 +275,9 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					this.helloTimer = null;
 				}
 				if (this.helloReceived) {
-					this.errFn("Duplicate Hello received on an active connection; reconnecting...");
+					this.errFn(
+						"Duplicate Hello received on an active connection; reconnecting...",
+					);
 					this.scheduleReconnect(false);
 					break;
 				}
@@ -320,10 +322,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					this.errFn("Ignoring Dispatch payload without an event name");
 					break;
 				}
-				if (
-					typeof payload.s !== "number" ||
-					!Number.isFinite(payload.s)
-				) {
+				if (typeof payload.s !== "number" || !Number.isFinite(payload.s)) {
 					this.errFn(
 						`Ignoring Dispatch "${payload.t}" without a valid sequence number`,
 					);
@@ -564,7 +563,9 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		try {
 			const encoded = JSON.stringify(payload);
 			if (typeof encoded !== "string") {
-				this.errFn(`Gateway payload could not be serialized; dropping op ${payload.op}`);
+				this.errFn(
+					`Gateway payload could not be serialized; dropping op ${payload.op}`,
+				);
 				return false;
 			}
 			if (Buffer.byteLength(encoded, "utf8") > MAX_PAYLOAD_BYTES) {

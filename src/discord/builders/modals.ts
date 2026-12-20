@@ -98,7 +98,9 @@ export function labelComponent(
 		throw new TypeError("labelComponent: label must be a non-empty string.");
 	}
 	if (trimmedLabel.length > 45) {
-		throw new RangeError("labelComponent: label must be at most 45 characters.");
+		throw new RangeError(
+			"labelComponent: label must be at most 45 characters.",
+		);
 	}
 	const comp: APIMessageComponent = {
 		type: ComponentType.Label,
@@ -123,7 +125,10 @@ export function textInput(
 	},
 ): APIMessageComponent {
 	const styleInt = requireFiniteInt(style, "textInput: style");
-	if (styleInt !== TextInputStyle.Short && styleInt !== TextInputStyle.Paragraph) {
+	if (
+		styleInt !== TextInputStyle.Short &&
+		styleInt !== TextInputStyle.Paragraph
+	) {
 		throw new TypeError(
 			`textInput: invalid style ${styleInt}; expected 1 (Short) or 2 (Paragraph).`,
 		);
@@ -230,12 +235,7 @@ export function fileUpload(
 				`fileUpload: maxValues (${rawMax}) must be >= minValues (${minV}).`,
 			);
 		}
-		comp.max_values = clampFiniteInt(
-			rawMax,
-			1,
-			10,
-			"fileUpload: maxValues",
-		);
+		comp.max_values = clampFiniteInt(rawMax, 1, 10, "fileUpload: maxValues");
 	} else if (comp.min_values !== undefined && comp.min_values > 1) {
 		comp.max_values = comp.min_values;
 	}
@@ -274,32 +274,50 @@ export function radioGroup(
 	const seenValues = new Set<string>();
 	const mapped = options.map((opt, idx) => {
 		if (!opt || typeof opt !== "object") {
-			throw new TypeError(`radioGroup: option at index ${idx} must be an object.`);
+			throw new TypeError(
+				`radioGroup: option at index ${idx} must be an object.`,
+			);
 		}
 		if (typeof opt.label !== "string") {
-			throw new TypeError(`radioGroup: option at index ${idx} label must be a string.`);
+			throw new TypeError(
+				`radioGroup: option at index ${idx} label must be a string.`,
+			);
 		}
 		if (typeof opt.value !== "string") {
-			throw new TypeError(`radioGroup: option at index ${idx} value must be a string.`);
+			throw new TypeError(
+				`radioGroup: option at index ${idx} value must be a string.`,
+			);
 		}
 		if (opt.label.trim().length === 0 || opt.label.length > 100) {
-			throw new RangeError(`radioGroup: option at index ${idx} label must be 1-100 characters.`);
+			throw new RangeError(
+				`radioGroup: option at index ${idx} label must be 1-100 characters.`,
+			);
 		}
 		if (opt.value.length === 0 || opt.value.length > 100) {
-			throw new RangeError(`radioGroup: option at index ${idx} value must be 1-100 characters.`);
+			throw new RangeError(
+				`radioGroup: option at index ${idx} value must be 1-100 characters.`,
+			);
 		}
 		if (seenValues.has(opt.value)) {
-			throw new RangeError(`radioGroup: duplicate option value "${opt.value}".`);
+			throw new RangeError(
+				`radioGroup: duplicate option value "${opt.value}".`,
+			);
 		}
 		seenValues.add(opt.value);
 		if (opt.description !== undefined && typeof opt.description !== "string") {
-			throw new TypeError(`radioGroup: option at index ${idx} description must be a string.`);
+			throw new TypeError(
+				`radioGroup: option at index ${idx} description must be a string.`,
+			);
 		}
 		if (opt.description !== undefined && opt.description.length > 100) {
-			throw new RangeError(`radioGroup: option at index ${idx} description must be at most 100 characters.`);
+			throw new RangeError(
+				`radioGroup: option at index ${idx} description must be at most 100 characters.`,
+			);
 		}
 		if (opt.default !== undefined && typeof opt.default !== "boolean") {
-			throw new TypeError(`radioGroup: option at index ${idx} default must be a boolean.`);
+			throw new TypeError(
+				`radioGroup: option at index ${idx} default must be a boolean.`,
+			);
 		}
 		return {
 			label: opt.label,
@@ -343,32 +361,50 @@ export function checkboxGroup(
 	const seenValues = new Set<string>();
 	const mapped = options.map((opt, idx) => {
 		if (!opt || typeof opt !== "object") {
-			throw new TypeError(`checkboxGroup: option at index ${idx} must be an object.`);
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} must be an object.`,
+			);
 		}
 		if (typeof opt.label !== "string") {
-			throw new TypeError(`checkboxGroup: option at index ${idx} label must be a string.`);
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} label must be a string.`,
+			);
 		}
 		if (typeof opt.value !== "string") {
-			throw new TypeError(`checkboxGroup: option at index ${idx} value must be a string.`);
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} value must be a string.`,
+			);
 		}
 		if (opt.label.trim().length === 0 || opt.label.length > 100) {
-			throw new RangeError(`checkboxGroup: option at index ${idx} label must be 1-100 characters.`);
+			throw new RangeError(
+				`checkboxGroup: option at index ${idx} label must be 1-100 characters.`,
+			);
 		}
 		if (opt.value.length === 0 || opt.value.length > 100) {
-			throw new RangeError(`checkboxGroup: option at index ${idx} value must be 1-100 characters.`);
+			throw new RangeError(
+				`checkboxGroup: option at index ${idx} value must be 1-100 characters.`,
+			);
 		}
 		if (seenValues.has(opt.value)) {
-			throw new RangeError(`checkboxGroup: duplicate option value "${opt.value}".`);
+			throw new RangeError(
+				`checkboxGroup: duplicate option value "${opt.value}".`,
+			);
 		}
 		seenValues.add(opt.value);
 		if (opt.description !== undefined && typeof opt.description !== "string") {
-			throw new TypeError(`checkboxGroup: option at index ${idx} description must be a string.`);
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} description must be a string.`,
+			);
 		}
 		if (opt.description !== undefined && opt.description.length > 100) {
-			throw new RangeError(`checkboxGroup: option at index ${idx} description must be at most 100 characters.`);
+			throw new RangeError(
+				`checkboxGroup: option at index ${idx} description must be at most 100 characters.`,
+			);
 		}
 		if (opt.default !== undefined && typeof opt.default !== "boolean") {
-			throw new TypeError(`checkboxGroup: option at index ${idx} default must be a boolean.`);
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} default must be a boolean.`,
+			);
 		}
 		return {
 			label: opt.label,
@@ -396,7 +432,10 @@ export function checkboxGroup(
 	}
 	if (config?.maxValues !== undefined) {
 		const minV = Math.max(minFloor, comp.min_values ?? minFloor);
-		const rawMax = requireFiniteInt(config.maxValues, "checkboxGroup: maxValues");
+		const rawMax = requireFiniteInt(
+			config.maxValues,
+			"checkboxGroup: maxValues",
+		);
 		if (rawMax < minV) {
 			throw new RangeError(
 				`checkboxGroup: maxValues (${rawMax}) must be >= minValues (${minV}).`,

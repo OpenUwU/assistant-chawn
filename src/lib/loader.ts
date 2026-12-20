@@ -65,9 +65,6 @@ export async function loadModulesFromDir<T = Record<string, unknown>>(
 	callerMetaUrl: string,
 	options: { recursive?: boolean } = {},
 ): Promise<T[]> {
-	const loaded = await loadModulesWithSourcesFromDir<T>(
-		callerMetaUrl,
-		options,
-	);
+	const loaded = await loadModulesWithSourcesFromDir<T>(callerMetaUrl, options);
 	return loaded.map((entry) => entry.module);
 }

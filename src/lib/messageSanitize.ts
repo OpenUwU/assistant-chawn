@@ -243,10 +243,7 @@ function capV2TextDisplayTotal(
 function assertUniqueCustomIds(components: APIMessageComponent[]): void {
 	const seen = new Set<string>();
 	const visit = (comp: APIMessageComponent): void => {
-		if (
-			typeof comp.custom_id === "string" &&
-			comp.custom_id.length > 0
-		) {
+		if (typeof comp.custom_id === "string" && comp.custom_id.length > 0) {
 			if (seen.has(comp.custom_id)) {
 				throw new RangeError(
 					`Duplicate custom_id "${comp.custom_id}" in message components.`,
@@ -308,7 +305,10 @@ function validateLegacyComponents(components: APIMessageComponent[]): void {
 					`Legacy message components[${index}].components[${childIndex}] has invalid type ${String(child?.type)}.`,
 				);
 			}
-			if (child.type === ComponentType.Button && child.style === ButtonStyle.Premium) {
+			if (
+				child.type === ComponentType.Button &&
+				child.style === ButtonStyle.Premium
+			) {
 				throw new TypeError(
 					`Legacy message components[${index}].components[${childIndex}]: premium buttons are not supported in legacy messages.`,
 				);
@@ -318,7 +318,10 @@ function validateLegacyComponents(components: APIMessageComponent[]): void {
 					`Legacy message action row ${index}: a select menu must be alone in its row.`,
 				);
 			}
-			validateComponentPayload(child, `components[${index}].components[${childIndex}]`);
+			validateComponentPayload(
+				child,
+				`components[${index}].components[${childIndex}]`,
+			);
 			total += 1;
 		}
 	}

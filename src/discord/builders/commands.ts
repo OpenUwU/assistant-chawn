@@ -58,7 +58,9 @@ function validateOptionsOrThrow(
 ): ApplicationCommandOption[] {
 	const errors = collectOptionListErrors(options, context, mode);
 	if (errors.length > 0) {
-		throw new Error(`Invalid options for ${context}:\n- ${errors.join("\n- ")}`);
+		throw new Error(
+			`Invalid options for ${context}:\n- ${errors.join("\n- ")}`,
+		);
 	}
 	return options as ApplicationCommandOption[];
 }
@@ -81,7 +83,9 @@ function validateIntegrationTypes(
 			throw new RangeError(`slashCommand: invalid integration type ${value}.`);
 		}
 		if (seen.has(value)) {
-			throw new RangeError(`slashCommand: duplicate integration type ${value}.`);
+			throw new RangeError(
+				`slashCommand: duplicate integration type ${value}.`,
+			);
 		}
 		seen.add(value);
 	}
@@ -136,7 +140,9 @@ export function slashCommand(
 		throw new TypeError("slashCommand: name path must not be empty.");
 	}
 	if (rawPath.length > 3) {
-		throw new RangeError("slashCommand: name path supports at most 3 segments.");
+		throw new RangeError(
+			"slashCommand: name path supports at most 3 segments.",
+		);
 	}
 	for (const [index, seg] of rawPath.entries()) {
 		if (typeof seg !== "string" || !seg.trim()) {
@@ -197,11 +203,7 @@ export function slashCommand(
 				"slashCommand: options are only supported on CHAT_INPUT commands.",
 			);
 		}
-		const opts = validateOptionsOrThrow(
-			options,
-			"slashCommand",
-			"mixed-root",
-		);
+		const opts = validateOptionsOrThrow(options, "slashCommand", "mixed-root");
 		if (opts.length > 0) {
 			result.options = sortOptionsRequiredFirst(opts);
 		}
@@ -229,7 +231,9 @@ export function stringOption(
 		required,
 	};
 	if (config?.autocomplete && config?.choices !== undefined) {
-		throw new TypeError("stringOption: autocomplete and choices cannot be combined.");
+		throw new TypeError(
+			"stringOption: autocomplete and choices cannot be combined.",
+		);
 	}
 	if (config?.autocomplete) {
 		opt.autocomplete = true;
@@ -240,16 +244,26 @@ export function stringOption(
 		);
 	}
 	if (config?.minLength !== undefined) {
-		const minLen = requireFiniteInt(config.minLength, "stringOption: minLength");
+		const minLen = requireFiniteInt(
+			config.minLength,
+			"stringOption: minLength",
+		);
 		if (minLen < 0 || minLen > 6000) {
-			throw new RangeError("stringOption: minLength must be between 0 and 6000.");
+			throw new RangeError(
+				"stringOption: minLength must be between 0 and 6000.",
+			);
 		}
 		opt.min_length = minLen;
 	}
 	if (config?.maxLength !== undefined) {
-		const maxLen = requireFiniteInt(config.maxLength, "stringOption: maxLength");
+		const maxLen = requireFiniteInt(
+			config.maxLength,
+			"stringOption: maxLength",
+		);
 		if (maxLen < 1 || maxLen > 6000) {
-			throw new RangeError("stringOption: maxLength must be between 1 and 6000.");
+			throw new RangeError(
+				"stringOption: maxLength must be between 1 and 6000.",
+			);
 		}
 		if (opt.min_length !== undefined && maxLen < opt.min_length) {
 			throw new RangeError(
@@ -279,7 +293,9 @@ export function integerOption(
 		required,
 	};
 	if (config?.autocomplete && config?.choices !== undefined) {
-		throw new TypeError("integerOption: autocomplete and choices cannot be combined.");
+		throw new TypeError(
+			"integerOption: autocomplete and choices cannot be combined.",
+		);
 	}
 	if (config?.autocomplete) {
 		opt.autocomplete = true;
@@ -291,25 +307,15 @@ export function integerOption(
 	}
 	if (config?.minValue !== undefined) {
 		const minVal = requireFiniteInt(config.minValue, "integerOption: minValue");
-		if (
-			minVal < Number.MIN_SAFE_INTEGER ||
-			minVal > Number.MAX_SAFE_INTEGER
-		) {
-			throw new RangeError(
-				"integerOption: minValue must be a safe integer.",
-			);
+		if (minVal < Number.MIN_SAFE_INTEGER || minVal > Number.MAX_SAFE_INTEGER) {
+			throw new RangeError("integerOption: minValue must be a safe integer.");
 		}
 		opt.min_value = minVal;
 	}
 	if (config?.maxValue !== undefined) {
 		const maxVal = requireFiniteInt(config.maxValue, "integerOption: maxValue");
-		if (
-			maxVal < Number.MIN_SAFE_INTEGER ||
-			maxVal > Number.MAX_SAFE_INTEGER
-		) {
-			throw new RangeError(
-				"integerOption: maxValue must be a safe integer.",
-			);
+		if (maxVal < Number.MIN_SAFE_INTEGER || maxVal > Number.MAX_SAFE_INTEGER) {
+			throw new RangeError("integerOption: maxValue must be a safe integer.");
 		}
 		if (opt.min_value !== undefined && maxVal < opt.min_value) {
 			throw new RangeError(
@@ -360,7 +366,10 @@ export function channelOption(
 		required,
 	};
 	if (channelTypes !== undefined) {
-		const types = validateChannelTypes(channelTypes, "channelOption: channelTypes");
+		const types = validateChannelTypes(
+			channelTypes,
+			"channelOption: channelTypes",
+		);
 		if (types.length > 0) opt.channel_types = types;
 	}
 	return opt;
@@ -410,7 +419,9 @@ export function numberOption(
 		required,
 	};
 	if (config?.autocomplete && config?.choices !== undefined) {
-		throw new TypeError("numberOption: autocomplete and choices cannot be combined.");
+		throw new TypeError(
+			"numberOption: autocomplete and choices cannot be combined.",
+		);
 	}
 	if (config?.autocomplete) {
 		opt.autocomplete = true;

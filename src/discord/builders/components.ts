@@ -47,7 +47,9 @@ export function button(
 		style < ButtonStyle.Primary ||
 		style > ButtonStyle.Premium
 	) {
-		throw new TypeError(`button: invalid style ${style}; expected integer 1-6.`);
+		throw new TypeError(
+			`button: invalid style ${style}; expected integer 1-6.`,
+		);
 	}
 
 	if (style === ButtonStyle.Link) {
@@ -61,9 +63,7 @@ export function button(
 	if (style === ButtonStyle.Premium) {
 		const rawSku = config?.skuId ?? customId;
 		if (typeof rawSku !== "string" || !/^\d{1,25}$/.test(rawSku.trim())) {
-			throw new TypeError(
-				"button: Premium style requires a numeric skuId.",
-			);
+			throw new TypeError("button: Premium style requires a numeric skuId.");
 		}
 		const comp: APIMessageComponent = {
 			type: ComponentType.Button,
@@ -156,10 +156,7 @@ function applySelectConfig(
 	}
 	if (config?.maxValues !== undefined) {
 		const minV = Math.max(1, base.min_values ?? 1);
-		const maxV = requireFiniteInt(
-			config.maxValues,
-			"select menu: maxValues",
-		);
+		const maxV = requireFiniteInt(config.maxValues, "select menu: maxValues");
 		if (maxV < minV) {
 			throw new RangeError(
 				`select menu: maxValues (${maxV}) must be >= minValues (${minV}).`,
@@ -210,10 +207,7 @@ function applySelectConfig(
 					"select menu: defaultValues entries must be objects.",
 				);
 			}
-			if (
-				typeof entry.id !== "string" ||
-				!/^\d{1,25}$/.test(entry.id.trim())
-			) {
+			if (typeof entry.id !== "string" || !/^\d{1,25}$/.test(entry.id.trim())) {
 				throw new TypeError(
 					"select menu: defaultValues entries require a numeric snowflake id.",
 				);
@@ -262,32 +256,50 @@ export function stringSelectMenu(
 	const seenValues = new Set<string>();
 	const mapped = options.map((opt, idx) => {
 		if (!opt || typeof opt !== "object") {
-			throw new TypeError(`stringSelectMenu: option at index ${idx} must be an object.`);
+			throw new TypeError(
+				`stringSelectMenu: option at index ${idx} must be an object.`,
+			);
 		}
 		if (typeof opt.label !== "string" || !opt.label.trim()) {
-			throw new TypeError(`stringSelectMenu: option at index ${idx} label must be a non-empty string.`);
+			throw new TypeError(
+				`stringSelectMenu: option at index ${idx} label must be a non-empty string.`,
+			);
 		}
 		if (typeof opt.value !== "string" || opt.value.length === 0) {
-			throw new TypeError(`stringSelectMenu: option at index ${idx} value must be a non-empty string.`);
+			throw new TypeError(
+				`stringSelectMenu: option at index ${idx} value must be a non-empty string.`,
+			);
 		}
 		if (opt.label.length > 100) {
-			throw new RangeError(`stringSelectMenu: option at index ${idx} label must be at most 100 characters.`);
+			throw new RangeError(
+				`stringSelectMenu: option at index ${idx} label must be at most 100 characters.`,
+			);
 		}
 		if (opt.value.length > 100) {
-			throw new RangeError(`stringSelectMenu: option at index ${idx} value must be at most 100 characters.`);
+			throw new RangeError(
+				`stringSelectMenu: option at index ${idx} value must be at most 100 characters.`,
+			);
 		}
 		if (seenValues.has(opt.value)) {
-			throw new RangeError(`stringSelectMenu: duplicate option value "${opt.value}".`);
+			throw new RangeError(
+				`stringSelectMenu: duplicate option value "${opt.value}".`,
+			);
 		}
 		seenValues.add(opt.value);
 		if (opt.description !== undefined && typeof opt.description !== "string") {
-			throw new TypeError(`stringSelectMenu: option at index ${idx} description must be a string.`);
+			throw new TypeError(
+				`stringSelectMenu: option at index ${idx} description must be a string.`,
+			);
 		}
 		if (opt.default !== undefined && typeof opt.default !== "boolean") {
-			throw new TypeError(`stringSelectMenu: option at index ${idx} default must be a boolean.`);
+			throw new TypeError(
+				`stringSelectMenu: option at index ${idx} default must be a boolean.`,
+			);
 		}
 		if (opt.description !== undefined && opt.description.length > 100) {
-			throw new RangeError(`stringSelectMenu: option at index ${idx} description must be at most 100 characters.`);
+			throw new RangeError(
+				`stringSelectMenu: option at index ${idx} description must be at most 100 characters.`,
+			);
 		}
 		return {
 			label: opt.label,
