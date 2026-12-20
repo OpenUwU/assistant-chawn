@@ -52,6 +52,15 @@ const SWEEP_INTERVAL_MS = 60_000;
 
 const IDEMPOTENT_METHODS = new Set(["GET", "HEAD", "PUT", "DELETE", "OPTIONS"]);
 
+export interface RESTMetrics {
+	requests: number;
+	rateLimits: number;
+	globalWaits: number;
+	retries: number;
+	queueRejections: number;
+	tokenInvalidated: boolean;
+}
+
 export interface RESTOptions {
 	token: string;
 	authPrefix?: "Bot" | "Bearer";
@@ -228,6 +237,14 @@ export class DiscordREST {
 	// Global counter-based rate limiter (50/s documented default)
 	private globalRemaining: number;
 	private globalResetAt = 0;
+	private tokenInvalidated = false;
+	private readonly metrics = {
+		requests: 0,
+		rateLimits: 0,
+		globalWaits: 0,
+		retries: 0,
+		queueRejections: 0,
+	};
 
 	private sweepTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -372,6 +389,7 @@ export class DiscordREST {
 	): Promise<T> {
 		while (true) {
 			if (this.totalQueueDepth >= this.maxQueueDepth) {
+				this.metrics.queueRejections += 1;
 				throw new RateLimitQueueError(
 					`Global rate limit queue full (${this.maxQueueDepth}) for ${routeKey}`,
 				);
@@ -379,6 +397,7 @@ export class DiscordREST {
 			const handlerKey = this.resolveHandlerKey(routeKey, majorParameter);
 			const handler = this.getOrCreateHandler(handlerKey);
 			if (handler.queueDepth >= this.maxQueueDepth) {
+				this.metrics.queueRejections += 1;
 				throw new RateLimitQueueError(
 					`Rate limit queue full (${this.maxQueueDepth}) for ${routeKey}`,
 				);
@@ -455,6 +474,7 @@ export class DiscordREST {
 				return;
 			}
 
+			this.metrics.globalWaits += 1;
 			const waitMs = Math.max(1, this.globalResetAt - now + this.offsetMs);
 			await this.sleepWithDeadline(waitMs, deadlineAt, signal, routeKey);
 		}
@@ -496,6 +516,13 @@ export class DiscordREST {
 				targetHandler.resetAt = Date.now() + resetAfterMs + this.offsetMs;
 			}
 		}
+	}
+
+	getMetrics(): RESTMetrics {
+		return {
+			...this.metrics,
+			tokenInvalidated: this.tokenInvalidated,
+		};
 	}
 
 	destroy(): void {
@@ -570,6 +597,15 @@ export class DiscordREST {
 		const deadlineAt =
 			deadlineMs !== undefined ? Date.now() + deadlineMs : undefined;
 
+		if (options?.auth !== false && this.tokenInvalidated) {
+			throw new HTTPError(
+				401,
+				upperMethod,
+				path,
+				"REST client token invalidated after 401 Unauthorized; refusing further authenticated requests",
+			);
+		}
+
 		return this.enqueueBucket(
 			routeKey,
 			majorParameter,
@@ -632,6 +668,7 @@ export class DiscordREST {
 						: timeoutSignal;
 
 					let response: Response;
+					this.metrics.requests += 1;
 					try {
 						response = await fetch(`${this.apiBase}${path}`, {
 							method: upperMethod,
@@ -648,6 +685,7 @@ export class DiscordREST {
 							throw err;
 						}
 						attempt++;
+						this.metrics.retries += 1;
 						await this.sleepWithDeadline(
 							jitteredBackoff(attempt),
 							deadlineAt,
@@ -666,6 +704,7 @@ export class DiscordREST {
 					);
 
 					if (response.status === 429) {
+						this.metrics.rateLimits += 1;
 						const retryMs = parseRetryAfterMs(
 							response.headers.get("Retry-After"),
 						);
@@ -716,6 +755,7 @@ export class DiscordREST {
 							);
 						}
 						attempt++;
+						this.metrics.retries += 1;
 						await this.sleepWithDeadline(
 							waitMs,
 							deadlineAt,
@@ -732,6 +772,7 @@ export class DiscordREST {
 					) {
 						await response.body?.cancel().catch(() => {});
 						attempt++;
+						this.metrics.retries += 1;
 						await this.sleepWithDeadline(
 							jitteredBackoff(attempt),
 							deadlineAt,
@@ -742,6 +783,9 @@ export class DiscordREST {
 					}
 
 					if (!response.ok) {
+						if (response.status === 401 && options?.auth !== false) {
+							this.tokenInvalidated = true;
+						}
 						const errText = await response.text().catch(() => "");
 						let parsed:
 							{ code?: number; message?: string; errors?: unknown } | undefined;

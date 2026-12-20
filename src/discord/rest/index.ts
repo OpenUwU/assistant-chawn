@@ -11,5 +11,10 @@ export {
 	RateLimitQueueError,
 	redactPath,
 } from "./errors.js";
-export { DiscordREST, type RequestOptions, type RESTOptions } from "./REST.js";
+export {
+	DiscordREST,
+	type RequestOptions,
+	type RESTMetrics,
+	type RESTOptions,
+} from "./REST.js";
 export { getRouteKey, LRUMap, type ParsedRoute, parseRoute } from "./routes.js";
