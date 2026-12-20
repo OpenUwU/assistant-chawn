@@ -180,7 +180,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 				try {
 					socket.close(4000, "Hello timeout");
 				} catch {
-					// ignore
+					/* the socket closed on its own */
 				}
 				this.scheduleReconnect(false);
 			}
@@ -537,7 +537,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					// Use non-1000/1001 code so Discord preserves the session for Resume
 					old.close(4000, "Reconnect");
 				} catch {
-					// ignore
+					/* the socket closed on its own */
 				}
 			}
 		}
@@ -567,7 +567,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 				try {
 					socket.close(code, "Client shutdown");
 				} catch {
-					// ignore
+					/* the socket closed on its own */
 				}
 			}
 		}

@@ -30,6 +30,7 @@ import {
 	ThumbnailSize,
 } from "../discord/types.js";
 import { t } from "../lib/i18n.js";
+import { logger } from "./logger.js";
 
 function parseColorEnv(raw: string | undefined, fallback: number): number {
 	const trimmed = raw?.trim();
@@ -40,12 +41,19 @@ function parseColorEnv(raw: string | undefined, fallback: number): number {
 		: fallback;
 }
 
+// The env file is loaded after this module is imported, so the value is
+// read on the first call and then kept. This avoids an env parse per reply.
+let brandColor: number | undefined;
+let errorColor: number | undefined;
+
 export function getBrandColor(): number {
-	return parseColorEnv(process.env.BRAND_COLOR, 0x5865f2);
+	brandColor ??= parseColorEnv(process.env.BRAND_COLOR, 0x5865f2);
+	return brandColor;
 }
 
 export function getErrorColor(): number {
-	return parseColorEnv(process.env.ERROR_COLOR, 0xed4245);
+	errorColor ??= parseColorEnv(process.env.ERROR_COLOR, 0xed4245);
+	return errorColor;
 }
 
 export const BRAND_COLOR = getBrandColor();
@@ -176,7 +184,13 @@ export function dangerButton(
 export function ActionRow(
 	components: APIMessageComponent[] = [],
 ): APIMessageComponent {
-	return actionRow(components);
+	const valid = components.filter(Boolean);
+	if (valid.length === 0) {
+		// Discord rejects an empty action row and the whole message fails.
+		logger.warn("ActionRow: empty row replaced by an empty text display");
+		return textDisplay("\u200b");
+	}
+	return actionRow(valid);
 }
 
 export function SelectMenu(

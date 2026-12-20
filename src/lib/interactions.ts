@@ -40,9 +40,18 @@ const COMPONENTS_V2_MAX = 40;
 
 const customIdCache = new MemoryCache<string>(60_000);
 
+/** Cut text to `max` code units without splitting a surrogate pair. */
+function sliceSafe(str: string, max: number): string {
+	if (str.length <= max) return str;
+	let end = Math.max(0, max);
+	const lastCode = str.charCodeAt(end - 1);
+	if (lastCode >= 0xd800 && lastCode <= 0xdbff) end -= 1;
+	return str.slice(0, end);
+}
+
 function truncateText(str: string, max: number): string {
 	if (str.length <= max) return str;
-	return `${str.slice(0, max - 3)}...`;
+	return `${sliceSafe(str, max - 3)}...`;
 }
 
 function countComponents(components: APIMessageComponent[]): number {
@@ -494,10 +503,10 @@ export async function respondAutocomplete(
 	choices: APIApplicationCommandOptionChoice[],
 ): Promise<void> {
 	const sanitizedChoices = choices.slice(0, 25).map((choice) => ({
-		name: (choice.name || String(choice.value) || "-").slice(0, 100),
+		name: sliceSafe(choice.name || String(choice.value) || "-", 100),
 		value:
 			typeof choice.value === "string"
-				? choice.value.slice(0, 100)
+				? sliceSafe(choice.value, 100)
 				: choice.value,
 	}));
 

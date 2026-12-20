@@ -48,6 +48,15 @@ const DISCORD_LOCALES: Record<
 	hi: ["hi"],
 };
 
+// Cut on a code point so an emoji is never split into a broken half.
+function sliceSafe(value: string, maxLen: number): string {
+	if (value.length <= maxLen) return value;
+	let end = maxLen;
+	const code = value.charCodeAt(end - 1);
+	if (code >= 0xd800 && code <= 0xdbff) end -= 1;
+	return value.slice(0, end);
+}
+
 function buildLocMap(
 	getter: (bundle: CommandLocaleBundle) => string | undefined,
 	maxLen: number,
@@ -58,7 +67,7 @@ function buildLocMap(
 	for (const lang of ["es", "fr", "pt", "de", "ja", "hi"] as const) {
 		const raw = getter(BUNDLES[lang]);
 		if (!raw) continue;
-		const normalized = (lowercase ? raw.toLowerCase() : raw).slice(0, maxLen);
+		const normalized = sliceSafe(lowercase ? raw.toLowerCase() : raw, maxLen);
 		if (!normalized) continue;
 		for (const discordLoc of DISCORD_LOCALES[lang]) {
 			out[discordLoc] = normalized;

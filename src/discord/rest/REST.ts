@@ -445,7 +445,7 @@ export class DiscordREST {
 							errors?: unknown;
 						};
 					} catch {
-						// Non-JSON error response
+						parsed = undefined;
 					}
 					if (parsed && typeof parsed.code === "number") {
 						throw new DiscordAPIError(
@@ -508,7 +508,6 @@ export class DiscordREST {
 		return formData;
 	}
 
-	// Gateway
 	async getGateway(): Promise<APIGateway> {
 		return this.get<APIGateway>("/gateway");
 	}
@@ -517,7 +516,6 @@ export class DiscordREST {
 		return this.get<APIGatewayBot>("/gateway/bot");
 	}
 
-	// Application Commands
 	async setApplicationCommands(
 		applicationId: string,
 		commands: RESTPostAPIApplicationCommandsJSONBody[],
@@ -536,7 +534,6 @@ export class DiscordREST {
 		);
 	}
 
-	// Interactions
 	async createInteractionResponse(
 		interactionId: string,
 		interactionToken: string,
@@ -592,7 +589,6 @@ export class DiscordREST {
 		);
 	}
 
-	// Users & DMs
 	async getUser(userId: string): Promise<APIUser> {
 		return this.get<APIUser>(`/users/${userId}`);
 	}

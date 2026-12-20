@@ -5,13 +5,16 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { logger } from "../../utils/logger.js";
 import {
 	ButtonStyle,
 	ComponentType,
 	type APIMessageComponent,
 	type APISelectDefaultValue,
 } from "../types/components.js";
-import { nonEmptyText, truncate } from "./utils.js";
+import { nonEmptyText, safeUrl, truncate, uniqueOptionValue } from "./utils.js";
+
+const DEFAULT_LINK = "https://discord.com";
 
 export interface ButtonConfig {
 	style?: number;
@@ -34,7 +37,14 @@ export function button(
 			: (styleOrConfig.style ?? ButtonStyle.Primary);
 
 	if (style === ButtonStyle.Link) {
-		return linkButton(config?.url ?? customId, label, {
+		const rawUrl = config?.url ?? customId;
+		const url = safeUrl(rawUrl, DEFAULT_LINK);
+		if (url !== rawUrl.trim()) {
+			logger.warn(
+				`button: link button URL "${truncate(rawUrl, 80)}" is not a valid http(s) URL; using ${DEFAULT_LINK}.`,
+			);
+		}
+		return linkButton(url, label, {
 			emoji: config?.emoji,
 			disabled: config?.disabled,
 		});
@@ -79,11 +89,17 @@ export function linkButton(
 			? truncate(label, 80)
 			: undefined
 		: nonEmptyText(label, "Open", 80);
+	const resolvedUrl = safeUrl(url, DEFAULT_LINK);
+	if (resolvedUrl !== url.trim()) {
+		logger.warn(
+			`linkButton: URL "${truncate(url, 80)}" is not a valid http(s) URL; using ${DEFAULT_LINK}.`,
+		);
+	}
 
 	return {
 		type: ComponentType.Button,
 		style: ButtonStyle.Link,
-		url: truncate(url, 512),
+		url: resolvedUrl,
 		disabled: config?.disabled ?? false,
 		...(resolvedLabel !== undefined ? { label: resolvedLabel } : {}),
 		...(hasEmoji ? { emoji: config!.emoji } : {}),
@@ -114,7 +130,7 @@ function applySelectConfig(
 		);
 	}
 	if (config?.maxValues !== undefined) {
-		const minV = base.min_values ?? 1;
+		const minV = Math.max(1, base.min_values ?? 1);
 		base.max_values = Math.max(
 			minV,
 			Math.min(maxCap, Math.trunc(config.maxValues)),
@@ -143,12 +159,7 @@ export function stringSelectMenu(
 ): APIMessageComponent {
 	const seenValues = new Set<string>();
 	const mapped = options.slice(0, 25).map((opt, idx) => {
-		let val = truncate(opt.value || `option_${idx}`, 100);
-		if (seenValues.has(val)) {
-			const suffix = `_${idx}`;
-			val = `${truncate(val, 100 - suffix.length)}${suffix}`;
-		}
-		seenValues.add(val);
+		const val = uniqueOptionValue(opt.value, seenValues, idx);
 		return {
 			label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
 			value: val,
@@ -160,12 +171,22 @@ export function stringSelectMenu(
 		};
 	});
 
-	const maxCap = Math.max(1, mapped.length);
+	// A string select needs at least one option; Discord rejects an empty list.
+	const finalOptions =
+		mapped.length > 0
+			? mapped
+			: [{ label: "No options", value: "no_options", default: false }];
+	if (mapped.length === 0) {
+		logger.warn(
+			`stringSelectMenu: "${truncate(customId, 100)}" has no options; added a placeholder option.`,
+		);
+	}
+	const maxCap = finalOptions.length;
 	return applySelectConfig(
 		{
 			type: ComponentType.StringSelect,
 			custom_id: truncate(customId, 100),
-			options: mapped,
+			options: finalOptions,
 		},
 		config,
 		maxCap,
@@ -239,8 +260,21 @@ export function actionRow(
 	components: APIMessageComponent[],
 ): APIMessageComponent {
 	const singleItem = components.find((c) => SINGLE_ITEM_ROW_TYPES.has(c.type));
+	if (singleItem) {
+		if (components.length > 1) {
+			logger.warn(
+				`actionRow: a component of type ${singleItem.type} must be alone in its row; dropped ${components.length - 1} other component(s).`,
+			);
+		}
+		return { type: ComponentType.ActionRow, components: [singleItem] };
+	}
+	if (components.length === 0) {
+		logger.warn(
+			"actionRow: no components given; Discord rejects an empty row.",
+		);
+	}
 	return {
 		type: ComponentType.ActionRow,
-		components: singleItem ? [singleItem] : components.slice(0, 5),
+		components: components.slice(0, 5),
 	};
 }

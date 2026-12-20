@@ -5,6 +5,7 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { logger } from "../../utils/logger.js";
 import {
 	ComponentType,
 	MenuActionItemStyle,
@@ -14,7 +15,7 @@ import {
 	type APIMessageComponent,
 	type APIOverflowMenuGroup,
 } from "../types/components.js";
-import { nonEmptyText, truncate } from "./utils.js";
+import { nonEmptyText, safeUrl, truncate } from "./utils.js";
 
 export function container(
 	components: APIMessageComponent[],
@@ -49,14 +50,31 @@ export function container(
 	return comp;
 }
 
+const SECTION_ACCESSORY_TYPES = new Set<number>([
+	ComponentType.Button,
+	ComponentType.Thumbnail,
+	ComponentType.OverflowMenu,
+]);
+
 export function section(
 	components: APIMessageComponent[],
 	accessory: APIMessageComponent,
 ): APIMessageComponent {
+	let safeAccessory = accessory;
+	if (!SECTION_ACCESSORY_TYPES.has(safeAccessory.type)) {
+		if (safeAccessory.media || safeAccessory.file) {
+			// Same shape as a thumbnail; fix the type instead of failing.
+			safeAccessory = { ...safeAccessory, type: ComponentType.Thumbnail };
+		} else {
+			const message = `section: accessory type ${accessory.type} is not allowed; Discord accepts only a Button (2), a Thumbnail (11) or an Overflow Menu (25).`;
+			logger.error(message);
+			throw new TypeError(message);
+		}
+	}
 	return {
 		type: ComponentType.Section,
 		components: components.slice(0, 3),
-		accessory,
+		accessory: safeAccessory,
 	};
 }
 
@@ -137,23 +155,79 @@ export function separator(
 	};
 }
 
+const COLLAPSIBLE_CHILD_TYPES = new Set<number>([
+	ComponentType.ActionRow,
+	ComponentType.Section,
+	ComponentType.TextDisplay,
+	ComponentType.MediaGallery,
+	ComponentType.File,
+	ComponentType.Separator,
+]);
+
+function cleanCollapsibleChild(c: APIMessageComponent): APIMessageComponent[] {
+	if (COLLAPSIBLE_CHILD_TYPES.has(c.type)) return [c];
+	logger.warn(
+		`collapsible: component type ${c.type} is not allowed inside a collapsible item; dropped it.`,
+	);
+	return [];
+}
+
+/** Nested collapsibles are not allowed; keep their content as text. */
+function flattenNestedCollapsible(
+	c: APIMessageComponent,
+): APIMessageComponent[] {
+	if (c.type !== ComponentType.Collapsible) return [c];
+	const nested = (c.items ?? []) as APICollapsibleItem[];
+	return nested.flatMap((item) => {
+		const description = item.description?.trim();
+		const lines = [
+			`**${nonEmptyText(item.label, "Details", 100)}**`,
+			...(description ? [truncate(description, 100)] : []),
+		];
+		const inner = (item.components ?? []).filter(
+			(x) => x.type !== ComponentType.Collapsible,
+		);
+		return [
+			{
+				type: ComponentType.TextDisplay,
+				content: truncate(lines.join("\n"), 4000),
+			} as APIMessageComponent,
+			...inner,
+		];
+	});
+}
+
 export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
-	return {
-		type: ComponentType.Collapsible,
-		items: items
+	const mapped = items
+		.slice(0, 10)
+		.map((item) => ({
+			label: nonEmptyText(item.label, "Details", 100),
+			...(item.description && item.description.trim().length > 0
+				? { description: truncate(item.description, 100) }
+				: {}),
+			...(item.expanded !== undefined ? { expanded: item.expanded } : {}),
+			components: item.components
+				.slice(0, 10)
+				.flatMap((c) => flattenNestedCollapsible(c))
+				.flatMap((c) => cleanCollapsibleChild(c))
+				.slice(0, 10),
+		}))
+		.filter((item) => item.components.length > 0);
+
+	if (mapped.length === 0) {
+		// A collapsible with no items is invalid; keep the labels visible.
+		const labels = items
 			.slice(0, 10)
-			.map((item) => ({
-				label: nonEmptyText(item.label, "Details", 100),
-				...(item.description && item.description.trim().length > 0
-					? { description: truncate(item.description, 100) }
-					: {}),
-				...(item.expanded !== undefined ? { expanded: item.expanded } : {}),
-				components: item.components.filter(
-					(c) => c.type !== ComponentType.Collapsible,
-				),
-			}))
-			.filter((item) => item.components.length > 0),
-	};
+			.map((item) => item.label?.trim())
+			.filter(Boolean)
+			.join("\n");
+		logger.warn(
+			"collapsible: no items with content; replaced it with a text display.",
+		);
+		return textDisplay(labels);
+	}
+
+	return { type: ComponentType.Collapsible, items: mapped };
 }
 
 export function menuActionItem(
@@ -174,7 +248,13 @@ export function menuActionItem(
 		label: nonEmptyText(label, "Action", 80),
 	};
 	if (style === MenuActionItemStyle.Link) {
-		item.url = truncate(options.url ?? "https://discord.com", 512);
+		const rawUrl = options.url ?? "https://discord.com";
+		item.url = safeUrl(rawUrl, "https://discord.com");
+		if (item.url !== rawUrl.trim()) {
+			logger.warn(
+				`menuActionItem: link URL "${truncate(rawUrl, 80)}" is not a valid http(s) URL; using https://discord.com.`,
+			);
+		}
 	} else {
 		item.custom_id = truncate(options.customId ?? "action", 100);
 	}
@@ -203,6 +283,28 @@ export function overflowMenu(
 			components: items,
 		});
 	}
+	if (cappedGroups.length === 0) {
+		logger.warn(
+			"overflowMenu: no groups with items; added a disabled placeholder item.",
+		);
+		return {
+			type: ComponentType.OverflowMenu,
+			groups: [
+				{
+					components: [
+						{
+							type: ComponentType.MenuActionItem,
+							style: MenuActionItemStyle.Default,
+							label: "No actions",
+							custom_id: "no_actions",
+							disabled: true,
+						},
+					],
+				},
+			],
+		};
+	}
+
 	return {
 		type: ComponentType.OverflowMenu,
 		groups: cappedGroups,

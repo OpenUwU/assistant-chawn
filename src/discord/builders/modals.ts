@@ -5,13 +5,14 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { logger } from "../../utils/logger.js";
 import {
 	ComponentType,
 	TextInputStyle,
 	type APIMessageComponent,
 } from "../types/components.js";
 import type { APIModalInteractionResponseCallbackData } from "../types/interactions.js";
-import { nonEmptyText, truncate } from "./utils.js";
+import { nonEmptyText, truncate, uniqueOptionValue } from "./utils.js";
 
 export function modal(
 	customId: string,
@@ -149,12 +150,18 @@ export function radioGroup(
 	options: GroupOptionConfig[],
 	required?: boolean,
 ): APIMessageComponent {
+	if (options.length < 2) {
+		logger.warn(
+			`radioGroup: "${truncate(customId, 100)}" needs at least 2 options; Discord rejects fewer.`,
+		);
+	}
+	const seenValues = new Set<string>();
 	const comp: APIMessageComponent = {
 		type: ComponentType.RadioGroup,
 		custom_id: truncate(customId, 100),
 		options: options.slice(0, 10).map((opt, idx) => ({
 			label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
-			value: truncate(opt.value || `option_${idx}`, 100),
+			value: uniqueOptionValue(opt.value, seenValues, idx),
 			...(opt.description && opt.description.trim().length > 0
 				? { description: truncate(opt.description, 100) }
 				: {}),
@@ -174,9 +181,10 @@ export function checkboxGroup(
 		required?: boolean;
 	},
 ): APIMessageComponent {
+	const seenValues = new Set<string>();
 	const mapped = options.slice(0, 10).map((opt, idx) => ({
 		label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
-		value: truncate(opt.value || `option_${idx}`, 100),
+		value: uniqueOptionValue(opt.value, seenValues, idx),
 		...(opt.description && opt.description.trim().length > 0
 			? { description: truncate(opt.description, 100) }
 			: {}),
@@ -188,14 +196,20 @@ export function checkboxGroup(
 		options: mapped,
 	};
 	const maxCap = Math.max(1, mapped.length);
+	if (mapped.length === 0) {
+		logger.warn(
+			`checkboxGroup: "${truncate(customId, 100)}" has no options; Discord rejects an empty group.`,
+		);
+	}
+	const minFloor = config?.required === false ? 0 : 1;
 	if (config?.minValues !== undefined) {
 		comp.min_values = Math.max(
-			0,
+			minFloor,
 			Math.min(maxCap, Math.trunc(config.minValues)),
 		);
 	}
 	if (config?.maxValues !== undefined) {
-		const minV = comp.min_values ?? 1;
+		const minV = Math.max(1, comp.min_values ?? 1);
 		comp.max_values = Math.max(
 			minV,
 			Math.min(maxCap, Math.trunc(config.maxValues)),
