@@ -12,7 +12,10 @@ import {
 	getCommandKey,
 	resolveCommandFromInteraction,
 } from "../commandTree.js";
-import type { RESTPostAPIApplicationCommandsJSONBody } from "../types/commands.js";
+import {
+	ApplicationIntegrationType,
+	type RESTPostAPIApplicationCommandsJSONBody,
+} from "../types/commands.js";
 import type { APIInteraction } from "../types/interactions.js";
 import { DiscordClient, type DiscordClientOptions } from "./DiscordClient.js";
 
@@ -35,6 +38,7 @@ export class BotClient extends DiscordClient {
 	commandIds: Map<string, string>;
 	interactionHandlers: Map<string, InteractionHandler>;
 	cache: MemoryCache<unknown>;
+	commandsDeployed = false;
 
 	constructor(
 		tokenOrOptions: string | DiscordClientOptions,
@@ -53,7 +57,11 @@ export class BotClient extends DiscordClient {
 	}
 
 	registerCommand(command: Command): void {
-		this.commands.set(getCommandKey(command), command);
+		const key = getCommandKey(command);
+		if (this.commands.has(key)) {
+			throw new Error(`Duplicate command registration for "/${key}".`);
+		}
+		this.commands.set(key, command);
 	}
 
 	resolveCommand(
@@ -66,10 +74,38 @@ export class BotClient extends DiscordClient {
 		return buildDeployPayload(this.commands.values());
 	}
 
+	/**
+	 * Proactive DMs (outside interaction responses) require a server-installed
+	 * bot. That capability is enabled when at least one registered command is
+	 * deployed with GUILD_INSTALL (see ENABLE_GUILD_INSTALL in commands/index.ts).
+	 */
+	supportsProactiveDms(): boolean {
+		for (const command of this.commands.values()) {
+			const types = (
+				command.data as { integration_types?: unknown } | undefined
+			)?.integration_types;
+			if (
+				Array.isArray(types) &&
+				types.includes(ApplicationIntegrationType.GuildInstall)
+			) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	registerInteractionHandler(
 		customId: string,
 		handler: InteractionHandler,
 	): void {
+		if (!customId) {
+			throw new Error("Interaction handler custom_id must be non-empty.");
+		}
+		if (this.interactionHandlers.has(customId)) {
+			throw new Error(
+				`Duplicate interaction handler registration for "${customId}".`,
+			);
+		}
 		this.interactionHandlers.set(customId, handler);
 	}
 

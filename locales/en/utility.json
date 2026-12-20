@@ -301,7 +301,8 @@
 		"deleted": "Cancelled reminder `{id}` ({count}/{max}).",
 		"cleared": "Cancelled {count} reminder(s).",
 		"dmTitle": "Reminder",
-		"dmSetAt": "Set {time}"
+		"dmSetAt": "Set {time}",
+		"guildInstallRequired": "Reminders are delivered by proactive DM and require a server-installed bot. Ask the bot operator to enable `ENABLE_GUILD_INSTALL=true` and install the bot in a server."
 	},
 	"define": {
 		"emptyWord": "Please provide a valid English word (max 80 chars).",

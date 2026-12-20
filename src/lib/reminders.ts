@@ -17,6 +17,7 @@ const DEFAULT_CRON_INTERVAL_MS = 15_000;
 
 let schedulerTimer: NodeJS.Timeout | null = null;
 let isTicking = false;
+let warnedUnsupportedProactiveDm = false;
 
 async function runReminderTick(client: BotClient): Promise<void> {
 	if (isTicking) return;
@@ -24,6 +25,16 @@ async function runReminderTick(client: BotClient): Promise<void> {
 
 	try {
 		const due = getDueReminders(Date.now());
+		if (!client.supportsProactiveDms()) {
+			if (due.length > 0 && !warnedUnsupportedProactiveDm) {
+				warnedUnsupportedProactiveDm = true;
+				logger.warn(
+					`Skipping ${due.length} due reminder(s): proactive DMs require GUILD_INSTALL deployment and a server-installed bot (set ENABLE_GUILD_INSTALL=true).`,
+				);
+			}
+			return;
+		}
+		warnedUnsupportedProactiveDm = false;
 		await Promise.allSettled(
 			due.map(async (reminder) => {
 				const locale = getUserLanguage(reminder.userId) ?? "en";

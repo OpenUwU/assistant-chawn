@@ -103,6 +103,18 @@ const command: Command = {
 		const sub = getSubcommand(interaction);
 
 		if (sub === "set") {
+			if (!client.supportsProactiveDms()) {
+				await editReply(interaction, client, {
+					components: [
+						errorContainer(
+							t(locale, "utility.reminder.guildInstallRequired"),
+							locale,
+						),
+					],
+					flags: MessageFlags.IsComponentsV2,
+				});
+				return;
+			}
 			if (!isUserDmEnabled(userId)) {
 				await editReply(interaction, client, {
 					components: [

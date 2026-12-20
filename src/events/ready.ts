@@ -11,8 +11,6 @@ import type { BotEvent } from "../types/index.js";
 import { startReminderScheduler } from "../lib/reminders.js";
 import { logger } from "../utils/logger.js";
 
-let commandsDeployed = false;
-
 const event: BotEvent<"READY"> = {
 	name: "READY",
 	execute: async (data: APIReadyDispatch, client: BotClient) => {
@@ -30,7 +28,7 @@ const event: BotEvent<"READY"> = {
 			status: "online",
 		});
 
-		if (!commandsDeployed) {
+		if (!client.commandsDeployed) {
 			const payload = client.getDeployPayload();
 			try {
 				logger.info(`Deploying ${payload.length} global command(s)...`);
@@ -42,7 +40,7 @@ const event: BotEvent<"READY"> = {
 				for (const cmd of deployed) {
 					client.commandIds.set(cmd.name, cmd.id);
 				}
-				commandsDeployed = true;
+				client.commandsDeployed = true;
 				logger.info("Commands deployed.");
 			} catch (err) {
 				logger.error(`Deploy failed: ${err}`);
