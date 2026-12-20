@@ -14,7 +14,12 @@ import {
 	type ApplicationCommandOptionChoice,
 	type RESTPostAPIApplicationCommandsJSONBody,
 } from "../types/commands.js";
-import { clampChoices, clampCommandName, nonEmptyText } from "./utils.js";
+import {
+	clampChoices,
+	clampCommandName,
+	nonEmptyText,
+	safeFiniteInt,
+} from "./utils.js";
 
 export const commandPaths = new WeakMap<
 	RESTPostAPIApplicationCommandsJSONBody,
@@ -33,9 +38,12 @@ export function getCommandPath(
 function sortOptionsRequiredFirst(
 	options: ApplicationCommandOption[],
 ): ApplicationCommandOption[] {
+	const seen = new Set<string>();
 	const required: ApplicationCommandOption[] = [];
 	const optional: ApplicationCommandOption[] = [];
 	for (const opt of options) {
+		if (seen.has(opt.name)) continue;
+		seen.add(opt.name);
 		if (opt.required) required.push(opt);
 		else optional.push(opt);
 	}
@@ -87,7 +95,19 @@ export function slashCommand(
 		result.default_member_permissions = config.defaultMemberPermissions;
 	}
 	if (isChatInput && options !== undefined) {
-		result.options = sortOptionsRequiredFirst(options).slice(0, 25);
+		const hasSub = options.some(
+			(o) =>
+				o.type === ApplicationCommandOptionType.SubCommand ||
+				o.type === ApplicationCommandOptionType.SubCommandGroup,
+		);
+		const filtered = hasSub
+			? options.filter(
+					(o) =>
+						o.type === ApplicationCommandOptionType.SubCommand ||
+						o.type === ApplicationCommandOptionType.SubCommandGroup,
+				)
+			: options;
+		result.options = sortOptionsRequiredFirst(filtered).slice(0, 25);
 	}
 
 	commandPaths.set(result, normalizedPath);
@@ -114,15 +134,21 @@ export function stringOption(
 	if (config?.autocomplete) {
 		opt.autocomplete = true;
 	} else if (config?.choices) {
-		opt.choices = clampChoices(config.choices);
+		const choices = clampChoices(config.choices);
+		if (choices) opt.choices = choices;
 	}
 	if (config?.minLength !== undefined) {
-		opt.min_length = Math.max(0, Math.min(6000, Math.trunc(config.minLength)));
+		const minLen = safeFiniteInt(config.minLength, 0, 6000);
+		if (minLen !== undefined) opt.min_length = minLen;
 	}
 	if (config?.maxLength !== undefined) {
-		const maxLen = Math.max(1, Math.min(6000, Math.trunc(config.maxLength)));
-		opt.max_length =
-			opt.min_length !== undefined ? Math.max(opt.min_length, maxLen) : maxLen;
+		const maxLen = safeFiniteInt(config.maxLength, 1, 6000);
+		if (maxLen !== undefined) {
+			opt.max_length =
+				opt.min_length !== undefined
+					? Math.max(opt.min_length, maxLen)
+					: maxLen;
+		}
 	}
 	return opt;
 }
@@ -147,21 +173,27 @@ export function integerOption(
 	if (config?.autocomplete) {
 		opt.autocomplete = true;
 	} else if (config?.choices) {
-		opt.choices = clampChoices(config.choices);
+		const choices = clampChoices(config.choices);
+		if (choices) opt.choices = choices;
 	}
 	if (config?.minValue !== undefined) {
-		opt.min_value = Math.max(
+		const minVal = safeFiniteInt(
+			config.minValue,
 			Number.MIN_SAFE_INTEGER,
-			Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(config.minValue)),
+			Number.MAX_SAFE_INTEGER,
 		);
+		if (minVal !== undefined) opt.min_value = minVal;
 	}
 	if (config?.maxValue !== undefined) {
-		const maxVal = Math.max(
+		const maxVal = safeFiniteInt(
+			config.maxValue,
 			Number.MIN_SAFE_INTEGER,
-			Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(config.maxValue)),
+			Number.MAX_SAFE_INTEGER,
 		);
-		opt.max_value =
-			opt.min_value !== undefined ? Math.max(opt.min_value, maxVal) : maxVal;
+		if (maxVal !== undefined) {
+			opt.max_value =
+				opt.min_value !== undefined ? Math.max(opt.min_value, maxVal) : maxVal;
+		}
 	}
 	return opt;
 }
@@ -254,10 +286,13 @@ export function numberOption(
 	if (config?.autocomplete) {
 		opt.autocomplete = true;
 	} else if (config?.choices) {
-		opt.choices = clampChoices(config.choices);
+		const choices = clampChoices(config.choices);
+		if (choices) opt.choices = choices;
 	}
-	if (config?.minValue !== undefined) opt.min_value = config.minValue;
-	if (config?.maxValue !== undefined) {
+	if (config?.minValue !== undefined && Number.isFinite(config.minValue)) {
+		opt.min_value = config.minValue;
+	}
+	if (config?.maxValue !== undefined && Number.isFinite(config.maxValue)) {
 		opt.max_value =
 			opt.min_value !== undefined
 				? Math.max(opt.min_value, config.maxValue)

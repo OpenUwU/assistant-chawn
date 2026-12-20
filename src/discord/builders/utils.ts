@@ -55,12 +55,21 @@ export function safeUrl(url: string, fallback: string): string {
 	return /^https?:\/\/\S+$/i.test(trimmed) ? trimmed : fallback;
 }
 
+export function safeFiniteInt(
+	val: number,
+	min: number,
+	max: number,
+): number | undefined {
+	if (!Number.isFinite(val)) return undefined;
+	return Math.max(min, Math.min(max, Math.trunc(val)));
+}
+
 export function clampCommandName(name: string, lowercase = true): string {
 	const base = (lowercase ? name.toLowerCase() : name).trim();
 	const cleaned = lowercase
 		? base
 				.replace(/\s+/g, "-")
-				.replace(/[^-_\u02BC\p{L}\p{N}\p{M}\p{sc=Deva}\p{sc=Thai}]/gu, "")
+				.replace(/[^-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]/gu, "")
 		: base;
 	const clamped = truncate(cleaned, 32);
 	return clamped.length > 0 ? clamped : "command";
@@ -68,13 +77,25 @@ export function clampCommandName(name: string, lowercase = true): string {
 
 export function clampChoices(
 	choices: ApplicationCommandOptionChoice[],
-): ApplicationCommandOptionChoice[] {
-	return choices.slice(0, 25).map((choice) => ({
-		...choice,
-		name: nonEmptyText(choice.name, "choice", 100),
-		value:
+): ApplicationCommandOptionChoice[] | undefined {
+	const seen = new Set<string | number>();
+	const out: ApplicationCommandOptionChoice[] = [];
+	for (const choice of choices) {
+		if (out.length >= 25) break;
+		if (typeof choice.value === "number" && !Number.isFinite(choice.value)) {
+			continue;
+		}
+		const val =
 			typeof choice.value === "string"
 				? truncate(choice.value, 100)
-				: choice.value,
-	}));
+				: choice.value;
+		if (val === "" || seen.has(val)) continue;
+		seen.add(val);
+		out.push({
+			...choice,
+			name: nonEmptyText(choice.name, "choice", 100),
+			value: val,
+		});
+	}
+	return out.length > 0 ? out : undefined;
 }

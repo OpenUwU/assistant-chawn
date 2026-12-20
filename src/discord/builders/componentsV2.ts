@@ -5,7 +5,6 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { logger } from "../../utils/logger.js";
 import {
 	ComponentType,
 	MenuActionItemStyle,
@@ -23,6 +22,9 @@ export function container(
 		number | null | { accentColor?: number | null; spoiler?: boolean },
 	spoilerArg = false,
 ): APIMessageComponent {
+	if (components.length === 0) {
+		throw new TypeError("container: must contain at least 1 child component.");
+	}
 	const accentColor =
 		accentColorOrConfig !== null && typeof accentColorOrConfig === "object"
 			? accentColorOrConfig.accentColor
@@ -60,21 +62,23 @@ export function section(
 	components: APIMessageComponent[],
 	accessory: APIMessageComponent,
 ): APIMessageComponent {
-	let safeAccessory = accessory;
-	if (!SECTION_ACCESSORY_TYPES.has(safeAccessory.type)) {
-		if (safeAccessory.media || safeAccessory.file) {
-			// Same shape as a thumbnail; fix the type instead of failing.
-			safeAccessory = { ...safeAccessory, type: ComponentType.Thumbnail };
-		} else {
-			const message = `section: accessory type ${accessory.type} is not allowed; Discord accepts only a Button (2), a Thumbnail (11) or an Overflow Menu (25).`;
-			logger.error(message);
-			throw new TypeError(message);
-		}
+	if (!SECTION_ACCESSORY_TYPES.has(accessory.type)) {
+		throw new TypeError(
+			`section: accessory type ${accessory.type} is not allowed; Discord accepts only Button (2), Thumbnail (11), or OverflowMenu (25).`,
+		);
+	}
+	const textChildren = components
+		.filter((c) => c.type === ComponentType.TextDisplay)
+		.slice(0, 3);
+	if (textChildren.length === 0) {
+		throw new TypeError(
+			"section: must contain 1-3 TextDisplay (10) child components.",
+		);
 	}
 	return {
 		type: ComponentType.Section,
-		components: components.slice(0, 3),
-		accessory: safeAccessory,
+		components: textChildren,
+		accessory,
 	};
 }
 
@@ -118,9 +122,15 @@ export function thumbnail(
 }
 
 export function file(url: string, spoiler = false): APIMessageComponent {
+	const trimmed = url.trim();
+	if (!trimmed.startsWith("attachment://")) {
+		throw new TypeError(
+			'file: url must use the "attachment://<filename>" scheme.',
+		);
+	}
 	const comp: APIMessageComponent = {
 		type: ComponentType.File,
-		file: { url: truncate(url, 2048) },
+		file: { url: truncate(trimmed, 2048) },
 	};
 	if (spoiler) comp.spoiler = true;
 	return comp;
@@ -129,6 +139,9 @@ export function file(url: string, spoiler = false): APIMessageComponent {
 export function mediaGallery(
 	items: { media: { url: string }; description?: string; spoiler?: boolean }[],
 ): APIMessageComponent {
+	if (items.length === 0) {
+		throw new TypeError("mediaGallery: must contain 1-10 items.");
+	}
 	return {
 		type: ComponentType.MediaGallery,
 		items: items.slice(0, 10).map((item) => ({
@@ -166,7 +179,7 @@ const COLLAPSIBLE_CHILD_TYPES = new Set<number>([
 
 function cleanCollapsibleChild(c: APIMessageComponent): APIMessageComponent[] {
 	if (COLLAPSIBLE_CHILD_TYPES.has(c.type)) return [c];
-	logger.warn(
+	console.warn(
 		`collapsible: component type ${c.type} is not allowed inside a collapsible item; dropped it.`,
 	);
 	return [];
@@ -221,7 +234,7 @@ export function collapsible(items: APICollapsibleItem[]): APIMessageComponent {
 			.map((item) => item.label?.trim())
 			.filter(Boolean)
 			.join("\n");
-		logger.warn(
+		console.warn(
 			"collapsible: no items with content; replaced it with a text display.",
 		);
 		return textDisplay(labels);
@@ -251,7 +264,7 @@ export function menuActionItem(
 		const rawUrl = options.url ?? "https://discord.com";
 		item.url = safeUrl(rawUrl, "https://discord.com");
 		if (item.url !== rawUrl.trim()) {
-			logger.warn(
+			console.warn(
 				`menuActionItem: link URL "${truncate(rawUrl, 80)}" is not a valid http(s) URL; using https://discord.com.`,
 			);
 		}
@@ -284,7 +297,7 @@ export function overflowMenu(
 		});
 	}
 	if (cappedGroups.length === 0) {
-		logger.warn(
+		console.warn(
 			"overflowMenu: no groups with items; added a disabled placeholder item.",
 		);
 		return {

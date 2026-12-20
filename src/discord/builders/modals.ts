@@ -5,7 +5,6 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { logger } from "../../utils/logger.js";
 import {
 	ComponentType,
 	TextInputStyle,
@@ -14,15 +13,43 @@ import {
 import type { APIModalInteractionResponseCallbackData } from "../types/interactions.js";
 import { nonEmptyText, truncate, uniqueOptionValue } from "./utils.js";
 
+const MODAL_TOP_LEVEL_TYPES = new Set<number>([
+	ComponentType.ActionRow,
+	ComponentType.TextDisplay,
+	ComponentType.Label,
+]);
+
+const LABEL_CHILD_TYPES = new Set<number>([
+	ComponentType.TextInput,
+	ComponentType.StringSelect,
+	ComponentType.UserSelect,
+	ComponentType.RoleSelect,
+	ComponentType.MentionableSelect,
+	ComponentType.ChannelSelect,
+	ComponentType.FileUpload,
+	ComponentType.RadioGroup,
+	ComponentType.CheckboxGroup,
+	ComponentType.Checkbox,
+	ComponentType.ColorPicker,
+]);
+
 export function modal(
 	customId: string,
 	title: string,
 	components: APIMessageComponent[],
 ): APIModalInteractionResponseCallbackData {
+	const valid = components
+		.filter((c) => MODAL_TOP_LEVEL_TYPES.has(c.type))
+		.slice(0, 5);
+	if (valid.length === 0) {
+		throw new TypeError(
+			"modal: must contain 1-5 top-level ActionRow, TextDisplay, or Label components.",
+		);
+	}
 	return {
 		custom_id: truncate(customId, 100),
 		title: nonEmptyText(title, "Modal", 45),
-		components: components.slice(0, 5),
+		components: valid,
 	};
 }
 
@@ -31,6 +58,11 @@ export function labelComponent(
 	component: APIMessageComponent,
 	description?: string,
 ): APIMessageComponent {
+	if (!LABEL_CHILD_TYPES.has(component.type)) {
+		throw new TypeError(
+			`labelComponent: child type ${component.type} is not allowed inside a Label.`,
+		);
+	}
 	const comp: APIMessageComponent = {
 		type: ComponentType.Label,
 		label: nonEmptyText(label, "Field", 45),
@@ -151,8 +183,8 @@ export function radioGroup(
 	required?: boolean,
 ): APIMessageComponent {
 	if (options.length < 2) {
-		logger.warn(
-			`radioGroup: "${truncate(customId, 100)}" needs at least 2 options; Discord rejects fewer.`,
+		throw new TypeError(
+			`radioGroup: "${truncate(customId, 100)}" requires 2-10 options.`,
 		);
 	}
 	const seenValues = new Set<string>();
@@ -197,8 +229,8 @@ export function checkboxGroup(
 	};
 	const maxCap = Math.max(1, mapped.length);
 	if (mapped.length === 0) {
-		logger.warn(
-			`checkboxGroup: "${truncate(customId, 100)}" has no options; Discord rejects an empty group.`,
+		throw new TypeError(
+			`checkboxGroup: "${truncate(customId, 100)}" requires 1-10 options.`,
 		);
 	}
 	const minFloor = config?.required === false ? 0 : 1;
@@ -209,11 +241,13 @@ export function checkboxGroup(
 		);
 	}
 	if (config?.maxValues !== undefined) {
-		const minV = Math.max(1, comp.min_values ?? 1);
+		const minV = Math.max(minFloor, comp.min_values ?? minFloor);
 		comp.max_values = Math.max(
 			minV,
 			Math.min(maxCap, Math.trunc(config.maxValues)),
 		);
+	} else if (comp.min_values !== undefined && comp.min_values > 1) {
+		comp.max_values = comp.min_values;
 	}
 	if (config?.required !== undefined) comp.required = config.required;
 	return comp;

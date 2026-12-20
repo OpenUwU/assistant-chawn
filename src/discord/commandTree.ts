@@ -6,7 +6,6 @@
  */
 
 import { applyCommandLocalizations } from "../lib/cmdLocalizations.js";
-import { logger } from "../utils/logger.js";
 import { getCommandPath } from "./builders/commands.js";
 import type { Command } from "./client/BotClient.js";
 import {
@@ -76,7 +75,7 @@ export function buildDeployPayload(
 			const path = getCommandPath(cmd.data);
 
 			if (path.length === 1) {
-				logger.error(
+				console.error(
 					`Flat command "/${root}" cannot coexist with subcommands under "/${root}"; skipping flat command.`,
 				);
 				continue;
@@ -93,7 +92,7 @@ export function buildDeployPayload(
 
 				if (hasSubcommands) {
 					if (subcommandNames.has(subName)) {
-						logger.error(
+						console.error(
 							`Subcommand group "/${root} ${subName}" collides with an existing subcommand of the same name.`,
 						);
 						continue;
@@ -117,14 +116,14 @@ export function buildDeployPayload(
 							}
 						}
 						if (merged.length > 25) {
-							logger.error(
+							console.error(
 								`Subcommand group "/${root} ${subName}" has ${merged.length} options (Discord limit is 25).`,
 							);
 						}
 						existingGroup.options = merged.slice(0, 25);
 					} else {
 						if (validSubOpts.length > 25) {
-							logger.error(
+							console.error(
 								`Subcommand group "/${root} ${subName}" has ${validSubOpts.length} options (Discord limit is 25).`,
 							);
 						}
@@ -141,13 +140,15 @@ export function buildDeployPayload(
 				}
 
 				if (subcommandGroups.has(subName)) {
-					logger.error(
+					console.error(
 						`Subcommand "/${root} ${subName}" collides with an existing subcommand group of the same name.`,
 					);
 					continue;
 				}
 				if (subcommandNames.has(subName)) {
-					logger.error(`Duplicate subcommand "/${root} ${subName}"; skipping.`);
+					console.error(
+						`Duplicate subcommand "/${root} ${subName}"; skipping.`,
+					);
 					continue;
 				}
 				subcommandNames.add(subName);
@@ -167,7 +168,7 @@ export function buildDeployPayload(
 			const groupName = normalizeSegment(path[1]);
 			const subName = normalizeSegment(path[2]);
 			if (subcommandNames.has(groupName)) {
-				logger.error(
+				console.error(
 					`Subcommand group "/${root} ${groupName}" collides with an existing subcommand of the same name.`,
 				);
 				continue;
@@ -193,7 +194,7 @@ export function buildDeployPayload(
 				subOpt.options = structuredClone(cmd.data.options).slice(0, 25);
 			}
 			if (groupOpt.options!.some((o) => o.name === subName)) {
-				logger.error(
+				console.error(
 					`Duplicate subcommand "/${root} ${groupName} ${subName}"; skipping.`,
 				);
 				continue;
@@ -201,14 +202,14 @@ export function buildDeployPayload(
 			if (groupOpt.options!.length < 25) {
 				groupOpt.options!.push(subOpt);
 			} else {
-				logger.error(
+				console.error(
 					`Subcommand group "/${root} ${groupName}" exceeds 25 subcommands; dropping "${subName}".`,
 				);
 			}
 		}
 
 		if (options.length > 25) {
-			logger.error(
+			console.error(
 				`Root command "/${root}" has ${options.length} top-level options (Discord limit is 25); ${options.length - 25} option(s) will be dropped!`,
 			);
 		}

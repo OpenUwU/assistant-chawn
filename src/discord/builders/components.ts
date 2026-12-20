@@ -5,7 +5,6 @@
  * github.com/openUwU/assistant-chawn
  */
 
-import { logger } from "../../utils/logger.js";
 import {
 	ButtonStyle,
 	ComponentType,
@@ -36,11 +35,15 @@ export function button(
 			? styleOrConfig
 			: (styleOrConfig.style ?? ButtonStyle.Primary);
 
+	if (style < ButtonStyle.Primary || style > ButtonStyle.Premium) {
+		throw new TypeError(`button: invalid style ${style}; expected 1-6.`);
+	}
+
 	if (style === ButtonStyle.Link) {
 		const rawUrl = config?.url ?? customId;
 		const url = safeUrl(rawUrl, DEFAULT_LINK);
 		if (url !== rawUrl.trim()) {
-			logger.warn(
+			console.warn(
 				`button: link button URL "${truncate(rawUrl, 80)}" is not a valid http(s) URL; using ${DEFAULT_LINK}.`,
 			);
 		}
@@ -50,12 +53,21 @@ export function button(
 		});
 	}
 	if (style === ButtonStyle.Premium) {
+		const skuId = (config?.skuId ?? customId).trim();
+		if (!skuId) {
+			throw new TypeError("button: Premium style requires a skuId.");
+		}
 		return {
 			type: ComponentType.Button,
 			style: ButtonStyle.Premium,
-			sku_id: config?.skuId ?? customId,
+			sku_id: skuId,
 			disabled: config?.disabled ?? false,
 		};
+	}
+
+	const trimmedId = customId.trim();
+	if (!trimmedId) {
+		throw new TypeError("button: customId must be a non-empty string.");
 	}
 
 	const hasEmoji = Boolean(config?.emoji?.id || config?.emoji?.name);
@@ -68,7 +80,7 @@ export function button(
 	return {
 		type: ComponentType.Button,
 		style,
-		custom_id: truncate(customId, 100),
+		custom_id: truncate(trimmedId, 100),
 		disabled: config?.disabled ?? false,
 		...(resolvedLabel !== undefined ? { label: resolvedLabel } : {}),
 		...(hasEmoji ? { emoji: config!.emoji } : {}),
@@ -91,7 +103,7 @@ export function linkButton(
 		: nonEmptyText(label, "Open", 80);
 	const resolvedUrl = safeUrl(url, DEFAULT_LINK);
 	if (resolvedUrl !== url.trim()) {
-		logger.warn(
+		console.warn(
 			`linkButton: URL "${truncate(url, 80)}" is not a valid http(s) URL; using ${DEFAULT_LINK}.`,
 		);
 	}
@@ -123,9 +135,10 @@ function applySelectConfig(
 	if (config?.placeholder !== undefined) {
 		base.placeholder = truncate(config.placeholder, 150);
 	}
+	const minFloor = config?.required === false ? 0 : 1;
 	if (config?.minValues !== undefined) {
 		base.min_values = Math.max(
-			0,
+			minFloor,
 			Math.min(maxCap, Math.trunc(config.minValues)),
 		);
 	}
@@ -177,7 +190,7 @@ export function stringSelectMenu(
 			? mapped
 			: [{ label: "No options", value: "no_options", default: false }];
 	if (mapped.length === 0) {
-		logger.warn(
+		console.warn(
 			`stringSelectMenu: "${truncate(customId, 100)}" has no options; added a placeholder option.`,
 		);
 	}
@@ -262,16 +275,14 @@ export function actionRow(
 	const singleItem = components.find((c) => SINGLE_ITEM_ROW_TYPES.has(c.type));
 	if (singleItem) {
 		if (components.length > 1) {
-			logger.warn(
+			console.warn(
 				`actionRow: a component of type ${singleItem.type} must be alone in its row; dropped ${components.length - 1} other component(s).`,
 			);
 		}
 		return { type: ComponentType.ActionRow, components: [singleItem] };
 	}
 	if (components.length === 0) {
-		logger.warn(
-			"actionRow: no components given; Discord rejects an empty row.",
-		);
+		throw new TypeError("actionRow: must contain at least 1 component.");
 	}
 	return {
 		type: ComponentType.ActionRow,
