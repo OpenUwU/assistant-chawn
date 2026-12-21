@@ -365,7 +365,8 @@
 		"title": "Regex Test",
 		"invalid": "Invalid regular expression: `{error}`",
 		"matchCount": "{count} match(es)",
-		"noMatches": "No matches found."
+		"noMatches": "No matches found.",
+		"timedOut": "The pattern took too long to run. Simplify it and try again."
 	},
 	"cron": {
 		"title": "Cron Schedule",

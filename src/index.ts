@@ -87,6 +87,29 @@ function shutdown(signal: string): void {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
+// Last line of defence: keep the bot alive and save pending writes. The
+// offending task is already gone, so the gateway and timers keep running.
+process.on("uncaughtException", (err) => {
+	logger.error(
+		`Uncaught exception: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
+	);
+	try {
+		flushAllDbs();
+	} catch (flushErr) {
+		logger.error(
+			`Failed to flush databases after uncaught exception: ${flushErr}`,
+		);
+	}
+});
+
+process.on("beforeExit", () => {
+	try {
+		flushAllDbs();
+	} catch (err) {
+		logger.error(`Failed to flush databases before exit: ${err}`);
+	}
+});
+
 bootstrap().catch((err) => {
 	logger.error(`Fatal error during bootstrap: ${err}`);
 	process.exit(1);

@@ -248,7 +248,7 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 			await sendFallbackResponse(
 				interaction,
 				client,
-				errorPayload(interaction, "common.expired"),
+				errorPayload(interaction, "common.notAllowedHere"),
 			);
 			return;
 		}
@@ -262,7 +262,7 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 			await sendFallbackResponse(
 				interaction,
 				client,
-				errorPayload(interaction, "common.expired"),
+				errorPayload(interaction, "common.notAllowedHere"),
 			);
 			return;
 		}

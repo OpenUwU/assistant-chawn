@@ -6,5 +6,7 @@
 	"expired": "Esta interaccion ha expirado. Por favor ejecuta el comando de nuevo.",
 	"notYourCommand": "No puedes interactuar con el comando de otra persona.",
 	"lyricsFetchError": "Algo salio mal al obtener la letra. Intenta de nuevo en un momento.",
-	"noGifsAvailable": "No hay GIFs disponibles para esta accion."
+	"noGifsAvailable": "No hay GIFs disponibles para esta accion.",
+	"missingOption": "Falta una opción obligatoria.",
+	"notAllowedHere": "Este comando no está disponible aquí. Inténtalo en un MD o en un servidor donde esté instalada la app."
 }

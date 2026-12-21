@@ -365,7 +365,8 @@
 		"title": "Regex-Test",
 		"invalid": "Ungültiger regulärer Ausdruck: `{error}`",
 		"matchCount": "{count} Treffer",
-		"noMatches": "Keine Treffer gefunden."
+		"noMatches": "Keine Treffer gefunden.",
+		"timedOut": "Das Muster hat zu lange gebraucht. Vereinfache es und versuche es erneut."
 	},
 	"cron": {
 		"title": "Cron-Zeitplan",

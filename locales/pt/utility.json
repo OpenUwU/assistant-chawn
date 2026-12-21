@@ -365,7 +365,8 @@
 		"title": "Teste de Regex",
 		"invalid": "Expressão regular inválida: `{error}`",
 		"matchCount": "{count} correspondência(s)",
-		"noMatches": "Nenhuma correspondência encontrada."
+		"noMatches": "Nenhuma correspondência encontrada.",
+		"timedOut": "O padrão demorou demais. Simplifique-o e tente novamente."
 	},
 	"cron": {
 		"title": "Agendamento Cron",

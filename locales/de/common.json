@@ -6,5 +6,7 @@
 	"expired": "Diese Interaktion ist abgelaufen. Bitte führe den Befehl erneut aus.",
 	"notYourCommand": "Du kannst nicht mit dem Befehl einer anderen Person interagieren.",
 	"lyricsFetchError": "Beim Abrufen der Songtexte ist ein Fehler aufgetreten. Versuche es gleich erneut.",
-	"noGifsAvailable": "Für diese Aktion sind keine GIFs verfügbar."
+	"noGifsAvailable": "Für diese Aktion sind keine GIFs verfügbar.",
+	"missingOption": "Eine erforderliche Option fehlt.",
+	"notAllowedHere": "Dieser Befehl ist hier nicht verfügbar. Versuche es in einer DM oder auf einem Server, auf dem die App installiert ist."
 }

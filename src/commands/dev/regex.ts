@@ -17,6 +17,7 @@ import {
 	Separator,
 	TextDisplay,
 } from "../../utils/components.js";
+import { runRegex } from "../../utils/safeRegex.js";
 
 const VALID_FLAGS = new Set(["g", "i", "m", "s", "u", "v", "d"]);
 const MAX_MATCHES = 15;
@@ -49,9 +50,8 @@ const command: Command = {
 			new Set(rawFlags.split("").filter((ch) => VALID_FLAGS.has(ch))),
 		).join("");
 
-		let re: RegExp;
 		try {
-			re = new RegExp(pattern, dedupedFlags);
+			new RegExp(pattern, dedupedFlags);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err);
 			await editReply(interaction, client, {
@@ -66,29 +66,38 @@ const command: Command = {
 			return;
 		}
 
-		const matches: string[] = [];
-		if (re.global) {
-			let m: RegExpExecArray | null;
-			while ((m = re.exec(text)) !== null && matches.length < MAX_MATCHES) {
-				const groups =
-					m.length > 1 ? ` · groups: [${m.slice(1).join(", ")}]` : "";
-				matches.push(
-					`\`${matches.length + 1}.\` @${m.index}: \`${m[0].slice(0, 80) || "(empty)"}\`${groups}`,
-				);
-				if (m[0].length === 0) {
-					re.lastIndex += 1;
-				}
-			}
-		} else {
-			const m = re.exec(text);
-			if (m) {
-				const groups =
-					m.length > 1 ? ` · groups: [${m.slice(1).join(", ")}]` : "";
-				matches.push(
-					`\`1.\` @${m.index}: \`${m[0].slice(0, 80) || "(empty)"}\`${groups}`,
-				);
-			}
+		const run = await runRegex(pattern, dedupedFlags, text, MAX_MATCHES);
+		if (run.timedOut) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(t(locale, "utility.regex.timedOut"), locale),
+				],
+				flags: MessageFlags.IsComponentsV2,
+			});
+			return;
 		}
+		if (!run.ok) {
+			await editReply(interaction, client, {
+				components: [
+					errorContainer(
+						t(locale, "utility.regex.invalid", {
+							error: (run.error ?? "unknown error").slice(0, 200),
+						}),
+						locale,
+					),
+				],
+				flags: MessageFlags.IsComponentsV2,
+			});
+			return;
+		}
+
+		const matches = run.matches.map((m, i) => {
+			const groups =
+				m.groups.length > 0
+					? ` · groups: [${m.groups.join(", ").slice(0, 500)}]`
+					: "";
+			return `\`${i + 1}.\` @${m.index}: \`${m.text.slice(0, 80) || "(empty)"}\`${groups}`;
+		});
 
 		const resultText =
 			matches.length > 0

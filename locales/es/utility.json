@@ -365,7 +365,8 @@
 		"title": "Prueba de Regex",
 		"invalid": "Expresión regular inválida: `{error}`",
 		"matchCount": "{count} coincidencia(s)",
-		"noMatches": "No se encontraron coincidencias."
+		"noMatches": "No se encontraron coincidencias.",
+		"timedOut": "El patrón tardó demasiado. Simplifícalo e inténtalo de nuevo."
 	},
 	"cron": {
 		"title": "Programación Cron",
