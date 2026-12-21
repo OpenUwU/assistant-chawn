@@ -647,6 +647,14 @@
 		"utility.slugify": {
 			"name": "slugify",
 			"description": "किसी भी टेक्स्ट को साफ URL स्लग में बदलें।"
+		},
+		"media.pfp": {
+			"name": "pfp",
+			"description": "किसी शैली के लिए Pinterest से 10 यादृच्छिक प्रोफ़ाइल चित्र प्राप्त करें।"
+		},
+		"media.banner": {
+			"name": "banner",
+			"description": "किसी शैली के लिए Pinterest से 10 यादृच्छिक बैनर प्राप्त करें।"
 		}
 	},
 	"options": {
@@ -945,6 +953,10 @@
 		"updated": {
 			"name": "updated",
 			"description": "तुलना के लिए नया टेक्स्ट"
+		},
+		"style": {
+			"name": "शैली",
+			"description": "शैली/श्रेणी (50 उपलब्ध)"
 		}
 	},
 	"choices": {

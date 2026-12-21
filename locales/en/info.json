@@ -310,5 +310,19 @@
 		"duration": "Duration",
 		"released": "Released",
 		"openBtn": "Open in Apple Music"
+	},
+	"pfp": {
+		"title": "Pinterest PFPs · {style}",
+		"footer": "-# {count} random {style} profile pictures",
+		"unknownStyle": "Unknown style `{style}`. Pick one of the 50 styles from autocomplete (for example `Anime`, `Aesthetic`, or `Cyberpunk`).",
+		"empty": "No {style} PFPs found right now. Try another style.",
+		"fetchError": "Could not fetch {style} PFPs right now. Please try again later."
+	},
+	"banner": {
+		"title": "Pinterest Banners · {style}",
+		"footer": "-# {count} random {style} banners",
+		"unknownStyle": "Unknown style `{style}`. Pick one of the 50 styles from autocomplete (for example `Anime`, `Aesthetic`, or `Cyberpunk`).",
+		"empty": "No {style} banners found right now. Try another style.",
+		"fetchError": "Could not fetch {style} banners right now. Please try again later."
 	}
 }

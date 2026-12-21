@@ -22,7 +22,7 @@ COPY data/animequotes ./data/animequotes/
 COPY locales ./locales
 COPY changelog.json ./changelog.json
 
-RUN mkdir -p /app/data/db && chown -R node:node /app
+RUN mkdir -p /app/data/db /app/data/cache && chown -R node:node /app
 
 USER node
 

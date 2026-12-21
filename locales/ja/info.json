@@ -310,5 +310,19 @@
 		"duration": "再生時間",
 		"released": "リリース日",
 		"openBtn": "Apple Music で開く"
+	},
+	"pfp": {
+		"title": "Pinterest PFP · {style}",
+		"footer": "-# {style} のランダムなプロフィール画像 {count} 枚",
+		"unknownStyle": "不明なスタイル `{style}` です。オートコンプリートから50種類のスタイルを選択してください（例: `Anime`、`Aesthetic`、`Cyberpunk`）。",
+		"empty": "{style} のPFPは現在見つかりませんでした。別のスタイルを試してください。",
+		"fetchError": "{style} のPFPを取得できませんでした。しばらくしてからもう一度お試しください。"
+	},
+	"banner": {
+		"title": "Pinterest バナー · {style}",
+		"footer": "-# {style} のランダムなバナー {count} 枚",
+		"unknownStyle": "不明なスタイル `{style}` です。オートコンプリートから50種類のスタイルを選択してください（例: `Anime`、`Aesthetic`、`Cyberpunk`）。",
+		"empty": "{style} のバナーは現在見つかりませんでした。別のスタイルを試してください。",
+		"fetchError": "{style} のバナーを取得できませんでした。しばらくしてからもう一度お試しください。"
 	}
 }

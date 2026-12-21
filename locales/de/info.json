@@ -310,5 +310,19 @@
 		"duration": "Dauer",
 		"released": "Veröffentlicht",
 		"openBtn": "In Apple Music öffnen"
+	},
+	"pfp": {
+		"title": "Pinterest-PFPs · {style}",
+		"footer": "-# {count} zufällige {style}-Profilbilder",
+		"unknownStyle": "Unbekannter Stil `{style}`. Wähle einen der 50 Stile aus der Autovervollständigung (z. B. `Anime`, `Aesthetic` oder `Cyberpunk`).",
+		"empty": "Derzeit keine {style}-PFPs gefunden. Versuche einen anderen Stil.",
+		"fetchError": "{style}-PFPs konnten gerade nicht geladen werden. Bitte versuche es später erneut."
+	},
+	"banner": {
+		"title": "Pinterest-Banner · {style}",
+		"footer": "-# {count} zufällige {style}-Banner",
+		"unknownStyle": "Unbekannter Stil `{style}`. Wähle einen der 50 Stile aus der Autovervollständigung (z. B. `Anime`, `Aesthetic` oder `Cyberpunk`).",
+		"empty": "Derzeit keine {style}-Banner gefunden. Versuche einen anderen Stil.",
+		"fetchError": "{style}-Banner konnten gerade nicht geladen werden. Bitte versuche es später erneut."
 	}
 }

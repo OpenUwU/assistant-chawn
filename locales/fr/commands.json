@@ -647,6 +647,14 @@
 		"utility.slugify": {
 			"name": "slugify",
 			"description": "Convertir un texte en slug d’URL propre."
+		},
+		"media.pfp": {
+			"name": "pfp",
+			"description": "Obtenez 10 photos de profil Pinterest aléatoires pour un style."
+		},
+		"media.banner": {
+			"name": "banner",
+			"description": "Obtenez 10 bannières Pinterest aléatoires pour un style."
 		}
 	},
 	"options": {
@@ -945,6 +953,10 @@
 		"updated": {
 			"name": "modifie",
 			"description": "Texte modifié à comparer"
+		},
+		"style": {
+			"name": "style",
+			"description": "Style/catégorie (50 disponibles)"
 		}
 	},
 	"choices": {

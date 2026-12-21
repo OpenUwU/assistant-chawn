@@ -647,6 +647,14 @@
 		"utility.slugify": {
 			"name": "slugify",
 			"description": "テキストをきれいなURLスラッグに変換します。"
+		},
+		"media.pfp": {
+			"name": "pfp",
+			"description": "スタイルに合った Pinterest のプロフィール画像を10枚取得します。"
+		},
+		"media.banner": {
+			"name": "banner",
+			"description": "スタイルに合った Pinterest のバナーを10枚取得します。"
 		}
 	},
 	"options": {
@@ -945,6 +953,10 @@
 		"updated": {
 			"name": "updated",
 			"description": "比較先のテキスト"
+		},
+		"style": {
+			"name": "スタイル",
+			"description": "スタイル/カテゴリ（50種類）"
 		}
 	},
 	"choices": {

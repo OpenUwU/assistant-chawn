@@ -310,5 +310,19 @@
 		"duration": "अवधि",
 		"released": "रिलीज़",
 		"openBtn": "Apple Music में खोलें"
+	},
+	"pfp": {
+		"title": "Pinterest PFP · {style}",
+		"footer": "-# {count} यादृच्छिक {style} प्रोफ़ाइल चित्र",
+		"unknownStyle": "अज्ञात शैली `{style}`। ऑटोकम्प्लीट से 50 शैलियों में से एक चुनें (उदाहरण `Anime`, `Aesthetic`, या `Cyberpunk`)।",
+		"empty": "अभी {style} के PFP नहीं मिले। कोई दूसरी शैली आज़माएँ।",
+		"fetchError": "अभी {style} के PFP प्राप्त नहीं हो सके। कृपया बाद में पुनः प्रयास करें।"
+	},
+	"banner": {
+		"title": "Pinterest बैनर · {style}",
+		"footer": "-# {count} यादृच्छिक {style} बैनर",
+		"unknownStyle": "अज्ञात शैली `{style}`। ऑटोकम्प्लीट से 50 शैलियों में से एक चुनें (उदाहरण `Anime`, `Aesthetic`, या `Cyberpunk`)।",
+		"empty": "अभी {style} के बैनर नहीं मिले। कोई दूसरी शैली आज़माएँ।",
+		"fetchError": "अभी {style} के बैनर प्राप्त नहीं हो सके। कृपया बाद में पुनः प्रयास करें।"
 	}
 }

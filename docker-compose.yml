@@ -8,6 +8,7 @@ services:
       - .env
     volumes:
       - ./data/db:/app/data/db
+      - ./data/cache:/app/data/cache
     mem_limit: 160m
     memswap_limit: 160m
     read_only: true

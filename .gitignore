@@ -1,5 +1,6 @@
 node_modules/
 data/db/
+data/cache/
 bread/
 dist/
 .env
