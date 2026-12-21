@@ -43,7 +43,7 @@ export class Cooldown {
 
 	clearCooldown(userId: string, token?: number): void {
 		if (token !== undefined) {
-			const entry = this.cache.get(userId);
+			const entry = this.cache.peek(userId);
 			if (entry?.token !== token) return;
 		}
 		this.cache.delete(userId);
