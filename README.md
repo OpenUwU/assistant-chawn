@@ -3,6 +3,7 @@
   <img src="https://img.shields.io/badge/Node.js-339933.svg?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js"/>
     <img src="https://img.shields.io/github/stars/openUwU/assistant-chawn?style=for-the-badge" alt="Stars"/>
   <img src="https://img.shields.io/github/issues/openUwU/assistant-chawn?style=for-the-badge" alt="Issues"/>
+  
 </p>
 
 # Ui
