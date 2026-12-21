@@ -70,6 +70,16 @@ const COLLAPSIBLE_CHILD_TYPES = new Set<number>([
 	ComponentType.Separator,
 ]);
 
+const CONTAINER_CHILD_TYPES = new Set<number>([
+	ComponentType.ActionRow,
+	ComponentType.TextDisplay,
+	ComponentType.Section,
+	ComponentType.MediaGallery,
+	ComponentType.Separator,
+	ComponentType.File,
+	ComponentType.Collapsible,
+]);
+
 const SECTION_ACCESSORY_TYPES = new Set<number>([
 	ComponentType.Button,
 	ComponentType.Thumbnail,
@@ -536,6 +546,11 @@ export function validateComponentPayload(
 			}
 			assertBoolean(comp.spoiler, `${label}.spoiler`);
 			for (const [index, child] of comp.components.entries()) {
+				if (!CONTAINER_CHILD_TYPES.has(child?.type)) {
+					throw new TypeError(
+						`${label}.components[${index}]: invalid container child type ${String(child?.type)}.`,
+					);
+				}
 				validateComponentPayload(child, `${label}.components[${index}]`);
 			}
 			return;

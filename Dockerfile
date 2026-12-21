@@ -19,6 +19,8 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/dist ./dist
 COPY data/coins.json data/languages.json ./data/
 COPY data/animequotes ./data/animequotes/
+COPY locales ./locales
+COPY changelog.json ./changelog.json
 
 RUN mkdir -p /app/data/db && chown -R node:node /app
 

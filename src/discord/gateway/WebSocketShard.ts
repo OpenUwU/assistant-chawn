@@ -67,6 +67,9 @@ const MAX_HEARTBEAT_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OUTBOUND_LIMIT = 115;
 const OUTBOUND_WINDOW_MS = 60_000;
 const MAX_PAYLOAD_BYTES = 4096;
+// Discord resets the bot token when a session sends more than 1000 IDENTIFY
+// payloads in 24 hours, so a persistent Invalid Session loop must stop.
+const MAX_INVALID_SESSION_ATTEMPTS = 5;
 // Only heartbeats are exempt from the 120 events/60s connection budget.
 // Identify/Resume are sent on a fresh socket where the window is empty, and
 // presence updates are normal gateway events counted against the budget.
@@ -463,6 +466,22 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	private handleInvalidSession(resumable: boolean): void {
 		this.logFn(`Received Invalid Session (resumable: ${resumable})`);
 		this.invalidSessionAttempts++;
+
+		if (this.invalidSessionAttempts > MAX_INVALID_SESSION_ATTEMPTS) {
+			const err = new Error(
+				`Received ${this.invalidSessionAttempts} consecutive Invalid Sessions; stopping reconnects.`,
+			);
+			this.errFn(err.message);
+			this.shouldReconnect = false;
+			this.isReconnecting = false;
+			this.metrics.fatalCloses += 1;
+			this.fatalError = err;
+			this.clearSession();
+			this.cleanupSocket();
+			this.emit("error", err);
+			this.emit("closed", { code: 1000, reason: err.message, fatal: true });
+			return;
+		}
 
 		if (resumable && this.sessionId && this.sequence !== null) {
 			// Preserve the session and retry Resume through the shared backoff path.

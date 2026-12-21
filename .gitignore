@@ -4,4 +4,3 @@ bread/
 dist/
 .env
 *.log
-package-lock.json

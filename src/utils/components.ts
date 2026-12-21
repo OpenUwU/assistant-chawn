@@ -30,7 +30,6 @@ import {
 	ThumbnailSize,
 } from "../discord/types.js";
 import { t } from "../lib/i18n.js";
-import { logger } from "./logger.js";
 
 function parseColorEnv(raw: string | undefined, fallback: number): number {
 	const trimmed = raw?.trim();
@@ -186,9 +185,7 @@ export function ActionRow(
 ): APIMessageComponent {
 	const valid = components.filter(Boolean);
 	if (valid.length === 0) {
-		// Discord rejects an empty action row and the whole message fails.
-		logger.warn("ActionRow: empty row replaced by an empty text display");
-		return textDisplay("\u200b");
+		throw new TypeError("ActionRow requires at least one component.");
 	}
 	return actionRow(valid);
 }

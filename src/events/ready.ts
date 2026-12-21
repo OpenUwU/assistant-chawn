@@ -29,8 +29,8 @@ const event: BotEvent<"READY"> = {
 		});
 
 		if (!client.commandsDeployed) {
-			const payload = client.getDeployPayload();
 			try {
+				const payload = client.getDeployPayload();
 				logger.info(`Deploying ${payload.length} global command(s)...`);
 				const deployed = await client.rest.setApplicationCommands(
 					client.applicationId,

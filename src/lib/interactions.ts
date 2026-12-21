@@ -167,9 +167,9 @@ export function getInteractionAuthorization(
 		typeof owners["1"] === "string" && owners["1"].length > 0;
 	const hasGuildInstall =
 		typeof owners["0"] === "string" && owners["0"].length > 0;
-	const needsSendPermission =
-		effectiveContext === InteractionContextType.Guild ||
-		effectiveContext === InteractionContextType.PrivateChannel;
+	// Discord does not report SEND_MESSAGES for DM and group DM channels, so
+	// only guild context depends on the permission check.
+	const needsSendPermission = effectiveContext === InteractionContextType.Guild;
 	const canSendNonEphemeral =
 		!needsSendPermission ||
 		(appPermissions & SEND_MESSAGES_PERMISSION) === SEND_MESSAGES_PERMISSION;
@@ -984,8 +984,14 @@ export async function replyExpiredInteraction(
 	}
 
 	if (deferred) {
+		try {
+			await editReply(interaction, client, errorPayload);
+			return;
+		} catch {
+			// The deferred response can no longer be edited; fall back to a follow-up.
+		}
 		await followUp(interaction, client, errorPayload);
-	} else {
-		await replyInteraction(interaction, client, errorPayload);
+		return;
 	}
+	await replyInteraction(interaction, client, errorPayload);
 }
