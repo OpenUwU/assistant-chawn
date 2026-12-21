@@ -17,11 +17,14 @@ export async function getRemainingCooldown(key: string): Promise<number> {
 export async function applyCooldown(
 	key: string,
 	durationMs = DEFAULT_COOLDOWN_MS,
-): Promise<void> {
-	if (durationMs <= 0) return;
-	cooldowns.applyCooldown(key, durationMs);
+): Promise<number | undefined> {
+	if (durationMs <= 0) return undefined;
+	return cooldowns.applyCooldown(key, durationMs);
 }
 
-export async function clearCooldown(key: string): Promise<void> {
-	cooldowns.clearCooldown(key);
+export async function clearCooldown(
+	key: string,
+	token?: number,
+): Promise<void> {
+	cooldowns.clearCooldown(key, token);
 }

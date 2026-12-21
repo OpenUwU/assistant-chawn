@@ -233,6 +233,7 @@ export function buildDeployPayload(
 
 		const options: ApplicationCommandOption[] = [];
 		const subcommandGroups = new Map<string, ApplicationCommandOption>();
+		const explicitSubcommandGroups = new Set<string>();
 		const subcommandNames = new Set<string>();
 
 		for (const entry of cmds) {
@@ -248,10 +249,36 @@ export function buildDeployPayload(
 					);
 					continue;
 				}
-				if (subcommandGroups.has(groupName)) {
+				if (explicitSubcommandGroups.has(groupName)) {
 					groupErrors.push(
 						`${rootLabel}: duplicate subcommand group "${groupName}".`,
 					);
+					continue;
+				}
+				const existingGroup = subcommandGroups.get(groupName);
+				if (existingGroup) {
+					// Merge into a group synthesized by an earlier three-segment command.
+					const incoming = structuredClone(data.options ?? []);
+					const existingNames = new Set(
+						(existingGroup.options ?? []).map((opt) => opt.name),
+					);
+					let hasConflict = false;
+					for (const sub of incoming) {
+						if (existingNames.has(sub.name)) {
+							groupErrors.push(
+								`${rootLabel}: duplicate subcommand "${groupName} ${sub.name}".`,
+							);
+							hasConflict = true;
+						}
+						existingNames.add(sub.name);
+					}
+					if (hasConflict) continue;
+					existingGroup.description = data.description;
+					existingGroup.options = [
+						...(existingGroup.options ?? []),
+						...incoming,
+					];
+					explicitSubcommandGroups.add(groupName);
 					continue;
 				}
 				const groupOption: ApplicationCommandOption = {
@@ -260,6 +287,7 @@ export function buildDeployPayload(
 					description: data.description,
 					options: structuredClone(data.options ?? []),
 				};
+				explicitSubcommandGroups.add(groupName);
 				subcommandGroups.set(groupName, groupOption);
 				options.push(groupOption);
 				continue;

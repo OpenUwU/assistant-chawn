@@ -70,6 +70,9 @@ const MAX_PAYLOAD_BYTES = 4096;
 // Discord resets the bot token when a session sends more than 1000 IDENTIFY
 // payloads in 24 hours, so a persistent Invalid Session loop must stop.
 const MAX_INVALID_SESSION_ATTEMPTS = 5;
+// Stop retrying a saved resume endpoint after this many failures and fall back
+// to gateway discovery so a stale endpoint cannot keep the bot offline.
+const MAX_RESUME_ENDPOINT_ATTEMPTS = 3;
 // Only heartbeats are exempt from the 120 events/60s connection budget.
 // Identify/Resume are sent on a fresh socket where the window is empty, and
 // presence updates are normal gateway events counted against the budget.
@@ -112,6 +115,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 	private isReconnecting = false;
 	private reconnectAttempts = 0;
 	private invalidSessionAttempts = 0;
+	private resumeEndpointAttempts = 0;
 	private pendingPresence: GatewayPresence | undefined;
 	private outboundTimestamps: number[] = [];
 	private connectingPromise: Promise<void> | null = null;
@@ -196,7 +200,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			return this.connectingPromise;
 		}
 		this.shouldReconnect = true;
-		const attempt = (async () => {
+		this.connectingPromise = (async () => {
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			try {
 				const gw = await Promise.race([
@@ -219,13 +223,10 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 				if (timer) clearTimeout(timer);
 			}
 		})();
-		this.connectingPromise = attempt;
 		try {
-			await attempt;
+			await this.connectingPromise;
 		} finally {
-			if (this.connectingPromise === attempt) {
-				this.connectingPromise = null;
-			}
+			this.connectingPromise = null;
 		}
 	}
 
@@ -233,6 +234,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		this.sessionId = null;
 		this.sequence = null;
 		this.resumeGatewayUrl = null;
+		this.resumeEndpointAttempts = 0;
 	}
 
 	private openWebSocket(url: string): void {
@@ -378,6 +380,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			this.resumeGatewayUrl = ready.resume_gateway_url ?? null;
 			this.reconnectAttempts = 0;
 			this.invalidSessionAttempts = 0;
+			this.resumeEndpointAttempts = 0;
 			this.isReconnecting = false;
 			this.logFn(
 				`Ready! Session ID: ${this.sessionId}, User: ${ready.user.username}#${ready.user.discriminator}`,
@@ -385,6 +388,7 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 		} else if (eventName === "RESUMED") {
 			this.reconnectAttempts = 0;
 			this.invalidSessionAttempts = 0;
+			this.resumeEndpointAttempts = 0;
 			this.isReconnecting = false;
 			this.logFn("Session resumed successfully");
 		}
@@ -557,7 +561,13 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 			this.isReconnecting = false;
 			if (!this.shouldReconnect || this.fatalCloseCode !== null) return;
 
-			if (this.resumeGatewayUrl && this.sessionId && this.sequence !== null) {
+			if (
+				this.resumeGatewayUrl &&
+				this.sessionId &&
+				this.sequence !== null &&
+				this.resumeEndpointAttempts < MAX_RESUME_ENDPOINT_ATTEMPTS
+			) {
+				this.resumeEndpointAttempts += 1;
 				try {
 					this.openWebSocket(buildGatewayUrl(this.resumeGatewayUrl));
 					return;
@@ -565,6 +575,11 @@ export class WebSocketShard extends TypedEventEmitter<GatewayDispatchEvents> {
 					this.errFn("Failed to open resumeGatewayUrl; falling back:", err);
 					this.clearSession();
 				}
+			} else if (this.resumeGatewayUrl) {
+				this.errFn(
+					"Resume endpoint failed repeatedly; rediscovering gateway URL",
+				);
+				this.clearSession();
 			}
 			this.connect().catch((err) => {
 				this.errFn("Reconnect failed:", err);

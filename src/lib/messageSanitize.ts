@@ -186,7 +186,7 @@ function capV2TextDisplayTotal(
 			if (budget.remaining <= 0) continue;
 			if (comp.content.length > budget.remaining) {
 				const truncated = sliceSafe(comp.content, budget.remaining);
-				if (truncated.length === 0) {
+				if (truncated.trim().length === 0) {
 					budget.remaining = 0;
 					continue;
 				}

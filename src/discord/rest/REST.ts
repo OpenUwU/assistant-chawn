@@ -52,6 +52,8 @@ const SWEEP_INTERVAL_MS = 60_000;
 
 const IDEMPOTENT_METHODS = new Set(["GET", "HEAD", "PUT", "DELETE", "OPTIONS"]);
 
+class RetrySignal extends Error {}
+
 export interface RESTMetrics {
 	requests: number;
 	rateLimits: number;
@@ -307,7 +309,7 @@ export class DiscordREST {
 
 	private resolveHandlerKey(routeKey: string, majorParameter: string): string {
 		const mapping = this.routeToBucketHash.get(routeKey);
-		if (!mapping) return routeKey;
+		if (!mapping) return `${routeKey}:${majorParameter}`;
 		mapping.lastUsedAt = Date.now();
 		return `${mapping.hash}:${majorParameter}`;
 	}
@@ -606,219 +608,240 @@ export class DiscordREST {
 			);
 		}
 
-		return this.enqueueBucket(
-			routeKey,
-			majorParameter,
-			options?.signal,
-			deadlineAt,
-			async (handler) => {
-				const headers: Record<string, string> = {
-					"User-Agent": this.userAgent,
-					...options?.headers,
-				};
-				if (options?.auth !== false) {
-					headers.Authorization = `${this.authPrefix} ${this.token}`;
-				}
-
-				let fetchBody: string | FormData | undefined;
-				if (files && files.length > 0) {
-					fetchBody = this.buildFormData(body, files);
-				} else if (body !== undefined) {
-					headers["Content-Type"] = "application/json";
-					fetchBody = JSON.stringify(body);
-				}
-
-				let attempt = 0;
-
-				while (true) {
-					this.throwIfDeadlineExceeded(deadlineAt, routeKey);
-					options?.signal?.throwIfAborted?.();
-
-					// Refresh active handler in case routeToBucketHash was populated by an earlier request
-					const activeHandler = this.getOrCreateHandler(
-						this.resolveHandlerKey(routeKey, majorParameter),
-					);
-					const now = Date.now();
-					if (activeHandler.resetAt > now && activeHandler.remaining <= 0) {
-						await this.sleepWithDeadline(
-							activeHandler.resetAt - now,
-							deadlineAt,
-							options?.signal,
-							routeKey,
-						);
-					}
-					if (activeHandler.remaining > 0) {
-						activeHandler.remaining -= 1;
-					}
-
-					if (!skipGlobalLimit) {
-						await this.acquireGlobalSlot(options?.signal, deadlineAt, routeKey);
-					}
-
-					this.throwIfDeadlineExceeded(deadlineAt, routeKey);
-					const remainingDeadline =
-						deadlineAt !== undefined
-							? Math.max(1, deadlineAt - Date.now())
-							: timeoutMs;
-					const timeoutSignal = AbortSignal.timeout(
-						Math.min(timeoutMs, remainingDeadline),
-					);
-					const signal = options?.signal
-						? AbortSignal.any([options.signal, timeoutSignal])
-						: timeoutSignal;
-
-					let response: Response;
-					this.metrics.requests += 1;
-					try {
-						response = await fetch(`${this.apiBase}${path}`, {
-							method: upperMethod,
-							headers,
-							body: fetchBody,
-							signal,
-						});
-					} catch (err) {
-						if (
-							options?.signal?.aborted ||
-							!isIdempotent ||
-							attempt >= this.maxRetries
-						) {
-							throw err;
-						}
-						attempt++;
-						this.metrics.retries += 1;
-						await this.sleepWithDeadline(
-							jitteredBackoff(attempt),
-							deadlineAt,
-							options?.signal,
-							routeKey,
-						);
-						continue;
-					}
-
-					// Always consume rate-limit headers BEFORE branching on 429
-					this.updateBucketFromHeaders(
-						routeKey,
-						majorParameter,
-						handler,
-						response.headers,
-					);
-
-					if (response.status === 429) {
-						this.metrics.rateLimits += 1;
-						const retryMs = parseRetryAfterMs(
-							response.headers.get("Retry-After"),
-						);
-						const scope = response.headers.get("X-RateLimit-Scope");
-						let isGlobal =
-							scope === "global" ||
-							response.headers.get("X-RateLimit-Global") === "true";
-
-						let waitMs = retryMs + this.offsetMs;
-						try {
-							const errData = (await response.json()) as {
-								retry_after?: number;
-								global?: boolean;
-							};
-							if (
-								typeof errData.retry_after === "number" &&
-								Number.isFinite(errData.retry_after) &&
-								errData.retry_after >= 0
-							) {
-								waitMs = Math.ceil(errData.retry_after * 1000) + this.offsetMs;
-							}
-							if (errData.global) isGlobal = true;
-						} catch {
-							await response.body?.cancel().catch(() => {});
+		let attempt = 0;
+		while (true) {
+			try {
+				return await this.enqueueBucket(
+					routeKey,
+					majorParameter,
+					options?.signal,
+					deadlineAt,
+					async (handler) => {
+						const headers: Record<string, string> = {
+							"User-Agent": this.userAgent,
+							...options?.headers,
+						};
+						if (options?.auth !== false) {
+							headers.Authorization = `${this.authPrefix} ${this.token}`;
 						}
 
-						const holdUntil = Date.now() + waitMs;
-						if (isGlobal) {
-							this.globalRemaining = 0;
-							this.globalResetAt = Math.max(this.globalResetAt, holdUntil);
-						} else {
-							const bucketHandler = this.getOrCreateHandler(
+						let fetchBody: string | FormData | undefined;
+						if (files && files.length > 0) {
+							fetchBody = this.buildFormData(body, files);
+						} else if (body !== undefined) {
+							headers["Content-Type"] = "application/json";
+							fetchBody = JSON.stringify(body);
+						}
+
+						while (true) {
+							this.throwIfDeadlineExceeded(deadlineAt, routeKey);
+							options?.signal?.throwIfAborted?.();
+
+							// Refresh active handler in case routeToBucketHash was populated by an earlier request
+							const activeHandler = this.getOrCreateHandler(
 								this.resolveHandlerKey(routeKey, majorParameter),
 							);
-							bucketHandler.remaining = 0;
-							bucketHandler.resetAt = Math.max(
-								bucketHandler.resetAt,
-								holdUntil,
+							const now = Date.now();
+							if (activeHandler.resetAt > now && activeHandler.remaining <= 0) {
+								await this.sleepWithDeadline(
+									activeHandler.resetAt - now,
+									deadlineAt,
+									options?.signal,
+									routeKey,
+								);
+							}
+							if (activeHandler.remaining > 0) {
+								activeHandler.remaining -= 1;
+							}
+
+							if (!skipGlobalLimit) {
+								await this.acquireGlobalSlot(
+									options?.signal,
+									deadlineAt,
+									routeKey,
+								);
+							}
+
+							this.throwIfDeadlineExceeded(deadlineAt, routeKey);
+							const remainingDeadline =
+								deadlineAt !== undefined
+									? Math.max(1, deadlineAt - Date.now())
+									: timeoutMs;
+							const timeoutSignal = AbortSignal.timeout(
+								Math.min(timeoutMs, remainingDeadline),
 							);
-						}
+							const signal = options?.signal
+								? AbortSignal.any([options.signal, timeoutSignal])
+								: timeoutSignal;
 
-						if (attempt >= this.maxRetries) {
-							throw new HTTPError(
-								429,
-								upperMethod,
-								path,
-								`Rate limited on ${routeKey} after ${attempt} retries`,
+							if (options?.auth !== false && this.tokenInvalidated) {
+								throw new HTTPError(
+									401,
+									upperMethod,
+									path,
+									"REST client token invalidated after 401 Unauthorized; refusing further authenticated requests",
+								);
+							}
+							let response: Response;
+							this.metrics.requests += 1;
+							try {
+								response = await fetch(`${this.apiBase}${path}`, {
+									method: upperMethod,
+									headers,
+									body: fetchBody,
+									signal,
+								});
+							} catch (err) {
+								if (
+									options?.signal?.aborted ||
+									!isIdempotent ||
+									attempt >= this.maxRetries
+								) {
+									throw err;
+								}
+								attempt++;
+								this.metrics.retries += 1;
+								await this.sleepWithDeadline(
+									jitteredBackoff(attempt),
+									deadlineAt,
+									options?.signal,
+									routeKey,
+								);
+								continue;
+							}
+
+							// Always consume rate-limit headers BEFORE branching on 429
+							this.updateBucketFromHeaders(
+								routeKey,
+								majorParameter,
+								handler,
+								response.headers,
 							);
-						}
-						attempt++;
-						this.metrics.retries += 1;
-						await this.sleepWithDeadline(
-							waitMs,
-							deadlineAt,
-							options?.signal,
-							routeKey,
-						);
-						continue;
-					}
 
-					if (
-						response.status >= 500 &&
-						isIdempotent &&
-						attempt < this.maxRetries
-					) {
-						await response.body?.cancel().catch(() => {});
-						attempt++;
-						this.metrics.retries += 1;
-						await this.sleepWithDeadline(
-							jitteredBackoff(attempt),
-							deadlineAt,
-							options?.signal,
-							routeKey,
-						);
-						continue;
-					}
+							if (response.status === 429) {
+								this.metrics.rateLimits += 1;
+								const retryMs = parseRetryAfterMs(
+									response.headers.get("Retry-After"),
+								);
+								const scope = response.headers.get("X-RateLimit-Scope");
+								let isGlobal =
+									scope === "global" ||
+									response.headers.get("X-RateLimit-Global") === "true";
 
-					if (!response.ok) {
-						if (response.status === 401 && options?.auth !== false) {
-							this.tokenInvalidated = true;
-						}
-						const errText = await response.text().catch(() => "");
-						let parsed:
-							{ code?: number; message?: string; errors?: unknown } | undefined;
-						try {
-							parsed = JSON.parse(errText) as {
-								code?: number;
-								message?: string;
-								errors?: unknown;
-							};
-						} catch {
-							// Non-JSON error response
-						}
-						if (parsed && typeof parsed.code === "number") {
-							throw new DiscordAPIError(
-								response.status,
-								upperMethod,
-								path,
-								parsed.code,
-								parsed.message ?? response.statusText,
-								parsed.errors,
-							);
-						}
-						throw new HTTPError(response.status, upperMethod, path);
-					}
+								let waitMs = retryMs + this.offsetMs;
+								try {
+									const errData = (await response.json()) as {
+										retry_after?: number;
+										global?: boolean;
+									};
+									if (
+										typeof errData.retry_after === "number" &&
+										Number.isFinite(errData.retry_after) &&
+										errData.retry_after >= 0
+									) {
+										waitMs =
+											Math.ceil(errData.retry_after * 1000) + this.offsetMs;
+									}
+									if (errData.global) isGlobal = true;
+								} catch {
+									await response.body?.cancel().catch(() => {});
+								}
 
-					if (response.status === 204) {
-						return undefined as T;
-					}
+								const holdUntil = Date.now() + waitMs;
+								if (isGlobal) {
+									this.globalRemaining = 0;
+									this.globalResetAt = Math.max(this.globalResetAt, holdUntil);
+								} else {
+									const bucketHandler = this.getOrCreateHandler(
+										this.resolveHandlerKey(routeKey, majorParameter),
+									);
+									bucketHandler.remaining = 0;
+									bucketHandler.resetAt = Math.max(
+										bucketHandler.resetAt,
+										holdUntil,
+									);
+								}
 
-					return (await response.json()) as T;
-				}
-			},
-		);
+								if (attempt >= this.maxRetries) {
+									throw new HTTPError(
+										429,
+										upperMethod,
+										path,
+										`Rate limited on ${routeKey} after ${attempt} retries`,
+									);
+								}
+								attempt++;
+								this.metrics.retries += 1;
+								await this.sleepWithDeadline(
+									waitMs,
+									deadlineAt,
+									options?.signal,
+									routeKey,
+								);
+								// Leave the old queue so the retry joins the bucket learned from headers.
+								throw new RetrySignal();
+							}
+
+							if (
+								response.status >= 500 &&
+								isIdempotent &&
+								attempt < this.maxRetries
+							) {
+								await response.body?.cancel().catch(() => {});
+								attempt++;
+								this.metrics.retries += 1;
+								await this.sleepWithDeadline(
+									jitteredBackoff(attempt),
+									deadlineAt,
+									options?.signal,
+									routeKey,
+								);
+								continue;
+							}
+
+							if (!response.ok) {
+								if (response.status === 401 && options?.auth !== false) {
+									this.tokenInvalidated = true;
+								}
+								const errText = await response.text().catch(() => "");
+								let parsed:
+									| { code?: number; message?: string; errors?: unknown }
+									| undefined;
+								try {
+									parsed = JSON.parse(errText) as {
+										code?: number;
+										message?: string;
+										errors?: unknown;
+									};
+								} catch {
+									// Non-JSON error response
+								}
+								if (parsed && typeof parsed.code === "number") {
+									throw new DiscordAPIError(
+										response.status,
+										upperMethod,
+										path,
+										parsed.code,
+										parsed.message ?? response.statusText,
+										parsed.errors,
+									);
+								}
+								throw new HTTPError(response.status, upperMethod, path);
+							}
+
+							if (response.status === 204) {
+								return undefined as T;
+							}
+
+							return (await response.json()) as T;
+						}
+					},
+				);
+			} catch (err) {
+				if (err instanceof RetrySignal) continue;
+				throw err;
+			}
+		}
 	}
 
 	private buildFormData(body: unknown, files: AttachmentFile[]): FormData {

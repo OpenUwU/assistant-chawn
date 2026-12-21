@@ -270,11 +270,13 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 		const user = getInteractionUser(interaction);
 		const owner = isOwner(user.id);
 		let cooldownKey: string | null = null;
+		let cooldownToken: number | undefined;
 		let cooldownApplied = false;
 		const refundCooldown = async (): Promise<void> => {
 			if (!cooldownApplied || !cooldownKey) return;
 			cooldownApplied = false;
-			await clearCooldown(cooldownKey);
+			await clearCooldown(cooldownKey, cooldownToken);
+			cooldownToken = undefined;
 		};
 
 		if (!owner) {
@@ -309,7 +311,7 @@ const event: BotEvent<"INTERACTION_CREATE"> = {
 					}
 					return;
 				}
-				await applyCooldown(cooldownKey, command.cooldown);
+				cooldownToken = await applyCooldown(cooldownKey, command.cooldown);
 				cooldownApplied = true;
 			}
 		}

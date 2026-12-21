@@ -1,4 +1,3 @@
-
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
   <img src="https://img.shields.io/badge/Node.js-339933.svg?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js"/>
@@ -6,21 +5,18 @@
   <img src="https://img.shields.io/github/issues/openUwU/assistant-chawn?style=for-the-badge" alt="Issues"/>
 </p>
 
+# Ui
 
-# Ui 
-
-A  Discord bot written in TypeScript for **Node.js**. Designed primarily as a **user-installable** application (`ApplicationIntegrationType.UserInstall` by default) usable from servers, Bot DMs, and private channels/GDMs. Server installation is optional (`ENABLE_GUILD_INSTALL=true`).
-
+A Discord bot written in TypeScript for **Node.js**. Designed primarily as a **user-installable** application (`ApplicationIntegrationType.UserInstall` by default) usable from servers, Bot DMs, and private channels/GDMs. Server installation is optional (`ENABLE_GUILD_INSTALL=true`).
 
 ## Installation
 
-- **Default install type:** commands are registered with `integration_types: [USER_INSTALL]` and contexts `[GUILD, BOT_DM, PRIVATE_CHANNEL]`. Server installation is optional: set `ENABLE_GUILD_INSTALL=true` to add `GUILD_INSTALL` to every command if you also want the bot available to server installations.
-
+- **Default install type:** commands are registered with `integration_types: [USER_INSTALL]` and contexts `[GUILD, BOT_DM, PRIVATE_CHANNEL]`. Server installation is optional: enable Guild Install under Installation Contexts in the Developer Portal first, then set `ENABLE_GUILD_INSTALL=true` to add `GUILD_INSTALL` to every command if you also want the bot available to server installations.
 
 ## Prerequisites
 
-- **Node.js** `>= 22.0.0` 
-- A Discord application/token ([Discord Developer Portal](https://discord.com/developers/applications)) with **User Install** enabled
+- **Node.js** `>= 22.0.0`
+- A Discord application/token ([Discord Developer Portal](https://discord.com/developers/applications)) with **User Install** enabled. Enable **Guild Install** under Installation Contexts before setting `ENABLE_GUILD_INSTALL=true`.
 
 ## Setup
 
@@ -43,14 +39,14 @@ DEBUG=false
 ENABLE_GUILD_INSTALL=false # Set true to add GUILD_INSTALL to deployed commands
 ```
 
-| Variable        | Description                                    | Required |
-| --------------- | ---------------------------------------------- | -------- |
-| `DISCORD_TOKEN` | Discord bot token                              | Yes      |
-| `OWNER_IDS`     | Comma-separated user IDs treated as bot owners | No       |
-| `BRAND_COLOR`   | Hex int used for default container accent      | No       |
-| `ERROR_COLOR`   | Hex int used for error container accent        | No       |
-| `DEBUG`         | When `true`, enables debug-level logs          | No       |
-| `ENABLE_GUILD_INSTALL` | When `true`, also deploys commands for `GUILD_INSTALL` in addition to `USER_INSTALL` | No |
+| Variable               | Description                                                                          | Required |
+| ---------------------- | ------------------------------------------------------------------------------------ | -------- |
+| `DISCORD_TOKEN`        | Discord bot token                                                                    | Yes      |
+| `OWNER_IDS`            | Comma-separated user IDs treated as bot owners                                       | No       |
+| `BRAND_COLOR`          | Hex int used for default container accent                                            | No       |
+| `ERROR_COLOR`          | Hex int used for error container accent                                              | No       |
+| `DEBUG`                | When `true`, enables debug-level logs                                                | No       |
+| `ENABLE_GUILD_INSTALL` | When `true`, also deploys commands for `GUILD_INSTALL` in addition to `USER_INSTALL` | No       |
 
 ## Running
 

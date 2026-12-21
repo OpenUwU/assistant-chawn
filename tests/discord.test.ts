@@ -18,8 +18,6 @@ import {
 	collapsible,
 	container,
 	file,
-	fileUpload,
-	getRouteKey,
 	integerOption,
 	labelComponent,
 	linkButton,
@@ -54,7 +52,10 @@ describe("TypedEventEmitter", () => {
 		});
 		ee.on("ping", (n) => calls.push(n + 1));
 
-		(ee as unknown as { emit: (e: string, p: unknown) => void }).emit("ping", 1);
+		(ee as unknown as { emit: (e: string, p: unknown) => void }).emit(
+			"ping",
+			1,
+		);
 		assert.deepEqual(calls, [1, 2]);
 		assert.equal(errors.length, 1);
 	});
@@ -62,18 +63,31 @@ describe("TypedEventEmitter", () => {
 
 describe("REST routes, token redaction & rate limits", () => {
 	it("redacts webhook and interaction tokens in routes and errors", () => {
-		const webhookPath = "/webhooks/123456789012345678/super_secret_token_value_12345/messages/@original";
+		const webhookPath =
+			"/webhooks/123456789012345678/super_secret_token_value_12345/messages/@original";
 		const parsed = parseRoute("PATCH", webhookPath);
-		assert.equal(parsed.routeKey, "PATCH:/webhooks/123456789012345678/:token/messages/@original");
+		assert.equal(
+			parsed.routeKey,
+			"PATCH:/webhooks/123456789012345678/:token/messages/@original",
+		);
 		assert.equal(parsed.isInteractionEndpoint, false);
 		assert.ok(!parsed.majorParameter.includes("super_secret"));
-		assert.equal(redactPath(webhookPath), "/webhooks/123456789012345678/[REDACTED]/messages/@original");
+		assert.equal(
+			redactPath(webhookPath),
+			"/webhooks/123456789012345678/[REDACTED]/messages/@original",
+		);
 
 		const err = new HTTPError(400, "PATCH", webhookPath);
 		assert.ok(!err.message.includes("super_secret"));
 		assert.ok(err.path.includes("[REDACTED]"));
 
-		const apiErr = new DiscordAPIError(400, "POST", webhookPath, 50035, "Invalid Form Body");
+		const apiErr = new DiscordAPIError(
+			400,
+			"POST",
+			webhookPath,
+			50035,
+			"Invalid Form Body",
+		);
 		assert.equal(apiErr.code, 50035);
 		assert.ok(!apiErr.message.includes("super_secret"));
 	});
@@ -83,7 +97,10 @@ describe("REST routes, token redaction & rate limits", () => {
 		let postCalls = 0;
 		let getCalls = 0;
 
-		globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		globalThis.fetch = (async (
+			input: RequestInfo | URL,
+			init?: RequestInit,
+		) => {
 			const url = String(input);
 			if (url.endsWith("/post-test") && init?.method === "POST") {
 				postCalls++;
@@ -189,20 +206,49 @@ describe("Builders & CommandTree validation", () => {
 		assert.throws(() => file("https://example.com/a.png"), TypeError);
 		assert.equal(file("attachment://a.png").type, ComponentType.File);
 
-		const s = section([textDisplay("hello")], thumbnail("https://example.com/a.png"));
+		const s = section(
+			[textDisplay("hello")],
+			thumbnail("https://example.com/a.png"),
+		);
 		assert.equal(s.type, ComponentType.Section);
-		assert.throws(() => section([textDisplay("hello")], file("attachment://a.png")), TypeError);
+		assert.throws(
+			() => section([textDisplay("hello")], file("attachment://a.png")),
+			TypeError,
+		);
 
 		const om = overflowMenu([
-			{ label: "G1", components: Array.from({ length: 4 }, (_, i) => menuActionItem(`A${i}`, { customId: `a${i}` })) },
-			{ label: "G2", components: Array.from({ length: 4 }, (_, i) => menuActionItem(`B${i}`, { customId: `b${i}` })) },
+			{
+				label: "G1",
+				components: Array.from({ length: 4 }, (_, i) =>
+					menuActionItem(`A${i}`, { customId: `a${i}` }),
+				),
+			},
+			{
+				label: "G2",
+				components: Array.from({ length: 4 }, (_, i) =>
+					menuActionItem(`B${i}`, { customId: `b${i}` }),
+				),
+			},
 		]);
-		assert.equal(om.groups!.reduce((n, g) => n + g.components.length, 0), 8);
+		assert.equal(
+			om.groups!.reduce((n, g) => n + g.components.length, 0),
+			8,
+		);
 		assert.throws(
 			() =>
 				overflowMenu([
-					{ label: "G1", components: Array.from({ length: 5 }, (_, i) => menuActionItem(`A${i}`, { customId: `a${i}` })) },
-					{ label: "G2", components: Array.from({ length: 5 }, (_, i) => menuActionItem(`B${i}`, { customId: `b${i}` })) },
+					{
+						label: "G1",
+						components: Array.from({ length: 5 }, (_, i) =>
+							menuActionItem(`A${i}`, { customId: `a${i}` }),
+						),
+					},
+					{
+						label: "G2",
+						components: Array.from({ length: 5 }, (_, i) =>
+							menuActionItem(`B${i}`, { customId: `b${i}` }),
+						),
+					},
 				]),
 			RangeError,
 		);
@@ -210,7 +256,12 @@ describe("Builders & CommandTree validation", () => {
 		assert.throws(
 			() =>
 				collapsible([
-					{ label: "Bad", components: [collapsible([{ label: "Inner", components: [textDisplay("x")] }])] },
+					{
+						label: "Bad",
+						components: [
+							collapsible([{ label: "Inner", components: [textDisplay("x")] }]),
+						],
+					},
 				]),
 			TypeError,
 		);
@@ -221,18 +272,32 @@ describe("Builders & CommandTree validation", () => {
 		assert.equal(col.items!.length, 2);
 
 		assert.throws(
-			() => stringSelectMenu("s", [{ label: "A", value: "a" }, { label: "B", value: "a" }]),
+			() =>
+				stringSelectMenu("s", [
+					{ label: "A", value: "a" },
+					{ label: "B", value: "a" },
+				]),
 			RangeError,
 		);
-		const sel = stringSelectMenu("s", [{ label: "A", value: "a" }, { label: "B", value: "b" }], {
-			required: false,
-			minValues: 0,
-		});
+		const sel = stringSelectMenu(
+			"s",
+			[
+				{ label: "A", value: "a" },
+				{ label: "B", value: "b" },
+			],
+			{
+				required: false,
+				minValues: 0,
+			},
+		);
 		assert.equal(sel.min_values, 0);
 		assert.notEqual(sel.options![0].value, sel.options![1].value);
 
 		assert.throws(() => actionRow([]), RangeError);
-		assert.throws(() => radioGroup("r", [{ label: "OnlyOne", value: "1" }]), RangeError);
+		assert.throws(
+			() => radioGroup("r", [{ label: "OnlyOne", value: "1" }]),
+			RangeError,
+		);
 		assert.throws(() => checkboxGroup("c", []), RangeError);
 		assert.throws(() => modal("m", "Title", []), RangeError);
 		assert.throws(() => labelComponent("L", button("x", "y")), TypeError);
@@ -240,10 +305,17 @@ describe("Builders & CommandTree validation", () => {
 		assert.equal(m.components.length, 1);
 
 		assert.throws(
-			() => integerOption("n", "num", false, { minValue: Number.NaN, maxValue: 10 }),
+			() =>
+				integerOption("n", "num", false, {
+					minValue: Number.NaN,
+					maxValue: 10,
+				}),
 			TypeError,
 		);
-		const intOpt = integerOption("n", "num", false, { minValue: 1, maxValue: 10 });
+		const intOpt = integerOption("n", "num", false, {
+			minValue: 1,
+			maxValue: 10,
+		});
 		assert.equal(intOpt.min_value, 1);
 		assert.equal(intOpt.max_value, 10);
 
@@ -267,11 +339,15 @@ describe("Builders & CommandTree validation", () => {
 
 		const payload = buildDeployPayload([
 			{ data: slashCommand("ping", "Ping"), execute: async () => {} },
-			{ data: slashCommand("ping", "User Ping", undefined, { type: ApplicationCommandType.User }), execute: async () => {} },
+			{
+				data: slashCommand("ping", "User Ping", undefined, {
+					type: ApplicationCommandType.User,
+				}),
+				execute: async () => {},
+			},
 		]);
 		assert.equal(payload.length, 2);
 	});
-
 });
 
 describe("MemoryCache LRU & buildCustomId bounds", () => {
@@ -326,7 +402,11 @@ describe("Observability metrics & 401 circuit breaker", () => {
 		}) as unknown as {
 			ws: { readyState: number; send: (d: string) => void };
 			send: (p: { op: number; d?: unknown }) => boolean;
-			getMetrics: () => { outboundDrops: number; reconnects: number; fatalCloses: number };
+			getMetrics: () => {
+				outboundDrops: number;
+				reconnects: number;
+				fatalCloses: number;
+			};
 		};
 		shard.ws = { readyState: 1, send: () => {} };
 		for (let i = 0; i < 116; i++) {

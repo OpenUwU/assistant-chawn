@@ -171,8 +171,6 @@ export function textInput(
 			);
 		}
 		comp.max_length = rawMax;
-	} else if (comp.min_length !== undefined && comp.min_length > 0) {
-		comp.max_length = Math.min(4000, Math.max(1, comp.min_length));
 	}
 	if (config?.required !== undefined) comp.required = config.required;
 	validateComponentPayload(comp, "textInput");

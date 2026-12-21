@@ -226,10 +226,7 @@ describe("Shared message sanitizer and sendDM (D9/D12.6/D21/D25)", () => {
 					components: [
 						{
 							type: ComponentType.ActionRow,
-							components: [
-								button("dup", "A"),
-								button("dup", "B"),
-							],
+							components: [button("dup", "A"), button("dup", "B")],
 						},
 					] as any,
 				}),
@@ -244,9 +241,7 @@ describe("Shared message sanitizer and sendDM (D9/D12.6/D21/D25)", () => {
 							type: ComponentType.ActionRow,
 							components: [
 								button("mixed", "A"),
-								stringSelectMenu("select", [
-									{ label: "A", value: "a" },
-								]),
+								stringSelectMenu("select", [{ label: "A", value: "a" }]),
 							],
 						},
 					] as any,
@@ -333,14 +328,8 @@ describe("Strict builder and deploy validation (D7/D8/D19/D22/U5)", () => {
 		assert.throws(() => button("b", "B", Number.NaN), TypeError);
 		assert.throws(() => button("b", "B", 2.5), TypeError);
 		assert.throws(() => button("b", "B", { style: 99 }), TypeError);
-		assert.throws(
-			() => container([textDisplay("x")], Number.NaN),
-			TypeError,
-		);
-		assert.throws(
-			() => container([textDisplay("x")], 1.5),
-			TypeError,
-		);
+		assert.throws(() => container([textDisplay("x")], Number.NaN), TypeError);
+		assert.throws(() => container([textDisplay("x")], 1.5), TypeError);
 
 		assert.throws(
 			() => textInput("t", 1, { minLength: Number.NaN }),
@@ -354,14 +343,8 @@ describe("Strict builder and deploy validation (D7/D8/D19/D22/U5)", () => {
 			() => colorPicker("c", { defaultColor: Number.NaN }),
 			TypeError,
 		);
-		assert.throws(
-			() => fileUpload("f", { minValues: Number.NaN }),
-			TypeError,
-		);
-		assert.throws(
-			() => fileUpload("f", { maxValues: Number.NaN }),
-			TypeError,
-		);
+		assert.throws(() => fileUpload("f", { minValues: Number.NaN }), TypeError);
+		assert.throws(() => fileUpload("f", { maxValues: Number.NaN }), TypeError);
 		assert.throws(
 			() =>
 				checkboxGroup("c", [{ label: "A", value: "a" }], {
@@ -378,20 +361,16 @@ describe("Strict builder and deploy validation (D7/D8/D19/D22/U5)", () => {
 		);
 		assert.throws(
 			() =>
-				stringSelectMenu(
-					"s",
-					[{ label: "A", value: "a" }],
-					{ minValues: Number.NaN },
-				),
+				stringSelectMenu("s", [{ label: "A", value: "a" }], {
+					minValues: Number.NaN,
+				}),
 			TypeError,
 		);
 		assert.throws(
 			() =>
-				stringSelectMenu(
-					"s",
-					[{ label: "A", value: "a" }],
-					{ maxValues: Number.NaN },
-				),
+				stringSelectMenu("s", [{ label: "A", value: "a" }], {
+					maxValues: Number.NaN,
+				}),
 			TypeError,
 		);
 		assert.throws(
@@ -411,10 +390,7 @@ describe("Strict builder and deploy validation (D7/D8/D19/D22/U5)", () => {
 		assert.throws(() => userSelectMenu(""), TypeError);
 		assert.throws(() => textInput(""), TypeError);
 		assert.throws(() => checkbox(""), TypeError);
-		assert.throws(
-			() => menuActionItem("X", { customId: "" }),
-			TypeError,
-		);
+		assert.throws(() => menuActionItem("X", { customId: "" }), TypeError);
 		assert.throws(
 			() => menuActionItem("X", { style: 99, customId: "x" }),
 			TypeError,
@@ -637,7 +613,12 @@ describe("Interaction response state, authorization, and fallbacks (U1–U3/D14/
 					attempts += 1;
 					retryClient.calls.push(args);
 					if (attempts === 1) {
-						throw new HTTPError(403, "POST", "/callback", "Missing Permissions");
+						throw new HTTPError(
+							403,
+							"POST",
+							"/callback",
+							"Missing Permissions",
+						);
 					}
 				},
 			},
@@ -727,7 +708,7 @@ describe("Interaction response state, authorization, and fallbacks (U1–U3/D14/
 					ApplicationCommandOptionType.Attachment === 11
 						? (1 as any)
 						: (1 as any),
-					(0 as any),
+					0 as any,
 				],
 			}),
 			execute: async () => {},
@@ -749,10 +730,7 @@ describe("Interaction response state, authorization, and fallbacks (U1–U3/D14/
 		for (let index = 0; index < 5; index++) {
 			await followUp(interaction, client, { content: `followup ${index}` });
 		}
-		assert.deepEqual(
-			calls[0].args[2].allowed_mentions,
-			{ parse: [] },
-		);
+		assert.deepEqual(calls[0].args[2].allowed_mentions, { parse: [] });
 		await assert.rejects(
 			() => followUp(interaction, client, { content: "sixth" }),
 			RangeError,
@@ -775,8 +753,7 @@ describe("Interaction response state, authorization, and fallbacks (U1–U3/D14/
 			},
 		});
 		await assert.rejects(
-			() =>
-				followUp(retryInteraction, retryClient.client, { content: "fail" }),
+			() => followUp(retryInteraction, retryClient.client, { content: "fail" }),
 			/network error/,
 		);
 		for (let index = 0; index < 5; index++) {
@@ -821,11 +798,11 @@ describe("Interaction response state, authorization, and fallbacks (U1–U3/D14/
 		]);
 		await showModal(interaction, client, validModal);
 		assert.equal(calls.length, 1);
+		assert.equal(calls[0].args[2].type, InteractionResponseType.Modal);
 		assert.equal(
-			calls[0].args[2].type,
-			InteractionResponseType.Modal,
+			getInteractionResponseState(interaction).initialResponded,
+			true,
 		);
-		assert.equal(getInteractionResponseState(interaction).initialResponded, true);
 		const updateInteraction = makeInteraction();
 		await replyInteraction(updateInteraction, client, { content: "done" });
 		await assert.rejects(
@@ -997,7 +974,11 @@ describe("Interaction response state, authorization, and fallbacks (U1–U3/D14/
 
 		const unknownCommand = makeInteraction({
 			type: InteractionType.ApplicationCommand,
-			data: { name: "removed", type: ApplicationCommandType.ChatInput, options: [] },
+			data: {
+				name: "removed",
+				type: ApplicationCommandType.ChatInput,
+				options: [],
+			},
 		});
 		const unknownClient = makeFakeClient({
 			getInteractionHandler: () => undefined,
@@ -1075,7 +1056,10 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 		const previousOwners = process.env.OWNER_IDS;
 		process.env.OWNER_IDS = "";
 		try {
-			const failingUser = { ...makeInteraction().user, id: "cooldown-failing-user" };
+			const failingUser = {
+				...makeInteraction().user,
+				id: "cooldown-failing-user",
+			};
 			let failures = 0;
 			const failingCommand = {
 				data: slashCommand("cd_fail", "d"),
@@ -1097,22 +1081,36 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 			};
 
 			const first = await run(
-				makeInteraction({ type: InteractionType.ApplicationCommand, user: failingUser }),
+				makeInteraction({
+					type: InteractionType.ApplicationCommand,
+					user: failingUser,
+				}),
 			);
 			let second = await run(
-				makeInteraction({ type: InteractionType.ApplicationCommand, user: failingUser }),
+				makeInteraction({
+					type: InteractionType.ApplicationCommand,
+					user: failingUser,
+				}),
 			);
 			assert.equal(failures, 2);
-			let third = await run(
-				makeInteraction({ type: InteractionType.ApplicationCommand, user: failingUser }),
+			await run(
+				makeInteraction({
+					type: InteractionType.ApplicationCommand,
+					user: failingUser,
+				}),
 			);
 			assert.equal(failures, 3);
-			assert.ok(first.some((call) => call.kind === "editOriginalInteractionResponse"));
+			assert.ok(
+				first.some((call) => call.kind === "editOriginalInteractionResponse"),
+			);
 			assert.ok(
 				second.some((call) => call.kind === "editOriginalInteractionResponse"),
 			);
 
-			const successUser = { ...makeInteraction().user, id: "cooldown-success-user" };
+			const successUser = {
+				...makeInteraction().user,
+				id: "cooldown-success-user",
+			};
 			let successes = 0;
 			const successCommand = {
 				data: slashCommand("cd_ok", "d"),
@@ -1132,7 +1130,10 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 				return fake.calls;
 			};
 			const firstSuccess = await runSuccess(
-				makeInteraction({ type: InteractionType.ApplicationCommand, user: successUser }),
+				makeInteraction({
+					type: InteractionType.ApplicationCommand,
+					user: successUser,
+				}),
 			);
 			assert.equal(successes, 1);
 			assert.ok(
@@ -1144,7 +1145,10 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 				),
 			);
 			const secondSuccess = await runSuccess(
-				makeInteraction({ type: InteractionType.ApplicationCommand, user: successUser }),
+				makeInteraction({
+					type: InteractionType.ApplicationCommand,
+					user: successUser,
+				}),
 			);
 			assert.equal(successes, 1);
 			assert.equal(secondSuccess.length, 1);
@@ -1241,7 +1245,11 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 							name: "set",
 							type: ApplicationCommandOptionType.SubCommand,
 							options: [
-								{ name: "in", type: ApplicationCommandOptionType.String, value: "5m" },
+								{
+									name: "in",
+									type: ApplicationCommandOptionType.String,
+									value: "5m",
+								},
 								{
 									name: "message",
 									type: ApplicationCommandOptionType.String,
@@ -1274,6 +1282,10 @@ describe("Cooldown refund, per-client deployment, and registration guards (D11/D
 					setApplicationCommands: async (applicationId: string) => {
 						deployCalls.push(applicationId);
 						return [{ name: "test", id: "cmd-1" }];
+					},
+					// Keep the reminder scheduler tick away from real data.
+					sendDM: async () => {
+						throw new Error("reminders disabled in test");
 					},
 				},
 			});
@@ -1444,10 +1456,7 @@ describe("REST option validation, retries, exemption, and fetchJson limits (D1/D
 			offsetMs: 0,
 		});
 		try {
-			await assert.rejects(
-				() => rest.get("/channels/123/messages"),
-				HTTPError,
-			);
+			await assert.rejects(() => rest.get("/channels/123/messages"), HTTPError);
 			assert.equal(calls, 1);
 			const handlers = [...(rest as any).handlers.values()];
 			const handler = handlers.find((entry: any) =>
@@ -1492,13 +1501,7 @@ describe("REST option validation, retries, exemption, and fetchJson limits (D1/D
 	});
 
 	it("validates fetchJson maxBytes and enforces it", async () => {
-		for (const invalid of [
-			Number.NaN,
-			Number.POSITIVE_INFINITY,
-			-1,
-			0,
-			1.5,
-		]) {
+		for (const invalid of [Number.NaN, Number.POSITIVE_INFINITY, -1, 0, 1.5]) {
 			await assert.rejects(
 				() => fetchJson("https://example.com", {}, 1000, invalid),
 				RangeError,

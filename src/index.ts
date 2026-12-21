@@ -10,7 +10,7 @@ import { loadCommands } from "./commands/index.js";
 import { BotClient } from "./discord/client.js";
 import { loadEvents } from "./events/index.js";
 import { loadInteractionHandlers } from "./interactions/index.js";
-import { flushAllDbs } from "./lib/db.js";
+import { flushAllDbs, flushDbs } from "./lib/db.js";
 import { stopReminderScheduler } from "./lib/reminders.js";
 import { logger } from "./utils/logger.js";
 
@@ -45,6 +45,9 @@ async function bootstrap(): Promise<void> {
 		loadInteractionHandlers(),
 		loadEvents(),
 	]);
+	if (!events.some((event) => event.name === "INTERACTION_CREATE")) {
+		throw new Error("INTERACTION_CREATE event failed to load");
+	}
 
 	for (const cmd of commands) {
 		client.registerCommand(cmd);
@@ -94,7 +97,7 @@ process.on("uncaughtException", (err) => {
 		`Uncaught exception: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
 	);
 	try {
-		flushAllDbs();
+		flushDbs();
 	} catch (flushErr) {
 		logger.error(
 			`Failed to flush databases after uncaught exception: ${flushErr}`,
@@ -104,7 +107,7 @@ process.on("uncaughtException", (err) => {
 
 process.on("beforeExit", () => {
 	try {
-		flushAllDbs();
+		flushDbs();
 	} catch (err) {
 		logger.error(`Failed to flush databases before exit: ${err}`);
 	}
