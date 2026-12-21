@@ -5,25 +5,27 @@
  * github.com/openUwU/assistant-chawn
  */
 
+const TOKEN_PATH_RE = /\/(webhooks|interactions)\/(\d+)\/([^/?]+)/g;
+
+/**
+ * Redact webhook and interaction tokens from REST paths before logging or attaching to errors.
+ */
+export function redactPath(path: string): string {
+	return path.replace(TOKEN_PATH_RE, "/$1/$2/[REDACTED]");
+}
+
 export class HTTPError extends Error {
 	readonly status: number;
 	readonly method: string;
 	readonly path: string;
-	readonly rawBody: string;
 
-	constructor(
-		status: number,
-		method: string,
-		path: string,
-		rawBody: string,
-		message?: string,
-	) {
-		super(message ?? `HTTP ${status} on ${method} ${path} - ${rawBody}`);
+	constructor(status: number, method: string, path: string, message?: string) {
+		const safePath = redactPath(path);
+		super(message ?? `HTTP ${status} on ${method} ${safePath}`);
 		this.name = "HTTPError";
 		this.status = status;
 		this.method = method;
-		this.path = path;
-		this.rawBody = rawBody;
+		this.path = safePath;
 	}
 }
 
@@ -35,7 +37,6 @@ export class DiscordAPIError extends HTTPError {
 		status: number,
 		method: string,
 		path: string,
-		rawBody: string,
 		code: number,
 		apiMessage: string,
 		errors?: unknown,
@@ -44,11 +45,17 @@ export class DiscordAPIError extends HTTPError {
 			status,
 			method,
 			path,
-			rawBody,
 			`Discord API error: ${status} (${code}) ${apiMessage}`,
 		);
 		this.name = "DiscordAPIError";
 		this.code = code;
 		this.errors = errors;
+	}
+}
+
+export class RateLimitQueueError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "RateLimitQueueError";
 	}
 }

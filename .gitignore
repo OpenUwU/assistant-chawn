@@ -1,7 +1,7 @@
 node_modules/
 data/db/
+data/cache/
 bread/
 dist/
 .env
 *.log
-package-lock.json

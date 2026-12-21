@@ -12,12 +12,14 @@ import { MessageFlags } from "../../discord/types.js";
 import { resolveLocale, t } from "../../lib/i18n.js";
 import {
 	editReply,
+	getInteractionAuthorization,
 	getInteractionUser,
 	parseCustomId,
 	replyExpiredInteraction,
 	replyInteraction,
 } from "../../lib/interactions.js";
 import { errorContainer } from "../../utils/components.js";
+import { logger } from "../../utils/logger.js";
 import { getExpiredMsg, replyEphemeralError } from "../helpers.js";
 import type { InteractionHandler } from "../types.js";
 
@@ -47,14 +49,19 @@ const setupDmVerifyHandler: InteractionHandler = async (
 		return;
 	}
 
-	let ok: boolean;
+	const authorization = getInteractionAuthorization(interaction);
+	let ok = false;
+	let noticeKey = "config.setup.dmVerifyFailed";
 	try {
 		await client.rest.sendDM(user.id, {
 			content: t(locale, "config.setup.dmTestMessage"),
 		});
 		ok = true;
-	} catch {
-		ok = false;
+		noticeKey = "config.setup.dmVerifySuccess";
+	} catch (err) {
+		logger.warn(
+			`DM verification failed for user ${user.id} (context=${String(interaction.context ?? "unknown")}, userInstallOnly=${authorization.isUserInstallOnly}): ${(err as Error).message}`,
+		);
 	}
 
 	setUserDmEnabled(user.id, ok);
@@ -63,10 +70,7 @@ const setupDmVerifyHandler: InteractionHandler = async (
 		components: [
 			buildSetupPanel(user.id, locale, client.applicationId, {
 				ok,
-				text: t(
-					locale,
-					ok ? "config.setup.dmVerifySuccess" : "config.setup.dmVerifyFailed",
-				),
+				text: t(locale, noticeKey),
 			}),
 		],
 		flags: MessageFlags.IsComponentsV2,

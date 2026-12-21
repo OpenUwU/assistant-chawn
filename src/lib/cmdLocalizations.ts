@@ -12,6 +12,7 @@ import type {
 	ApplicationCommandOption,
 	RESTPostAPIApplicationCommandsJSONBody,
 } from "../discord/types.js";
+import { logger } from "../utils/logger.js";
 import { LOCALES_DIR } from "./i18n.js";
 
 interface LocalizedMeta {
@@ -27,13 +28,22 @@ interface CommandLocaleBundle {
 
 const NON_EN_LOCALES = ["es", "fr", "pt", "de", "ja", "hi"] as const;
 
+function loadCommandLocaleBundle(
+	lang: Exclude<SupportedLocale, "en">,
+): CommandLocaleBundle {
+	const filePath = join(LOCALES_DIR, lang, "commands.json");
+	try {
+		return JSON.parse(readFileSync(filePath, "utf8")) as CommandLocaleBundle;
+	} catch (err) {
+		logger.error(
+			`Failed to load command localizations for "${lang}": ${(err as Error).message}`,
+		);
+		return { commands: {}, options: {}, choices: {} };
+	}
+}
+
 const BUNDLES = Object.fromEntries(
-	NON_EN_LOCALES.map((lang) => [
-		lang,
-		JSON.parse(
-			readFileSync(join(LOCALES_DIR, lang, "commands.json"), "utf8"),
-		) as CommandLocaleBundle,
-	]),
+	NON_EN_LOCALES.map((lang) => [lang, loadCommandLocaleBundle(lang)]),
 ) as Record<Exclude<SupportedLocale, "en">, CommandLocaleBundle>;
 
 const DISCORD_LOCALES: Record<
@@ -48,6 +58,15 @@ const DISCORD_LOCALES: Record<
 	hi: ["hi"],
 };
 
+// Cut on a code point so an emoji is never split into a broken half.
+function sliceSafe(value: string, maxLen: number): string {
+	if (value.length <= maxLen) return value;
+	let end = maxLen;
+	const code = value.charCodeAt(end - 1);
+	if (code >= 0xd800 && code <= 0xdbff) end -= 1;
+	return value.slice(0, end);
+}
+
 function buildLocMap(
 	getter: (bundle: CommandLocaleBundle) => string | undefined,
 	maxLen: number,
@@ -58,7 +77,7 @@ function buildLocMap(
 	for (const lang of ["es", "fr", "pt", "de", "ja", "hi"] as const) {
 		const raw = getter(BUNDLES[lang]);
 		if (!raw) continue;
-		const normalized = (lowercase ? raw.toLowerCase() : raw).slice(0, maxLen);
+		const normalized = sliceSafe(lowercase ? raw.toLowerCase() : raw, maxLen);
 		if (!normalized) continue;
 		for (const discordLoc of DISCORD_LOCALES[lang]) {
 			out[discordLoc] = normalized;

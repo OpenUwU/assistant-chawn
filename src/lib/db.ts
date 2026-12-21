@@ -23,6 +23,12 @@ export function flushAllDbs(): void {
 	activeDbs.length = 0;
 }
 
+export function flushDbs(): void {
+	for (const db of [...activeDbs]) {
+		db.flush();
+	}
+}
+
 /**
  * File-based atomic JSON database.
  * Loads once into a plain JS object in RAM and flushes dirty tables atomically.

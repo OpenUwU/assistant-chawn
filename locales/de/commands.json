@@ -647,6 +647,14 @@
 		"utility.slugify": {
 			"name": "slugify",
 			"description": "Beliebigen Text in einen sauberen URL-Slug umwandeln."
+		},
+		"media.pfp": {
+			"name": "pfp",
+			"description": "Hole 10 zufällige Pinterest-Profilbilder für einen Stil."
+		},
+		"media.banner": {
+			"name": "banner",
+			"description": "Hole 10 zufällige Pinterest-Banner für einen Stil."
 		}
 	},
 	"options": {
@@ -945,6 +953,10 @@
 		"updated": {
 			"name": "aktualisiert",
 			"description": "Aktualisierter Text zum Vergleichen"
+		},
+		"style": {
+			"name": "stil",
+			"description": "Stil/Kategorie (50 verfügbar)"
 		}
 	},
 	"choices": {

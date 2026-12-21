@@ -11,18 +11,75 @@ import {
 	type APIMessageComponent,
 } from "../types/components.js";
 import type { APIModalInteractionResponseCallbackData } from "../types/interactions.js";
-import { nonEmptyText, truncate } from "./utils.js";
+import {
+	clampFiniteInt,
+	requireFiniteInt,
+	requireNonEmptyId,
+	truncate,
+	validateFileTypes,
+} from "./utils.js";
+import { validateComponentPayload, validateModalData } from "./validate.js";
+
+const MODAL_TOP_LEVEL_TYPES = new Set<number>([
+	ComponentType.ActionRow,
+	ComponentType.TextDisplay,
+	ComponentType.Label,
+]);
+
+const LABEL_CHILD_TYPES = new Set<number>([
+	ComponentType.TextInput,
+	ComponentType.StringSelect,
+	ComponentType.UserSelect,
+	ComponentType.RoleSelect,
+	ComponentType.MentionableSelect,
+	ComponentType.ChannelSelect,
+	ComponentType.FileUpload,
+	ComponentType.RadioGroup,
+	ComponentType.CheckboxGroup,
+	ComponentType.Checkbox,
+	ComponentType.ColorPicker,
+]);
 
 export function modal(
 	customId: string,
 	title: string,
 	components: APIMessageComponent[],
 ): APIModalInteractionResponseCallbackData {
-	return {
-		custom_id: truncate(customId, 100),
-		title: nonEmptyText(title, "Modal", 45),
-		components: components.slice(0, 5),
+	if (typeof customId !== "string") {
+		throw new TypeError("modal: customId must be a string.");
+	}
+	if (typeof title !== "string") {
+		throw new TypeError("modal: title must be a string.");
+	}
+	if (!Array.isArray(components)) {
+		throw new TypeError("modal: components must be an array.");
+	}
+	if (components.length < 1 || components.length > 5) {
+		throw new RangeError(
+			"modal: must contain 1-5 top-level ActionRow, TextDisplay, or Label components.",
+		);
+	}
+	for (const [index, comp] of components.entries()) {
+		if (!comp || !MODAL_TOP_LEVEL_TYPES.has(comp.type)) {
+			throw new TypeError(
+				`modal: component at index ${index} (type ${String(comp?.type)}) is not allowed at the top level.`,
+			);
+		}
+	}
+	const trimmedTitle = title.trim();
+	if (!trimmedTitle) {
+		throw new TypeError("modal: title must be a non-empty string.");
+	}
+	if (trimmedTitle.length > 45) {
+		throw new RangeError("modal: title must be at most 45 characters.");
+	}
+	const result: APIModalInteractionResponseCallbackData = {
+		custom_id: requireNonEmptyId(customId, "modal"),
+		title: trimmedTitle,
+		components,
 	};
+	validateModalData(result);
+	return result;
 }
 
 export function labelComponent(
@@ -30,9 +87,24 @@ export function labelComponent(
 	component: APIMessageComponent,
 	description?: string,
 ): APIMessageComponent {
+	if (!component || !LABEL_CHILD_TYPES.has(component.type)) {
+		throw new TypeError(
+			`labelComponent: child type ${String(component?.type)} is not allowed inside a Label.`,
+		);
+	}
+	validateComponentPayload(component, "labelComponent");
+	const trimmedLabel = label.trim();
+	if (!trimmedLabel) {
+		throw new TypeError("labelComponent: label must be a non-empty string.");
+	}
+	if (trimmedLabel.length > 45) {
+		throw new RangeError(
+			"labelComponent: label must be at most 45 characters.",
+		);
+	}
 	const comp: APIMessageComponent = {
 		type: ComponentType.Label,
-		label: nonEmptyText(label, "Field", 45),
+		label: trimmedLabel,
 		component,
 	};
 	if (description !== undefined && description.trim().length > 0) {
@@ -52,29 +124,56 @@ export function textInput(
 		required?: boolean;
 	},
 ): APIMessageComponent {
+	const styleInt = requireFiniteInt(style, "textInput: style");
+	if (
+		styleInt !== TextInputStyle.Short &&
+		styleInt !== TextInputStyle.Paragraph
+	) {
+		throw new TypeError(
+			`textInput: invalid style ${styleInt}; expected 1 (Short) or 2 (Paragraph).`,
+		);
+	}
 	const comp: APIMessageComponent = {
 		type: ComponentType.TextInput,
-		custom_id: truncate(customId, 100),
-		style:
-			style === TextInputStyle.Paragraph
-				? TextInputStyle.Paragraph
-				: TextInputStyle.Short,
+		custom_id: requireNonEmptyId(customId, "textInput"),
+		style: styleInt,
 	};
-	if (config?.value !== undefined) comp.value = truncate(config.value, 4000);
+	if (config?.value !== undefined) {
+		if (typeof config.value !== "string") {
+			throw new TypeError("textInput: value must be a string.");
+		}
+		comp.value = truncate(config.value, 4000);
+	}
 	if (config?.placeholder !== undefined) {
+		if (typeof config.placeholder !== "string") {
+			throw new TypeError("textInput: placeholder must be a string.");
+		}
 		comp.placeholder = truncate(config.placeholder, 100);
 	}
 	if (config?.minLength !== undefined) {
-		comp.min_length = Math.max(0, Math.min(4000, Math.trunc(config.minLength)));
+		comp.min_length = clampFiniteInt(
+			config.minLength,
+			0,
+			4000,
+			"textInput: minLength",
+		);
 	}
 	if (config?.maxLength !== undefined) {
-		const maxLen = Math.max(1, Math.min(4000, Math.trunc(config.maxLength)));
-		comp.max_length =
-			comp.min_length !== undefined
-				? Math.max(comp.min_length, maxLen)
-				: maxLen;
+		const rawMax = requireFiniteInt(config.maxLength, "textInput: maxLength");
+		if (rawMax < 1 || rawMax > 4000) {
+			throw new RangeError(
+				`textInput: maxLength must be between 1 and 4000 (got ${rawMax}).`,
+			);
+		}
+		if (comp.min_length !== undefined && rawMax < comp.min_length) {
+			throw new RangeError(
+				`textInput: maxLength (${rawMax}) must be >= minLength (${comp.min_length}).`,
+			);
+		}
+		comp.max_length = rawMax;
 	}
 	if (config?.required !== undefined) comp.required = config.required;
+	validateComponentPayload(comp, "textInput");
 	return comp;
 }
 
@@ -87,17 +186,20 @@ export function colorPicker(
 ): APIMessageComponent {
 	const comp: APIMessageComponent = {
 		type: ComponentType.ColorPicker,
-		custom_id: truncate(customId, 100),
+		custom_id: requireNonEmptyId(customId, "colorPicker"),
 	};
 	if (config?.defaultColor !== undefined) {
-		comp.default = Math.max(
+		comp.default = clampFiniteInt(
+			config.defaultColor,
 			0x000000,
-			Math.min(0xffffff, Math.trunc(config.defaultColor)),
+			0xffffff,
+			"colorPicker: defaultColor",
 		);
 	}
 	if (config?.required !== undefined) {
 		comp.required = config.required;
 	}
+	validateComponentPayload(comp, "colorPicker");
 	return comp;
 }
 
@@ -112,28 +214,38 @@ export function fileUpload(
 ): APIMessageComponent {
 	const comp: APIMessageComponent = {
 		type: ComponentType.FileUpload,
-		custom_id: truncate(customId, 100),
+		custom_id: requireNonEmptyId(customId, "fileUpload"),
 	};
 	const minFloor = config?.required === false ? 0 : 1;
 	if (config?.minValues !== undefined) {
-		comp.min_values = Math.max(
+		comp.min_values = clampFiniteInt(
+			config.minValues,
 			minFloor,
-			Math.min(10, Math.trunc(config.minValues)),
+			10,
+			"fileUpload: minValues",
 		);
 	}
 	if (config?.maxValues !== undefined) {
 		const minV = comp.min_values ?? minFloor;
-		comp.max_values = Math.max(
-			minV,
-			Math.min(10, Math.trunc(config.maxValues)),
-		);
+		const rawMax = requireFiniteInt(config.maxValues, "fileUpload: maxValues");
+		if (rawMax < minV) {
+			throw new RangeError(
+				`fileUpload: maxValues (${rawMax}) must be >= minValues (${minV}).`,
+			);
+		}
+		comp.max_values = clampFiniteInt(rawMax, 1, 10, "fileUpload: maxValues");
 	} else if (comp.min_values !== undefined && comp.min_values > 1) {
 		comp.max_values = comp.min_values;
 	}
 	if (config?.required !== undefined) comp.required = config.required;
-	if (config?.fileTypes && config.fileTypes.length > 0) {
-		comp.file_types = config.fileTypes.slice(0, 10);
+	if (config?.fileTypes !== undefined) {
+		const fileTypes = validateFileTypes(
+			config.fileTypes,
+			"fileUpload: fileTypes",
+		);
+		if (fileTypes.length > 0) comp.file_types = fileTypes;
 	}
+	validateComponentPayload(comp, "fileUpload");
 	return comp;
 }
 
@@ -149,19 +261,81 @@ export function radioGroup(
 	options: GroupOptionConfig[],
 	required?: boolean,
 ): APIMessageComponent {
-	const comp: APIMessageComponent = {
-		type: ComponentType.RadioGroup,
-		custom_id: truncate(customId, 100),
-		options: options.slice(0, 10).map((opt, idx) => ({
-			label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
-			value: truncate(opt.value || `option_${idx}`, 100),
-			...(opt.description && opt.description.trim().length > 0
-				? { description: truncate(opt.description, 100) }
+	if (!Array.isArray(options)) {
+		throw new TypeError("radioGroup: options must be an array.");
+	}
+	if (options.length < 2 || options.length > 10) {
+		throw new RangeError(
+			`radioGroup: "${String(customId)}" requires 2-10 options.`,
+		);
+	}
+	const seenValues = new Set<string>();
+	const mapped = options.map((opt, idx) => {
+		if (!opt || typeof opt !== "object") {
+			throw new TypeError(
+				`radioGroup: option at index ${idx} must be an object.`,
+			);
+		}
+		if (typeof opt.label !== "string") {
+			throw new TypeError(
+				`radioGroup: option at index ${idx} label must be a string.`,
+			);
+		}
+		if (typeof opt.value !== "string") {
+			throw new TypeError(
+				`radioGroup: option at index ${idx} value must be a string.`,
+			);
+		}
+		if (opt.label.trim().length === 0 || opt.label.length > 100) {
+			throw new RangeError(
+				`radioGroup: option at index ${idx} label must be 1-100 characters.`,
+			);
+		}
+		if (opt.value.length === 0 || opt.value.length > 100) {
+			throw new RangeError(
+				`radioGroup: option at index ${idx} value must be 1-100 characters.`,
+			);
+		}
+		if (seenValues.has(opt.value)) {
+			throw new RangeError(
+				`radioGroup: duplicate option value "${opt.value}".`,
+			);
+		}
+		seenValues.add(opt.value);
+		if (opt.description !== undefined && typeof opt.description !== "string") {
+			throw new TypeError(
+				`radioGroup: option at index ${idx} description must be a string.`,
+			);
+		}
+		if (opt.description !== undefined && opt.description.length > 100) {
+			throw new RangeError(
+				`radioGroup: option at index ${idx} description must be at most 100 characters.`,
+			);
+		}
+		if (opt.default !== undefined && typeof opt.default !== "boolean") {
+			throw new TypeError(
+				`radioGroup: option at index ${idx} default must be a boolean.`,
+			);
+		}
+		return {
+			label: opt.label,
+			value: opt.value,
+			...(opt.description !== undefined
+				? { description: opt.description }
 				: {}),
 			...(opt.default !== undefined ? { default: opt.default } : {}),
-		})),
+		};
+	});
+	if (required !== undefined && typeof required !== "boolean") {
+		throw new TypeError("radioGroup: required must be a boolean.");
+	}
+	const comp: APIMessageComponent = {
+		type: ComponentType.RadioGroup,
+		custom_id: requireNonEmptyId(customId, "radioGroup"),
+		options: mapped,
 	};
 	if (required !== undefined) comp.required = required;
+	validateComponentPayload(comp, "radioGroup");
 	return comp;
 }
 
@@ -174,34 +348,108 @@ export function checkboxGroup(
 		required?: boolean;
 	},
 ): APIMessageComponent {
-	const mapped = options.slice(0, 10).map((opt, idx) => ({
-		label: nonEmptyText(opt.label, `Option ${idx + 1}`, 100),
-		value: truncate(opt.value || `option_${idx}`, 100),
-		...(opt.description && opt.description.trim().length > 0
-			? { description: truncate(opt.description, 100) }
-			: {}),
-		...(opt.default !== undefined ? { default: opt.default } : {}),
-	}));
+	if (!Array.isArray(options)) {
+		throw new TypeError("checkboxGroup: options must be an array.");
+	}
+	if (options.length < 1 || options.length > 10) {
+		throw new RangeError(
+			`checkboxGroup: "${String(customId)}" requires 1-10 options.`,
+		);
+	}
+	const seenValues = new Set<string>();
+	const mapped = options.map((opt, idx) => {
+		if (!opt || typeof opt !== "object") {
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} must be an object.`,
+			);
+		}
+		if (typeof opt.label !== "string") {
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} label must be a string.`,
+			);
+		}
+		if (typeof opt.value !== "string") {
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} value must be a string.`,
+			);
+		}
+		if (opt.label.trim().length === 0 || opt.label.length > 100) {
+			throw new RangeError(
+				`checkboxGroup: option at index ${idx} label must be 1-100 characters.`,
+			);
+		}
+		if (opt.value.length === 0 || opt.value.length > 100) {
+			throw new RangeError(
+				`checkboxGroup: option at index ${idx} value must be 1-100 characters.`,
+			);
+		}
+		if (seenValues.has(opt.value)) {
+			throw new RangeError(
+				`checkboxGroup: duplicate option value "${opt.value}".`,
+			);
+		}
+		seenValues.add(opt.value);
+		if (opt.description !== undefined && typeof opt.description !== "string") {
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} description must be a string.`,
+			);
+		}
+		if (opt.description !== undefined && opt.description.length > 100) {
+			throw new RangeError(
+				`checkboxGroup: option at index ${idx} description must be at most 100 characters.`,
+			);
+		}
+		if (opt.default !== undefined && typeof opt.default !== "boolean") {
+			throw new TypeError(
+				`checkboxGroup: option at index ${idx} default must be a boolean.`,
+			);
+		}
+		return {
+			label: opt.label,
+			value: opt.value,
+			...(opt.description !== undefined
+				? { description: opt.description }
+				: {}),
+			...(opt.default !== undefined ? { default: opt.default } : {}),
+		};
+	});
 	const comp: APIMessageComponent = {
 		type: ComponentType.CheckboxGroup,
-		custom_id: truncate(customId, 100),
+		custom_id: requireNonEmptyId(customId, "checkboxGroup"),
 		options: mapped,
 	};
-	const maxCap = Math.max(1, mapped.length);
+	const maxCap = mapped.length;
+	const minFloor = config?.required === false ? 0 : 1;
 	if (config?.minValues !== undefined) {
-		comp.min_values = Math.max(
-			0,
-			Math.min(maxCap, Math.trunc(config.minValues)),
+		comp.min_values = clampFiniteInt(
+			config.minValues,
+			minFloor,
+			maxCap,
+			"checkboxGroup: minValues",
 		);
 	}
 	if (config?.maxValues !== undefined) {
-		const minV = comp.min_values ?? 1;
-		comp.max_values = Math.max(
-			minV,
-			Math.min(maxCap, Math.trunc(config.maxValues)),
+		const minV = Math.max(minFloor, comp.min_values ?? minFloor);
+		const rawMax = requireFiniteInt(
+			config.maxValues,
+			"checkboxGroup: maxValues",
 		);
+		if (rawMax < minV) {
+			throw new RangeError(
+				`checkboxGroup: maxValues (${rawMax}) must be >= minValues (${minV}).`,
+			);
+		}
+		comp.max_values = clampFiniteInt(
+			rawMax,
+			minV,
+			maxCap,
+			"checkboxGroup: maxValues",
+		);
+	} else if (comp.min_values !== undefined && comp.min_values > 1) {
+		comp.max_values = comp.min_values;
 	}
 	if (config?.required !== undefined) comp.required = config.required;
+	validateComponentPayload(comp, "checkboxGroup");
 	return comp;
 }
 
@@ -209,9 +457,14 @@ export function checkbox(
 	customId: string,
 	defaultChecked = false,
 ): APIMessageComponent {
-	return {
+	if (typeof defaultChecked !== "boolean") {
+		throw new TypeError("checkbox: defaultChecked must be a boolean.");
+	}
+	const comp: APIMessageComponent = {
 		type: ComponentType.Checkbox,
-		custom_id: truncate(customId, 100),
+		custom_id: requireNonEmptyId(customId, "checkbox"),
 		default: defaultChecked,
 	};
+	validateComponentPayload(comp, "checkbox");
+	return comp;
 }

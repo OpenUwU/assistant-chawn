@@ -37,17 +37,45 @@ function collectFiles(
 	return results;
 }
 
-export async function loadModulesFromDir<T = Record<string, unknown>>(
+export interface LoadedModuleWithSource<T> {
+	file: string;
+	module: T;
+}
+
+export async function loadModulesWithSourcesFromDir<
+	T = Record<string, unknown>,
+>(
 	callerMetaUrl: string,
 	options: { recursive?: boolean } = {},
-): Promise<T[]> {
+): Promise<LoadedModuleWithSource<T>[]> {
 	const callerPath = fileURLToPath(callerMetaUrl);
 	const dir = dirname(callerPath);
 	const targetExt = extname(callerPath) || ".js";
 	const files = collectFiles(dir, targetExt, options.recursive ?? false);
 
-	const modules = await Promise.all(
-		files.map((file) => import(pathToFileURL(file).href) as Promise<T>),
+	const results = await Promise.allSettled(
+		files.map(async (file) => ({
+			file,
+			module: (await import(pathToFileURL(file).href)) as T,
+		})),
 	);
-	return modules;
+
+	const loaded: LoadedModuleWithSource<T>[] = [];
+	for (let i = 0; i < results.length; i++) {
+		const res = results[i];
+		if (res.status === "fulfilled") {
+			loaded.push(res.value);
+		} else {
+			console.error(`Failed to load module ${files[i]}:`, res.reason);
+		}
+	}
+	return loaded;
+}
+
+export async function loadModulesFromDir<T = Record<string, unknown>>(
+	callerMetaUrl: string,
+	options: { recursive?: boolean } = {},
+): Promise<T[]> {
+	const loaded = await loadModulesWithSourcesFromDir<T>(callerMetaUrl, options);
+	return loaded.map((entry) => entry.module);
 }

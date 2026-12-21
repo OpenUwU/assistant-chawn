@@ -13,10 +13,9 @@ import { logger } from "../utils/logger.js";
 
 const event: BotEvent<"READY"> = {
 	name: "READY",
-	once: true,
 	execute: async (data: APIReadyDispatch, client: BotClient) => {
 		client.user = data.user;
-		client.readyTimestamp = Date.now();
+		client.readyTimestamp ??= Date.now();
 		if (data.application?.id) {
 			client.applicationId = data.application.id;
 		}
@@ -29,20 +28,23 @@ const event: BotEvent<"READY"> = {
 			status: "online",
 		});
 
-		const payload = client.getDeployPayload();
-		try {
-			logger.info(`Deploying ${payload.length} global command(s)...`);
-			const deployed = await client.rest.setApplicationCommands(
-				client.applicationId,
-				payload,
-			);
-			client.commandIds.clear();
-			for (const cmd of deployed) {
-				client.commandIds.set(cmd.name, cmd.id);
+		if (!client.commandsDeployed) {
+			try {
+				const payload = client.getDeployPayload();
+				logger.info(`Deploying ${payload.length} global command(s)...`);
+				const deployed = await client.rest.setApplicationCommands(
+					client.applicationId,
+					payload,
+				);
+				client.commandIds.clear();
+				for (const cmd of deployed) {
+					client.commandIds.set(cmd.name, cmd.id);
+				}
+				client.commandsDeployed = true;
+				logger.info("Commands deployed.");
+			} catch (err) {
+				logger.error(`Deploy failed: ${err}`);
 			}
-			logger.info("Commands deployed.");
-		} catch (err) {
-			logger.error(`Deploy failed: ${err}`);
 		}
 	},
 };

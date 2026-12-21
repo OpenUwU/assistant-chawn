@@ -365,7 +365,8 @@
 		"title": "正規表現テスト",
 		"invalid": "無効な正規表現: `{error}`",
 		"matchCount": "{count} 件一致",
-		"noMatches": "一致しませんでした。"
+		"noMatches": "一致しませんでした。",
+		"timedOut": "パターンの実行に時間がかかりすぎました。簡略化して再度お試しください。"
 	},
 	"cron": {
 		"title": "Cron スケジュール",

@@ -10,7 +10,7 @@ import { loadCommands } from "./commands/index.js";
 import { BotClient } from "./discord/client.js";
 import { loadEvents } from "./events/index.js";
 import { loadInteractionHandlers } from "./interactions/index.js";
-import { flushAllDbs } from "./lib/db.js";
+import { flushAllDbs, flushDbs } from "./lib/db.js";
 import { stopReminderScheduler } from "./lib/reminders.js";
 import { logger } from "./utils/logger.js";
 
@@ -30,11 +30,24 @@ async function bootstrap(): Promise<void> {
 	const client = new BotClient(token, applicationId);
 	activeClient = client;
 
+	client.on("error", (err) => {
+		logger.error(
+			`Fatal gateway error; shutting down: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
+		);
+		stopReminderScheduler();
+		client.close();
+		flushAllDbs();
+		process.exit(1);
+	});
+
 	const [commands, interactionHandlers, events] = await Promise.all([
 		loadCommands(),
 		loadInteractionHandlers(),
 		loadEvents(),
 	]);
+	if (!events.some((event) => event.name === "INTERACTION_CREATE")) {
+		throw new Error("INTERACTION_CREATE event failed to load");
+	}
 
 	for (const cmd of commands) {
 		client.registerCommand(cmd);
@@ -76,6 +89,29 @@ function shutdown(signal: string): void {
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
+
+// Last line of defence: keep the bot alive and save pending writes. The
+// offending task is already gone, so the gateway and timers keep running.
+process.on("uncaughtException", (err) => {
+	logger.error(
+		`Uncaught exception: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
+	);
+	try {
+		flushDbs();
+	} catch (flushErr) {
+		logger.error(
+			`Failed to flush databases after uncaught exception: ${flushErr}`,
+		);
+	}
+});
+
+process.on("beforeExit", () => {
+	try {
+		flushDbs();
+	} catch (err) {
+		logger.error(`Failed to flush databases before exit: ${err}`);
+	}
+});
 
 bootstrap().catch((err) => {
 	logger.error(`Fatal error during bootstrap: ${err}`);

@@ -6,7 +6,6 @@
  */
 
 import { TypedEventEmitter } from "../core/EventEmitter.js";
-import { ShardManager } from "../gateway/ShardManager.js";
 import { WebSocketShard } from "../gateway/WebSocketShard.js";
 import { DiscordREST, type RESTOptions } from "../rest/REST.js";
 import type { APIUser } from "../types/entities.js";
@@ -21,61 +20,39 @@ export interface DiscordClientOptions {
 	applicationId?: string;
 	intents?: number;
 	presence?: GatewayPresence;
-	shards?: number | "auto";
+	largeThreshold?: number;
 	rest?: Partial<RESTOptions>;
-	keepAlive?: boolean;
 }
 
 /**
- * Pure, framework-agnostic Discord client composing REST and Gateway/ShardManager
+ * Pure, framework-agnostic Discord client composing REST and Gateway
  * with typed dispatch events and automatic READY state tracking.
  */
 export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 	readonly rest: DiscordREST;
-	private readonly singleGateway?: WebSocketShard;
-	readonly shardManager?: ShardManager;
+	readonly gateway: WebSocketShard;
 	applicationId: string;
 	user: APIUser | null = null;
 	readyTimestamp: number | null = null;
-	private readonly useKeepAlive: boolean;
 
 	constructor(options: DiscordClientOptions) {
 		super();
 		this.applicationId = options.applicationId ?? "";
-		this.useKeepAlive = options.keepAlive ?? true;
 		this.rest = new DiscordREST({
 			token: options.token,
 			...options.rest,
 		});
 
-		const intents = options.intents ?? 0;
-		if (options.shards !== undefined && options.shards !== 1) {
-			this.shardManager = new ShardManager({
-				token: options.token,
-				intents,
-				shardCount: options.shards,
-				presence: options.presence,
-				getGatewayBot: () => this.rest.getGatewayBot(),
-				onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
-			});
-			this.shardManager.on("error", (err) => this.emit("error", err));
-		} else {
-			this.singleGateway = new WebSocketShard({
-				token: options.token,
-				intents,
-				presence: options.presence,
-				getGatewayUrl: () => this.rest.getGateway(),
-				onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
-			});
-			this.singleGateway.on("error", (err) => this.emit("error", err));
-		}
-	}
-
-	get gateway(): WebSocketShard {
-		if (this.singleGateway) return this.singleGateway;
-		const first = this.shardManager?.shards.get(0);
-		if (first) return first;
-		throw new Error("Gateway shard not initialized yet; call connect() first.");
+		this.gateway = new WebSocketShard({
+			token: options.token,
+			intents: options.intents ?? 0,
+			presence: options.presence,
+			largeThreshold: options.largeThreshold,
+			getGatewayUrl: () => this.rest.getGateway(),
+			onDispatch: (evt, data) => this.handleGatewayDispatch(evt, data),
+		});
+		this.gateway.on("error", (err) => this.emit("error", err));
+		this.gateway.on("closed", (info) => this.emit("closed", info));
 	}
 
 	private handleReady(ready: APIReadyDispatch): void {
@@ -98,40 +75,23 @@ export class DiscordClient extends TypedEventEmitter<GatewayDispatchEvents> {
 	}
 
 	get wsPing(): number {
-		return this.shardManager
-			? this.shardManager.wsPing
-			: (this.singleGateway?.wsPing ?? -1);
+		return this.gateway.wsPing;
 	}
 
 	getPing(): number {
-		return this.wsPing;
+		return this.gateway.wsPing;
 	}
 
 	setPresence(presence: GatewayPresence): void {
-		if (this.shardManager) {
-			this.shardManager.setPresence(presence);
-		} else {
-			this.singleGateway?.setPresence(presence);
-		}
+		this.gateway.setPresence(presence);
 	}
 
 	async connect(): Promise<void> {
-		if (this.shardManager) {
-			await this.shardManager.connect();
-		} else {
-			await this.singleGateway?.connect();
-		}
-		if (this.useKeepAlive) {
-			this.rest.startKeepAlive();
-		}
+		await this.gateway.connect();
 	}
 
 	close(): void {
-		this.rest.stopKeepAlive();
-		if (this.shardManager) {
-			this.shardManager.close();
-		} else {
-			this.singleGateway?.close();
-		}
+		this.rest.destroy();
+		this.gateway.close();
 	}
 }

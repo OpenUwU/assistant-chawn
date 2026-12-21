@@ -84,7 +84,18 @@ export class TypedEventEmitter<
 			return false;
 		}
 		for (const listener of [...set]) {
-			listener(payload);
+			try {
+				listener(payload);
+			} catch (err) {
+				if (event === "error" || !this.listeners.get("error")?.size) {
+					console.error(
+						`[EventEmitter] Unhandled listener error for "${String(event)}":`,
+						err,
+					);
+				} else {
+					this.emit("error", err);
+				}
+			}
 		}
 		return true;
 	}

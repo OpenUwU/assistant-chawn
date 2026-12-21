@@ -5,9 +5,9 @@
  * github.com/openUwU/assistant-chawn
  */
 
-export { ShardManager, type ShardManagerOptions } from "./ShardManager.js";
 export {
 	DiscordGateway,
+	type GatewayMetrics,
 	GatewayOpcode,
 	type GatewayPayload,
 	WebSocketShard,

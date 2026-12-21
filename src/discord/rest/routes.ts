@@ -5,17 +5,34 @@
  * github.com/openUwU/assistant-chawn
  */
 
+import { createHash } from "node:crypto";
+
 const MAJOR_RESOURCES = new Set(["channels", "guilds", "webhooks"]);
 
+export interface ParsedRoute {
+	/** Normalized route template without raw tokens (e.g. `POST:/interactions/:id/:token/callback`) */
+	routeKey: string;
+	/** Major resource identifier for per-bucket serialization (`channelId`, `guildId`, hashed token, or `"global"`) */
+	majorParameter: string;
+	/** True for interaction callback and interaction/webhook token endpoints exempt from the bot global limit */
+	isInteractionEndpoint: boolean;
+}
+
+function hashToken(token: string): string {
+	return createHash("sha256").update(token).digest("hex").slice(0, 12);
+}
+
 /**
- * Normalize a Discord REST method + path into a rate-limit route key,
- * preserving major parameters (channel/guild/webhook IDs) while collapsing
- * ephemeral tokens (webhooks, interactions) and minor IDs.
+ * Parse a Discord REST method + path into a normalized route key, major parameter,
+ * and interaction-exemption flag without leaking raw webhook/interaction tokens.
  */
-export function getRouteKey(method: string, path: string): string {
+export function parseRoute(method: string, path: string): ParsedRoute {
+	const upperMethod = method.toUpperCase();
 	const cleanPath = path.split("?")[0] ?? path;
 	const parts = cleanPath.split("/");
 	const normalized: string[] = [];
+	let majorParameter = "global";
+	let isInteractionEndpoint = false;
 
 	for (let i = 0; i < parts.length; i++) {
 		const seg = parts[i];
@@ -23,28 +40,55 @@ export function getRouteKey(method: string, path: string): string {
 
 		const prev = parts[i - 1];
 		const prev2 = parts[i - 2];
+		const isWebhookOrInteractionToken =
+			(prev2 === "webhooks" || prev2 === "interactions") &&
+			Boolean(prev) &&
+			seg.length > 0;
 
-		if (prev2 === "webhooks" && seg.length > 20) {
-			normalized.push(`token:${seg.slice(0, 12)}`);
-		} else if (prev2 === "interactions" && seg.length > 20) {
+		if (isWebhookOrInteractionToken) {
+			const tokenHash = hashToken(seg);
 			normalized.push(":token");
+			// Isolate concurrent interaction/webhook tokens while avoiding token leakage
+			majorParameter = `${prev2}:${prev}:${tokenHash}`;
 		} else if (/^\d{15,25}$/.test(seg)) {
-			if (prev && (MAJOR_RESOURCES.has(prev) || prev === "interactions")) {
+			if (prev && MAJOR_RESOURCES.has(prev)) {
 				normalized.push(seg);
+				majorParameter = seg;
 			} else {
 				normalized.push(":id");
+				if (prev === "interactions") {
+					majorParameter = `interactions:${seg}`;
+				}
 			}
 		} else {
 			normalized.push(seg);
 		}
 	}
 
-	return `${method.toUpperCase()}:/${normalized.join("/")}`;
+	const nonEmptyParts = parts.filter(Boolean);
+	if (
+		upperMethod === "POST" &&
+		nonEmptyParts.length === 4 &&
+		nonEmptyParts[0] === "interactions" &&
+		Boolean(nonEmptyParts[1]) &&
+		Boolean(nonEmptyParts[2]) &&
+		nonEmptyParts[3] === "callback"
+	) {
+		isInteractionEndpoint = true;
+	}
+
+	return {
+		routeKey: `${upperMethod}:/${normalized.join("/")}`,
+		majorParameter,
+		isInteractionEndpoint,
+	};
+}
+export function getRouteKey(method: string, path: string): string {
+	return parseRoute(method, path).routeKey;
 }
 
 /**
- * Bounded LRU Map that evicts only the oldest entry when full instead of
- * clearing all active rate-limit state.
+ * Bounded LRU Map retained for general callers; REST bucket handlers use an active-safe sweeper instead.
  */
 export class LRUMap<K, V> extends Map<K, V> {
 	private readonly maxSize: number;

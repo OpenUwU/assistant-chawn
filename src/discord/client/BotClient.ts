@@ -35,6 +35,7 @@ export class BotClient extends DiscordClient {
 	commandIds: Map<string, string>;
 	interactionHandlers: Map<string, InteractionHandler>;
 	cache: MemoryCache<unknown>;
+	commandsDeployed = false;
 
 	constructor(
 		tokenOrOptions: string | DiscordClientOptions,
@@ -53,7 +54,11 @@ export class BotClient extends DiscordClient {
 	}
 
 	registerCommand(command: Command): void {
-		this.commands.set(getCommandKey(command), command);
+		const key = getCommandKey(command);
+		if (this.commands.has(key)) {
+			throw new Error(`Duplicate command registration for "/${key}".`);
+		}
+		this.commands.set(key, command);
 	}
 
 	resolveCommand(
@@ -70,6 +75,14 @@ export class BotClient extends DiscordClient {
 		customId: string,
 		handler: InteractionHandler,
 	): void {
+		if (!customId) {
+			throw new Error("Interaction handler custom_id must be non-empty.");
+		}
+		if (this.interactionHandlers.has(customId)) {
+			throw new Error(
+				`Duplicate interaction handler registration for "${customId}".`,
+			);
+		}
 		this.interactionHandlers.set(customId, handler);
 	}
 

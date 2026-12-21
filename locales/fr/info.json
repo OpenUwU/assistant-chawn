@@ -310,5 +310,19 @@
 		"duration": "Durée",
 		"released": "Sortie",
 		"openBtn": "Ouvrir dans Apple Music"
+	},
+	"pfp": {
+		"title": "PFPs Pinterest · {style}",
+		"footer": "-# {count} photos de profil aléatoires {style}",
+		"unknownStyle": "Style inconnu `{style}`. Choisissez l’un des 50 styles dans l’autocomplétion (par exemple `Anime`, `Aesthetic` ou `Cyberpunk`).",
+		"empty": "Aucun PFP {style} trouvé pour le moment. Essayez un autre style.",
+		"fetchError": "Impossible de récupérer les PFPs {style} pour le moment. Réessayez plus tard."
+	},
+	"banner": {
+		"title": "Bannières Pinterest · {style}",
+		"footer": "-# {count} bannières aléatoires {style}",
+		"unknownStyle": "Style inconnu `{style}`. Choisissez l’un des 50 styles dans l’autocomplétion (par exemple `Anime`, `Aesthetic` ou `Cyberpunk`).",
+		"empty": "Aucune bannière {style} trouvée pour le moment. Essayez un autre style.",
+		"fetchError": "Impossible de récupérer les bannières {style} pour le moment. Réessayez plus tard."
 	}
 }

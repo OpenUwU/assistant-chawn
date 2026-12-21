@@ -7,11 +7,16 @@
 
 import { MemoryCache } from "./cache.js";
 
+interface CooldownEntry {
+	token: number;
+}
+
 export class Cooldown {
-	private cache: MemoryCache<number>;
+	private cache: MemoryCache<CooldownEntry>;
+	private nextToken = 0;
 
 	constructor(sweepIntervalMs = 60000) {
-		this.cache = new MemoryCache<number>(sweepIntervalMs);
+		this.cache = new MemoryCache<CooldownEntry>(sweepIntervalMs);
 	}
 
 	getCooldown(userId: string): number {
@@ -22,20 +27,25 @@ export class Cooldown {
 		return ttl;
 	}
 
-	applyCooldown(userId: string, durationMs: number): void {
+	applyCooldown(userId: string, durationMs: number): number | undefined {
 		if (durationMs <= 0) {
 			this.cache.delete(userId);
-			return;
+			return undefined;
 		}
-		const expiresAt = Date.now() + durationMs;
-		this.cache.set(userId, expiresAt, durationMs);
+		const token = ++this.nextToken;
+		this.cache.set(userId, { token }, durationMs);
+		return token;
 	}
 
 	hasCooldown(userId: string): boolean {
 		return this.getCooldown(userId) > 0;
 	}
 
-	clearCooldown(userId: string): void {
+	clearCooldown(userId: string, token?: number): void {
+		if (token !== undefined) {
+			const entry = this.cache.peek(userId);
+			if (entry?.token !== token) return;
+		}
 		this.cache.delete(userId);
 	}
 
