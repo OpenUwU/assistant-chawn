@@ -21,6 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx tsx scripts/gen-meta.ts
       - run: npm run format:check
       - run: npm run lint
       - run: npx tsc --noEmit --incremental false
