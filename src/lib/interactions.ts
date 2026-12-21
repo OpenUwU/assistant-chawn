@@ -167,9 +167,14 @@ export function getInteractionAuthorization(
 		typeof owners["1"] === "string" && owners["1"].length > 0;
 	const hasGuildInstall =
 		typeof owners["0"] === "string" && owners["0"].length > 0;
+	const isUserInstallOnly = hasUserInstall && !hasGuildInstall;
 	// Discord does not report SEND_MESSAGES for DM and group DM channels, so
 	// only guild context depends on the permission check.
-	const needsSendPermission = effectiveContext === InteractionContextType.Guild;
+	// A user-install-only app is not a member of the guild, so Discord's
+	// app_permissions is not a reliable source for SEND_MESSAGES there.
+	// Attempt a public reply and fall back to ephemeral on a permission error.
+	const needsSendPermission =
+		effectiveContext === InteractionContextType.Guild && !isUserInstallOnly;
 	const canSendNonEphemeral =
 		!needsSendPermission ||
 		(appPermissions & SEND_MESSAGES_PERMISSION) === SEND_MESSAGES_PERMISSION;
@@ -179,9 +184,12 @@ export function getInteractionAuthorization(
 		authorizingIntegrationOwners: owners,
 		authorizingUserId: hasUserInstall ? owners["1"] : null,
 		guildOwnerId: hasGuildInstall && owners["0"] !== "0" ? owners["0"] : null,
-		isUserInstallOnly: hasUserInstall && !hasGuildInstall,
+		isUserInstallOnly,
 		canSendNonEphemeral,
 	};
+	logger.debug(
+		`Interaction auth: context=${context ?? "unknown"} app_permissions=${interaction.app_permissions ?? "none"} userInstallOnly=${isUserInstallOnly} canSendNonEphemeral=${canSendNonEphemeral}`,
+	);
 	authorizationCache.set(interaction, authorization);
 	return authorization;
 }
@@ -541,6 +549,9 @@ export async function deferReply(
 		await send(effectiveEphemeral);
 	} catch (err) {
 		if (!effectiveEphemeral && isPermissionError(err)) {
+			logger.debug(
+				`Non-ephemeral defer rejected (${(err as Error).message}); falling back to ephemeral for interaction ${interaction.id}.`,
+			);
 			effectiveEphemeral = true;
 			await send(true);
 		} else {
@@ -585,6 +596,9 @@ export async function replyInteraction(
 		await send(payload);
 	} catch (err) {
 		if (!effectiveEphemeral && isPermissionError(err)) {
+			logger.debug(
+				`Non-ephemeral reply rejected (${(err as Error).message}); falling back to ephemeral for interaction ${interaction.id}.`,
+			);
 			payload = withEphemeralFlag(sanitized);
 			effectiveEphemeral = true;
 			await send(payload);
