@@ -40,7 +40,7 @@ function getPackageVersion(): string {
 	} catch {
 		// Fallback when packaged standalone without package.json
 	}
-	return "2.6.2";
+	return "2.7.0";
 }
 const DEFAULT_USER_AGENT = `DiscordBot (https://github.com/OpenUwU/assistant-chawn, ${getPackageVersion()})`;
 const DEFAULT_GLOBAL_RPS = 50;

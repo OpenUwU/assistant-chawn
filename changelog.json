@@ -1,5 +1,17 @@
 [
 	{
+		"version": "2.7.0",
+		"date": "2026-12-21",
+		"title": "Discord Layer Audit, Hardening, Metrics & CI",
+		"changes": [
+			"Removed `ShardManager` in favor of a single hardened `WebSocketShard` lifecycle with fatal close shutdown and `GatewayMetrics`",
+			"Hardened `DiscordREST` with shared-bucket queues, strict `POST /interactions/:id/:token/callback` global exemption, token redaction, `RESTMetrics`, and a `401` invalid-token circuit breaker",
+			"Added centralized strict Discord v10 validation across `builders/` and `commandTree`, plus shared `messageSanitize` for replies and `sendDM`",
+			"Hardened interaction response state, permission-safe ephemeral fallbacks, user-install 5-followup caps, cooldown refunds, `ENABLE_GUILD_INSTALL` opt-in, and isolated module/locale loading",
+			"Added unit and contract test suites (`tests/discord.test.ts`, `tests/audit-fixes.test.ts`) and GitHub Actions CI (`format:check`, `lint`, `tsc --noEmit`, `build`, `test`)"
+		]
+	},
+	{
 		"version": "2.6.1",
 		"date": "2026-12-20",
 		"title": "Sharding, Gateway & REST Hardening",
